@@ -112,128 +112,132 @@ fun ActionsScreen(
                 onLongClick = { ui.menuTarget = it },
             )
         }
-        ui.editorTarget?.let { target ->
+        if (ui.editorTarget != null && ui.pickerTarget == null) {
+            val target = ui.editorTarget!!
             HailBottomSheet(
                 onDismissRequest = {
                     val isCreate = ui.editorTarget?.existing == null
-                    val pickerOpen = ui.pickerTarget != null
-                    val shouldClear = shouldClearOnDismiss(isCreate, pickerOpen)
-                    val shouldCommit = shouldCommitDraftOnDismiss(isCreate, pickerOpen)
-                    if (pickerOpen) {
-                        if (shouldCommit) {
-                            val draft = ui.draftSelectedApps
-                            when (ui.pickerTarget) {
-                                is PickerTarget.Single -> ui.editorLaunch = draft.firstOrNull() ?: ""
-                                is PickerTarget.Multi -> ui.editorUnfreeze = draft.toList()
-                                null -> Unit
-                            }
-                            ui.draftSelectedApps.clear()
-                            ui.pickerTarget = null
-                        } else if (shouldClear) {
-                            ui.editorLaunch = ""
-                            ui.editorUnfreeze = emptyList()
-                            ui.draftSelectedApps.clear()
-                            ui.pickerTarget = null
-                        }
-                    } else {
-                        if (shouldClear) {
-                            ui.editorLaunch = ""
-                            ui.editorUnfreeze = emptyList()
-                            ui.draftSelectedApps.clear()
-                            ui.pickerTarget = null
-                        }
+                    val shouldClear = shouldClearOnDismiss(isCreate, pickerOpen = false)
+                    if (shouldClear) {
+                        ui.editorLaunch = ""
+                        ui.editorUnfreeze = emptyList()
+                        ui.draftSelectedApps.clear()
+                        ui.pickerTarget = null
                     }
                     ui.editorTarget = null
                 },
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                hideHandleOnExpand = ui.pickerTarget != null,
-                fillMaxHeight = ui.pickerTarget != null,
-                partialExpandKey = ui.pickerTarget,
+                hideHandleOnExpand = false,
+                fillMaxHeight = false,
             ) {
-                val picker = ui.pickerTarget
-                if (picker != null) {
-                    AppPickerContent(
-                        target = picker,
-                        apps = ui.pickerApps,
-                        selected = ui.draftSelectedApps,
-                        onToggle = { pkg ->
-                            if (picker.multi) {
-                                if (pkg in ui.draftSelectedApps) {
-                                    ui.draftSelectedApps.remove(pkg)
-                                } else {
-                                    ui.draftSelectedApps.add(pkg)
-                                }
-                            } else {
-                                ui.draftSelectedApps.clear()
-                                ui.draftSelectedApps.add(pkg)
-                            }
-                        },
-                        onConfirm = { selected ->
-                            when (picker) {
-                                is PickerTarget.Single -> ui.editorLaunch = selected.firstOrNull() ?: ""
-                                is PickerTarget.Multi -> ui.editorUnfreeze = selected.toList()
-                            }
-                            ui.draftSelectedApps.clear()
-                            ui.pickerTarget = null
-                        },
-                    )
-                } else {
-                    ActionEditorContent(
-                        target = target,
-                        launchPackage = ui.editorLaunch,
-                        unfreezePackages = ui.editorUnfreeze,
-                        onSave = {
-                            if (!editorDraftValid(ui)) {
-                                HUI.showToast(R.string.action_required_unfreeze)
-                            } else {
-                                val id = target.existing?.id
-                                callbacks.onSaveAction(id, ui.editorLaunch, ui.editorUnfreeze)
-                                ui.editorLaunch = ""
-                                ui.editorUnfreeze = emptyList()
-                                ui.draftSelectedApps.clear()
-                                ui.pickerTarget = null
-                                ui.editorTarget = null
-                            }
-                        },
-                        onDelete = {
-                            val existing = target.existing
-                            if (existing != null) callbacks.onDelete(existing)
+                ActionEditorContent(
+                    target = target,
+                    launchPackage = ui.editorLaunch,
+                    unfreezePackages = ui.editorUnfreeze,
+                    onSave = {
+                        if (!editorDraftValid(ui)) {
+                            HUI.showToast(R.string.action_required_unfreeze)
+                        } else {
+                            val id = target.existing?.id
+                            callbacks.onSaveAction(id, ui.editorLaunch, ui.editorUnfreeze)
                             ui.editorLaunch = ""
                             ui.editorUnfreeze = emptyList()
                             ui.draftSelectedApps.clear()
                             ui.pickerTarget = null
                             ui.editorTarget = null
-                        },
-                        onPickUnfreeze = {
-                            val seed = seedDraftForPicker(ui.draftSelectedApps, ui.editorUnfreeze)
-                            if (ui.draftSelectedApps.isEmpty()) {
-                                ui.draftSelectedApps.addAll(seed)
+                        }
+                    },
+                    onDelete = {
+                        val existing = target.existing
+                        if (existing != null) callbacks.onDelete(existing)
+                        ui.editorLaunch = ""
+                        ui.editorUnfreeze = emptyList()
+                        ui.draftSelectedApps.clear()
+                        ui.pickerTarget = null
+                        ui.editorTarget = null
+                    },
+                    onPickUnfreeze = {
+                        val seed = seedDraftForPicker(ui.draftSelectedApps, ui.editorUnfreeze)
+                        if (ui.draftSelectedApps.isEmpty()) {
+                            ui.draftSelectedApps.addAll(seed)
+                        }
+                        ui.pickerTarget =
+                            PickerTarget.Multi(
+                                selected = seed,
+                                exclude = ui.editorLaunch?.let { setOf(it) } ?: emptySet(),
+                            )
+                    },
+                    onPickLaunch = {
+                        val committed =
+                            if (ui.editorLaunch.isNotEmpty()) {
+                                listOf(ui.editorLaunch)
+                            } else {
+                                emptyList()
                             }
-                            ui.pickerTarget =
-                                PickerTarget.Multi(
-                                    selected = seed,
-                                    exclude = ui.editorLaunch?.let { setOf(it) } ?: emptySet(),
-                                )
-                        },
-                        onPickLaunch = {
-                            val committed =
-                                if (ui.editorLaunch.isNotEmpty()) {
-                                    listOf(ui.editorLaunch)
-                                } else {
-                                    emptyList()
-                                }
-                            val seed = seedDraftForPicker(ui.draftSelectedApps, committed)
-                            if (ui.draftSelectedApps.isEmpty()) {
-                                ui.draftSelectedApps.addAll(seed)
+                        val seed = seedDraftForPicker(ui.draftSelectedApps, committed)
+                        if (ui.draftSelectedApps.isEmpty()) {
+                            ui.draftSelectedApps.addAll(seed)
+                        }
+                        ui.pickerTarget =
+                            PickerTarget.Single(
+                                selected = seed,
+                                exclude = ui.editorUnfreeze.toSet(),
+                            )
+                    },
+                )
+            }
+        }
+        ui.pickerTarget?.let { picker ->
+            HailBottomSheet(
+                onDismissRequest = {
+                    val isCreate = ui.editorTarget?.existing == null
+                    val shouldCommit = shouldCommitDraftOnDismiss(isCreate, pickerOpen = true)
+                    val shouldClear = shouldClearOnDismiss(isCreate, pickerOpen = true)
+                    if (shouldCommit) {
+                        val draft = ui.draftSelectedApps
+                        when (ui.pickerTarget) {
+                            is PickerTarget.Single -> ui.editorLaunch = draft.firstOrNull() ?: ""
+                            is PickerTarget.Multi -> ui.editorUnfreeze = draft.toList()
+                            null -> Unit
+                        }
+                        ui.draftSelectedApps.clear()
+                        ui.pickerTarget = null
+                    } else if (shouldClear) {
+                        ui.editorLaunch = ""
+                        ui.editorUnfreeze = emptyList()
+                        ui.draftSelectedApps.clear()
+                        ui.pickerTarget = null
+                    }
+                },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                hideHandleOnExpand = true,
+                fillMaxHeight = true,
+            ) {
+                AppPickerContent(
+                    target = picker,
+                    apps = ui.pickerApps,
+                    selected = ui.draftSelectedApps,
+                    onToggle = { pkg ->
+                        if (picker.multi) {
+                            if (pkg in ui.draftSelectedApps) {
+                                ui.draftSelectedApps.remove(pkg)
+                            } else {
+                                ui.draftSelectedApps.add(pkg)
                             }
-                            ui.pickerTarget =
-                                PickerTarget.Single(
-                                    selected = seed,
-                                    exclude = ui.editorUnfreeze.toSet(),
-                                )
-                        },
-                    )
-                }
+                        } else {
+                            ui.draftSelectedApps.clear()
+                            ui.draftSelectedApps.add(pkg)
+                        }
+                    },
+                    onConfirm = { selected ->
+                        when (picker) {
+                            is PickerTarget.Single -> ui.editorLaunch = selected.firstOrNull() ?: ""
+                            is PickerTarget.Multi -> ui.editorUnfreeze = selected.toList()
+                        }
+                        ui.draftSelectedApps.clear()
+                        ui.pickerTarget = null
+                    },
+                )
             }
         }
         ui.menuTarget?.let { target ->
