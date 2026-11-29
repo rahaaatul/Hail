@@ -362,7 +362,7 @@ fun ActionsScreen(
                                 top = 0.dp,
                                 end = dimensionResource(R.dimen.space300),
                                 bottom = dimensionResource(R.dimen.space300),
-                            ).navigationBarsPadding(),
+                            ),
                 ) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.action_remove_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -393,7 +393,11 @@ fun ActionsScreen(
                                 if (target.unfreezePackages.isEmpty()) {
                                     Text(stringResource(R.string.action_no_dependencies), style = MaterialTheme.typography.bodyLarge)
                                 } else {
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space100)), verticalArrangement = Arrangement.Center) {
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space100)),
+                                        verticalArrangement = Arrangement.Center,
+                                        itemVerticalAlignment = Alignment.CenterVertically,
+                                    ) {
                                         Text(stringResource(R.string.action_delete_prerequisites), style = MaterialTheme.typography.bodyLarge)
                                         target.unfreezePackages.forEach { pkg ->
                                             remember(pkg) { AppInfo(pkg).applicationInfo }?.let { info ->
@@ -695,11 +699,11 @@ fun AppPickerContent(
                             Icon(
                                 ChevronLeftIcon,
                                 contentDescription = stringResource(R.string.action_back),
-                                modifier = Modifier.size(dimensionResource(R.dimen.space300)).padding(start = dimensionResource(R.dimen.space100)),
+                                modifier = Modifier.size(dimensionResource(R.dimen.space300)),
                             )
                         }
                     } else {
-                        Icon(SearchIcon, contentDescription = null, modifier = Modifier.size(dimensionResource(R.dimen.space300)).padding(start = dimensionResource(R.dimen.space100)))
+                        Icon(SearchIcon, contentDescription = null, modifier = Modifier.size(dimensionResource(R.dimen.space300)))
                     }
                 },
                 trailingIcon = {
@@ -708,7 +712,7 @@ fun AppPickerContent(
                             Icon(
                                 CloseIcon24,
                                 contentDescription = stringResource(R.string.action_clear),
-                                modifier = Modifier.size(dimensionResource(R.dimen.space300)).padding(end = dimensionResource(R.dimen.space100)),
+                                modifier = Modifier.size(dimensionResource(R.dimen.space300)),
                             )
                         }
                     }
@@ -728,6 +732,7 @@ fun AppPickerContent(
                 Spacer(Modifier.width(dimensionResource(R.dimen.space150)))
                 FilledIconButton(
                     onClick = { onConfirm(selected.toSet()) },
+                    modifier = Modifier.size(dimensionResource(R.dimen.space700)),
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 ) {
