@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -164,7 +163,7 @@ fun ActionsScreen(
                         ui.pickerTarget =
                             PickerTarget.Multi(
                                 selected = seed,
-                                exclude = ui.editorLaunch?.let { setOf(it) } ?: emptySet(),
+                                exclude = setOf(ui.editorLaunch),
                             )
                     },
                     onPickLaunch = {
@@ -250,7 +249,7 @@ fun ActionsScreen(
                                 top = 0.dp,
                                 end = dimensionResource(R.dimen.space300),
                                 bottom = dimensionResource(R.dimen.space300),
-                            ).navigationBarsPadding(),
+                            ),
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                 ) {
                     SegmentedListItem(
@@ -401,7 +400,7 @@ fun ActionsScreen(
                                         Text(stringResource(R.string.action_delete_prerequisites), style = MaterialTheme.typography.bodyLarge)
                                         target.unfreezePackages.forEach { pkg ->
                                             remember(pkg) { AppInfo(pkg).applicationInfo }?.let { info ->
-                                                AppIcon(info = info, dimmed = false, size = dimensionResource(R.dimen.space400), internalPadding = 0.dp, contentDescription = AppInfo(pkg).name)
+                                                AppIcon(info = info, dimmed = false, size = dimensionResource(R.dimen.space300), internalPadding = 0.dp, contentDescription = AppInfo(pkg).name)
                                             }
                                         }
                                     }
@@ -425,7 +424,7 @@ fun ActionsScreen(
                                         AppIcon(
                                             info = info,
                                             dimmed = false,
-                                            size = dimensionResource(R.dimen.space400),
+                                            size = dimensionResource(R.dimen.space300),
                                             internalPadding = 0.dp,
                                             contentDescription = AppInfo(target.launchPackage).name,
                                         )
@@ -451,7 +450,7 @@ private fun ActionsList(
         contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.space200), vertical = dimensionResource(R.dimen.space100)),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
-        itemsIndexed(actions) { index, action ->
+        itemsIndexed(actions, key = { _, action -> action.id }) { index, action ->
             val info = remember(action.launchPackage) { AppInfo(action.launchPackage) }
             val appInfo = remember(action.launchPackage) { info.applicationInfo }
             SegmentedListItem(
@@ -517,8 +516,7 @@ fun ActionEditorContent(
                     top = 0.dp,
                     end = dimensionResource(R.dimen.space300),
                     bottom = dimensionResource(R.dimen.space300),
-                ).imePadding()
-                .navigationBarsPadding(),
+                ).imePadding(),
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
