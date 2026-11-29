@@ -672,7 +672,6 @@ fun AppPickerContent(
                     start = dimensionResource(R.dimen.space150),
                     top = dimensionResource(R.dimen.space200),
                     end = dimensionResource(R.dimen.space150),
-                    bottom = dimensionResource(R.dimen.space300),
                 ).imePadding()
                 .fillMaxHeight(),
     ) {
@@ -745,7 +744,7 @@ fun AppPickerContent(
             )
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(top = 0.dp, bottom = dimensionResource(R.dimen.space100)),
+            contentPadding = PaddingValues(),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
             itemsIndexed(sorted, key = { _, info -> info.packageName }) { index, info ->

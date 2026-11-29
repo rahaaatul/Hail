@@ -52,7 +52,7 @@ fun HailBottomSheet(
         sheetState = sheetState,
         dragHandle = null,
         containerColor = containerColor,
-        contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom) },
+        contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Top) },
         content = {
             HailDragHandle(modifier = Modifier.alpha(handleAlpha))
             content()
