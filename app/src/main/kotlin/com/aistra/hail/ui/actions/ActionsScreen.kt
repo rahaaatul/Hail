@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -40,11 +39,15 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -187,6 +190,11 @@ fun ActionsScreen(
             }
         }
         ui.pickerTarget?.let { picker ->
+            val pickerSheetState =
+                rememberBottomSheetState(
+                    initialValue = SheetValue.PartiallyExpanded,
+                    enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
+                )
             HailBottomSheet(
                 onDismissRequest = {
                     val isCreate = ui.editorTarget?.existing == null
@@ -211,11 +219,13 @@ fun ActionsScreen(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 hideHandleOnExpand = true,
                 fillMaxHeight = true,
+                sheetState = pickerSheetState,
             ) {
                 AppPickerContent(
                     target = picker,
                     apps = ui.pickerApps,
                     selected = ui.draftSelectedApps,
+                    sheetState = pickerSheetState,
                     onToggle = { pkg ->
                         if (picker.multi) {
                             if (pkg in ui.draftSelectedApps) {
@@ -400,7 +410,7 @@ fun ActionsScreen(
                                         Text(stringResource(R.string.action_delete_prerequisites), style = MaterialTheme.typography.bodyLarge)
                                         target.unfreezePackages.forEach { pkg ->
                                             remember(pkg) { AppInfo(pkg).applicationInfo }?.let { info ->
-                                                AppIcon(info = info, dimmed = false, size = dimensionResource(R.dimen.space300), internalPadding = 0.dp, contentDescription = AppInfo(pkg).name)
+                                                AppIcon(info = info, dimmed = false, size = dimensionResource(R.dimen.space400), internalPadding = 0.dp, contentDescription = AppInfo(pkg).name)
                                             }
                                         }
                                     }
@@ -424,7 +434,7 @@ fun ActionsScreen(
                                         AppIcon(
                                             info = info,
                                             dimmed = false,
-                                            size = dimensionResource(R.dimen.space300),
+                                            size = dimensionResource(R.dimen.space400),
                                             internalPadding = 0.dp,
                                             contentDescription = AppInfo(target.launchPackage).name,
                                         )
@@ -516,7 +526,7 @@ fun ActionEditorContent(
                     top = 0.dp,
                     end = dimensionResource(R.dimen.space300),
                     bottom = dimensionResource(R.dimen.space300),
-                ).imePadding(),
+                ),
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -647,11 +657,15 @@ fun AppPickerContent(
     selected: Set<String>,
     onToggle: (String) -> Unit,
     onConfirm: (Set<String>) -> Unit,
+    sheetState: SheetState,
 ) {
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     var searchExpanded by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(searchExpanded) {
+        if (searchExpanded) sheetState.expand()
+    }
     val filtered by remember(apps, query, target.exclude) {
         derivedStateOf {
             val q = query.trim().lowercase()
@@ -674,8 +688,7 @@ fun AppPickerContent(
                     start = dimensionResource(R.dimen.space150),
                     top = 0.dp,
                     end = dimensionResource(R.dimen.space150),
-                ).imePadding()
-                .fillMaxHeight(),
+                ).fillMaxHeight(),
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TextField(

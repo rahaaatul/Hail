@@ -17,6 +17,7 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -38,18 +39,19 @@ fun HailBottomSheet(
     containerColor: Color = BottomSheetDefaults.ContainerColor,
     hideHandleOnExpand: Boolean = false,
     fillMaxHeight: Boolean = false,
+    sheetState: SheetState? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val sheetState =
-        rememberBottomSheetState(
+    val state =
+        sheetState ?: rememberBottomSheetState(
             initialValue = SheetValue.PartiallyExpanded,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
-    val handleAlpha by animateFloatAsState(targetValue = if (hideHandleOnExpand && sheetState.currentValue == SheetValue.Expanded) 0f else 1f, label = "handleAlpha")
+    val handleAlpha by animateFloatAsState(targetValue = if (hideHandleOnExpand && state.currentValue == SheetValue.Expanded) 0f else 1f, label = "handleAlpha")
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = if (fillMaxHeight) Modifier.fillMaxHeight() else Modifier,
-        sheetState = sheetState,
+        sheetState = state,
         dragHandle = null,
         containerColor = containerColor,
         contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Top) },
