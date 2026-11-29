@@ -670,7 +670,7 @@ fun AppPickerContent(
             Modifier
                 .padding(
                     start = dimensionResource(R.dimen.space150),
-                    top = dimensionResource(R.dimen.space200),
+                    top = 0.dp,
                     end = dimensionResource(R.dimen.space150),
                 ).imePadding()
                 .fillMaxHeight(),
@@ -730,7 +730,6 @@ fun AppPickerContent(
                     onClick = { onConfirm(selected.toSet()) },
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-                    modifier = Modifier.size(dimensionResource(R.dimen.space700)),
                 ) {
                     Icon(CheckIcon24, contentDescription = stringResource(R.string.action_confirm), modifier = Modifier.size(dimensionResource(R.dimen.space300)))
                 }

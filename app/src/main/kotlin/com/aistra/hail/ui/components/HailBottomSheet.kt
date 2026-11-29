@@ -63,7 +63,7 @@ fun HailBottomSheet(
 @Composable
 private fun HailDragHandle(modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.fillMaxWidth().padding(top = dimensionResource(R.dimen.space250), bottom = 0.dp),
+        modifier = modifier.fillMaxWidth().padding(top = 22.dp, bottom = 22.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
