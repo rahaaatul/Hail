@@ -1,10 +1,12 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.aistra.hail.ui.apps
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
-import android.graphics.Bitmap
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -24,11 +26,18 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,38 +45,37 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
 import com.aistra.hail.BuildConfig
 import com.aistra.hail.R
 import com.aistra.hail.app.AppInfo
 import com.aistra.hail.app.HailData
 import com.aistra.hail.ui.components.HailBottomSheet
+import com.aistra.hail.ui.components.SheetOptions
+import com.aistra.hail.ui.components.animateHide
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.AppIconCache
 import com.aistra.hail.utils.AppMetaCache
 import com.aistra.hail.utils.HPackages
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 private val grayscaleColorFilter: ColorFilter =
     ColorFilter.colorMatrix(
@@ -199,7 +207,26 @@ private fun FilterBottomSheet(
     onDismissRequest: () -> Unit,
     onFilterChanged: () -> Unit,
 ) {
-    HailBottomSheet(onDismissRequest = onDismissRequest) {
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
+        )
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { runCatching { sheetState.show() } }
+
+    fun dismiss() {
+        scope.launch { animateHide(sheetState) { onDismissRequest() } }
+    }
+    HailBottomSheet(
+        onDismissRequest = ::dismiss,
+        options =
+            SheetOptions(
+                containerColor = BottomSheetDefaults.ContainerColor,
+                fillMaxHeight = false,
+                sheetState = sheetState,
+            ),
+    ) {
         FilterBottomSheetContent(onFilterChanged = onFilterChanged)
     }
 }
@@ -236,7 +263,7 @@ private fun AppItem(
                 ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(info = info, dimmed = grayscale && disabled)
+        AppIcon(info = info, dimmed = grayscale && disabled, style = AppIconStyle(size = null, internalPadding = null, revision = revision), contentDescription = name)
         AppTexts(
             modifier = Modifier.weight(1f),
             name = name,
@@ -255,63 +282,63 @@ private fun AppItem(
     }
 }
 
-// The default activity icon is process-global and never changes: load it once off the
-// main thread and share the bitmap across rows instead of converting it per composition.
-@Volatile
-private var defaultActivityIconCache: Bitmap? = null
-
-private val defaultActivityIconMutex = Mutex()
-
-private suspend fun loadDefaultActivityIcon(context: Context): Bitmap? =
-    withContext(Dispatchers.IO) {
-        defaultActivityIconMutex.withLock {
-            defaultActivityIconCache
-                ?: context.packageManager.defaultActivityIcon
-                    ?.toBitmap()
-                    ?.also { defaultActivityIconCache = it }
-        }
-    }
-
 // TODO: Home migration — reuse HailBottomSheet + sheet styling; move AppIcon to ui/components at the second use case.
+// (6-param wrapper removed; use AppIcon(info, dimmed, style, modifier, contentDescription))
+
 @Composable
 internal fun AppIcon(
     info: ApplicationInfo,
     dimmed: Boolean,
-    size: Dp? = null,
-    internalPadding: Dp? = null,
+    style: AppIconStyle,
     modifier: Modifier = Modifier,
+    contentDescription: String? = null,
 ) {
     val context = LocalContext.current
-    val iconSize = size ?: dimensionResource(R.dimen.app_icon_size)
-    val iconSizePx = with(LocalDensity.current) { iconSize.roundToPx() }
-    val icon by produceState<Bitmap?>(
-        null,
-        info.packageName,
-        info.sourceDir,
-        AppIconCache.apkSignature(info),
-        HailData.synthesizeAdaptiveIcons,
-        iconSizePx,
+    val size = style.size ?: dimensionResource(R.dimen.app_icon_size)
+    val internalPadding = style.internalPadding ?: dimensionResource(R.dimen.space100)
+    val iconSizePx = with(LocalDensity.current) { size.roundToPx() }
+    val revision = style.revision
+    var loaded by remember(info.packageName, iconSizePx, revision) { mutableStateOf(false) }
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, info.packageName, iconSizePx, revision) {
+        value = AppIconCache.loadIconBitmap(context, info, HPackages.myUserId, iconSizePx)?.asImageBitmap()
+        loaded = true
+    }
+    Box(modifier = modifier.size(size).padding(internalPadding)) {
+        val icon = bitmap
+        when {
+            icon != null -> {
+                Image(
+                    bitmap = icon,
+                    contentDescription = contentDescription,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                    colorFilter = if (dimmed) grayscaleColorFilter else null,
+                )
+            }
+
+            loaded -> {
+                AppIconFallback(contentDescription = contentDescription)
+            }
+
+            else -> {
+                Unit
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppIconFallback(contentDescription: String?) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        contentAlignment = Alignment.Center,
     ) {
-        value = AppIconCache.loadIconBitmap(context, info, HPackages.myUserId, iconSizePx)
-    }
-    val fallbackIcon by produceState<Bitmap?>(defaultActivityIconCache, context) {
-        if (value == null) value = loadDefaultActivityIcon(context)
-    }
-    val displayedIcon = icon ?: fallbackIcon
-    val iconModifier =
-        modifier
-            .size(iconSize)
-            .padding(internalPadding ?: dimensionResource(R.dimen.space100))
-            .clip(RoundedCornerShape(dimensionResource(R.dimen.space100)))
-    if (displayedIcon != null) {
-        Image(
-            bitmap = displayedIcon.asImageBitmap(),
-            contentDescription = null,
-            modifier = iconModifier,
-            colorFilter = if (dimmed) grayscaleColorFilter else null,
+        Icon(
+            imageVector = Icons.Default.Android,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxSize(),
         )
-    } else {
-        Spacer(modifier = iconModifier)
     }
 }
 

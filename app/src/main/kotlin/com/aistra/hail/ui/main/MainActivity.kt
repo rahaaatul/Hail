@@ -35,6 +35,7 @@ import com.aistra.hail.extensions.isLandscape
 import com.aistra.hail.extensions.isRtl
 import com.aistra.hail.extensions.marginRelative
 import com.aistra.hail.extensions.paddingRelative
+import com.aistra.hail.ui.actions.ActionsUiState
 import com.aistra.hail.utils.HPolicy
 import com.aistra.hail.utils.HUI
 import com.google.android.material.appbar.AppBarLayout
@@ -53,6 +54,8 @@ class MainActivity :
     private var isAuthenticated = false
     private var isPromptShowing = false
     private var biometricUnavailableDialog: AlertDialog? = null
+
+    val actionsUi = ActionsUiState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
