@@ -17,6 +17,7 @@
     <dimen name="space450">36dp</dimen>
     <dimen name="space500">40dp</dimen>
     <dimen name="space600">48dp</dimen>
+    <dimen name="space650">52dp</dimen>
     <dimen name="space700">56dp</dimen>
     <dimen name="space800">64dp</dimen>
     <dimen name="space900">72dp</dimen>
