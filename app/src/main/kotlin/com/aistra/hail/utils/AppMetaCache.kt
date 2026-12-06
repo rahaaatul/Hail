@@ -55,6 +55,7 @@ object AppMetaCache {
     // Named so the migration versions read as a version pair rather than two bare integers.
     private const val DB_VERSION_6 = 6
     private const val DB_VERSION_7 = 7
+    private const val DB_VERSION_8 = 8
 
     // Tests swap in an in-memory database; production always uses the lazy builder below.
     private var databaseOverride: AppMetadataDatabase? = null
@@ -69,6 +70,7 @@ object AppMetaCache {
                 MIGRATION_4_5,
                 MIGRATION_5_6,
                 MIGRATION_6_7,
+                MIGRATION_7_8,
             ).build()
     }
 
@@ -466,6 +468,28 @@ object AppMetaCache {
                         "value INTEGER NOT NULL, " +
                         "PRIMARY KEY(key))",
                 )
+            }
+        }
+
+    internal val MIGRATION_7_8 =
+        object : Migration(DB_VERSION_7, DB_VERSION_8) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                // The whitelisted flag is merged into pinned: an app that was whitelisted must stay
+                // pinned so it is never auto-frozen. Recreate the table without the whitelisted
+                // column, carrying the merged value across.
+                connection.execSQL(
+                    "CREATE TABLE checked_apps_new (" +
+                        "packageName TEXT NOT NULL, " +
+                        "pinned INTEGER NOT NULL, " +
+                        "tagIds TEXT NOT NULL, " +
+                        "PRIMARY KEY(packageName))",
+                )
+                connection.execSQL(
+                    "INSERT INTO checked_apps_new (packageName, pinned, tagIds) " +
+                        "SELECT packageName, pinned OR whitelisted, tagIds FROM checked_apps",
+                )
+                connection.execSQL("DROP TABLE checked_apps")
+                connection.execSQL("ALTER TABLE checked_apps_new RENAME TO checked_apps")
             }
         }
 }

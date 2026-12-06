@@ -76,7 +76,6 @@ class HBackupRoundtripTest {
                 AppInfo(
                     packageName = "com.example.two",
                     pinned = true,
-                    whitelisted = true,
                     tagIdList = mutableListOf(3),
                 ),
             )
@@ -124,7 +123,6 @@ class HBackupRoundtripTest {
                 AppInfo(
                     packageName = "com.example.two",
                     pinned = true,
-                    whitelisted = true,
                     tagIdList = mutableListOf(3),
                 ),
             )
@@ -160,7 +158,6 @@ class HBackupRoundtripTest {
             assertEquals("1,3", apps.getValue("com.example.one").tagIds)
             val two = apps.getValue("com.example.two")
             assertTrue(two.pinned)
-            assertTrue(two.whitelisted)
             assertEquals("3", two.tagIds)
             assertEquals(listOf(1, 3), db.tagDao().loadAll().map { it.id })
 

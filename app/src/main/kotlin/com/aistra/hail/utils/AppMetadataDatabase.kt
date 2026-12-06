@@ -12,7 +12,7 @@ import androidx.room3.RoomDatabase
         TagEntity::class,
         StateFlagEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = false,
 )
 abstract class AppMetadataDatabase : RoomDatabase() {

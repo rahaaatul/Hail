@@ -352,16 +352,15 @@ private suspend fun applyApps(apps: List<JSONObject>) {
             } ?: mutableListOf(0)
         if (existing != null) {
             // Update the app in place; don't drop tracked apps absent from the archive.
-            existing.pinned = app.optBoolean(KEY_PINNED, false)
-            existing.whitelisted = app.optBoolean(KEY_WHITELISTED, false)
+            // Whitelisted is merged into pinned so an old archive's whitelisted flag still pins.
+            existing.pinned = app.optBoolean(KEY_PINNED, false) || app.optBoolean(KEY_WHITELISTED, false)
             existing.tagIdList.clear()
             existing.tagIdList.addAll(tagIdList)
         } else {
             HailData.checkedList.add(
                 AppInfo(
                     packageName = packageName,
-                    pinned = app.optBoolean(KEY_PINNED, false),
-                    whitelisted = app.optBoolean(KEY_WHITELISTED, false),
+                    pinned = app.optBoolean(KEY_PINNED, false) || app.optBoolean(KEY_WHITELISTED, false),
                     tagIdList = tagIdList,
                 ),
             )

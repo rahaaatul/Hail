@@ -270,8 +270,8 @@ class PagerFragment :
                             it !=
                                 getString(
                                     R.string.action_whitelist,
-                                ) || !info.whitelisted
-                        ) && (it != getString(R.string.action_remove_whitelist) || info.whitelisted) && (
+                                ) || !info.pinned
+                        ) && (it != getString(R.string.action_remove_whitelist) || info.pinned) && (
                             it !=
                                 getString(
                                     R.string.action_unfreeze_remove_home,
@@ -322,7 +322,7 @@ class PagerFragment :
                     }
 
                     4 -> {
-                        info.whitelisted = !info.whitelisted
+                        info.pinned = !info.pinned
                         HailData.saveApps()
                         updateCurrentList()
                     }
@@ -829,7 +829,7 @@ class PagerFragment :
     override fun onMenuItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.action_freeze_current -> {
-                setListFrozen(true, pagerAdapter.currentList.filterNot { it.whitelisted })
+                setListFrozen(true, pagerAdapter.currentList.filterNot { it.pinned })
             }
 
             R.id.action_unfreeze_current -> {
@@ -845,7 +845,7 @@ class PagerFragment :
             }
 
             R.id.action_freeze_non_whitelisted -> {
-                setListFrozen(true, HailData.checkedList.filterNot { it.whitelisted })
+                setListFrozen(true, HailData.checkedList.filterNot { it.pinned })
             }
 
             R.id.action_import_clipboard -> {

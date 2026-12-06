@@ -61,7 +61,7 @@ class PagerAdapter(
                 text =
                     buildString {
                         if (!HailData.grayscaleIcon && info.state.isFrozen) append("\u2744\uFE0F")
-                        if (info.whitelisted) append("\uD83D\uDD12")
+                        if (info.pinned) append("\uD83D\uDD12")
                         append(info.name)
                     }
                 isEnabled = !HailData.grayscaleIcon || !info.state.isFrozen
@@ -123,6 +123,6 @@ class PagerAdapter(
     }
 }
 
-private fun AppInfo.getFlag(selectedList: List<AppInfo>) = (1 shl state.ordinal) or (this in selectedList).shl(3) or whitelisted.shl(4)
+private fun AppInfo.getFlag(selectedList: List<AppInfo>) = (1 shl state.ordinal) or (this in selectedList).shl(3) or pinned.shl(4)
 
 private fun Boolean.shl(bitCount: Int) = if (this) 1 shl bitCount else 0

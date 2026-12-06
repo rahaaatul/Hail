@@ -334,7 +334,7 @@ class ApiActivity : ComponentActivity() {
         skipWhitelisted: Boolean = false,
     ) {
         val filtered =
-            list.filter { AppManager.isAppFrozen(it.packageName) != frozen && !(skipWhitelisted && it.whitelisted) }
+            list.filter { AppManager.isAppFrozen(it.packageName) != frozen && !(skipWhitelisted && it.pinned) }
         val result = AppManager.setListFrozen(frozen, filtered.map { it.packageName })
         val anyExisting = filtered.any { it.applicationInfo != null }
         if (result.total > 0 && result.succeeded == 0 && anyExisting) {
