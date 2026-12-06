@@ -9,7 +9,7 @@ import com.aistra.hail.utils.HShell
 import com.aistra.hail.utils.HShizuku
 
 /**
- * Applies the freeze/unfreeze mode selected in [HailSettings.workingMode] to a single package.
+ * Applies the provider and freeze mode selected in [HailSettings.freezeConfiguration] to a package.
  *
  * Kept out of [AppManager] so the mode dispatch stays a small, exhaustive mapping per working mode
  * family instead of one wide `when` over every mode.
@@ -20,86 +20,91 @@ internal object AppFrozenDispatch {
         frozen: Boolean,
     ): Boolean {
         if (packageName == BuildConfig.APPLICATION_ID) return false
-        val workingMode = HailSettings.workingMode
-        return when {
-            workingMode.startsWith(HailData.OWNER) -> setOwnerFrozen(packageName, frozen, workingMode)
-            workingMode.startsWith(HailData.DHIZUKU) -> setDhizukuFrozen(packageName, frozen, workingMode)
-            workingMode.startsWith(HailData.ISLAND) -> setIslandFrozen(packageName, frozen, workingMode)
-            workingMode.startsWith(HailData.PRIVAPP) -> setPrivilegedFrozen(packageName, frozen, workingMode)
-            workingMode.startsWith(HailData.JAILBREAK) -> HPackages.setAppDisabled(packageName, frozen)
-            workingMode.startsWith(HailData.SU) -> setShellFrozen(packageName, frozen, workingMode)
-            workingMode.startsWith(HailData.SHIZUKU) -> setShizukuFrozen(packageName, frozen, workingMode)
-            else -> false
-        }
+        return HailSettings.freezeConfiguration?.let { configuration ->
+            dispatch(packageName, frozen, configuration)
+        } ?: false
     }
+
+    private fun dispatch(
+        packageName: String,
+        frozen: Boolean,
+        configuration: FreezeConfiguration,
+    ): Boolean =
+        when (configuration.provider) {
+            FreezeProvider.DEVICE_OWNER -> setOwnerFrozen(packageName, frozen, configuration.mode)
+            FreezeProvider.DHIZUKU -> setDhizukuFrozen(packageName, frozen, configuration.mode)
+            FreezeProvider.ISLAND -> setIslandFrozen(packageName, frozen, configuration.mode)
+            FreezeProvider.PRIVILEGED_APP -> setPrivilegedFrozen(packageName, frozen, configuration.mode)
+            FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER -> HPackages.setAppDisabled(packageName, frozen)
+            FreezeProvider.ROOT_SHELL -> setShellFrozen(packageName, frozen, configuration.mode)
+            FreezeProvider.SHIZUKU -> setShizukuFrozen(packageName, frozen, configuration.mode)
+        }
 
     private fun setOwnerFrozen(
         packageName: String,
         frozen: Boolean,
-        workingMode: String,
+        mode: FreezeMode,
     ): Boolean =
-        when (workingMode) {
-            HailData.MODE_OWNER_HIDE -> HPolicy.setAppHidden(packageName, frozen)
-            HailData.MODE_OWNER_SUSPEND -> HPolicy.setAppSuspended(packageName, frozen)
+        when (mode) {
+            FreezeMode.HIDE -> HPolicy.setAppHidden(packageName, frozen)
+            FreezeMode.SUSPEND -> HPolicy.setAppSuspended(packageName, frozen)
             else -> false
         }
 
     private fun setDhizukuFrozen(
         packageName: String,
         frozen: Boolean,
-        workingMode: String,
+        mode: FreezeMode,
     ): Boolean =
-        when (workingMode) {
-            HailData.MODE_DHIZUKU_HIDE -> HDhizuku.setAppHidden(packageName, frozen)
-            HailData.MODE_DHIZUKU_SUSPEND -> HDhizuku.setAppSuspended(packageName, frozen)
+        when (mode) {
+            FreezeMode.HIDE -> HDhizuku.setAppHidden(packageName, frozen)
+            FreezeMode.SUSPEND -> HDhizuku.setAppSuspended(packageName, frozen)
             else -> false
         }
 
     private fun setIslandFrozen(
         packageName: String,
         frozen: Boolean,
-        workingMode: String,
+        mode: FreezeMode,
     ): Boolean =
-        when (workingMode) {
-            HailData.MODE_ISLAND_HIDE -> HIsland.setAppHidden(packageName, frozen)
-            HailData.MODE_ISLAND_SUSPEND -> HIsland.setAppSuspended(packageName, frozen)
+        when (mode) {
+            FreezeMode.HIDE -> HIsland.setAppHidden(packageName, frozen)
+            FreezeMode.SUSPEND -> HIsland.setAppSuspended(packageName, frozen)
             else -> false
         }
 
     private fun setPrivilegedFrozen(
         packageName: String,
         frozen: Boolean,
-        workingMode: String,
+        mode: FreezeMode,
     ): Boolean =
-        when (workingMode) {
-            HailData.MODE_PRIVAPP_STOP -> !frozen || AppManager.forceStopApp(packageName)
-            HailData.MODE_PRIVAPP_DISABLE -> HPackages.setAppDisabled(packageName, frozen)
+        when (mode) {
+            FreezeMode.FORCE_STOP -> !frozen || AppManager.forceStopApp(packageName)
+            FreezeMode.DISABLE -> HPackages.setAppDisabled(packageName, frozen)
             else -> false
         }
 
     private fun setShellFrozen(
         packageName: String,
         frozen: Boolean,
-        workingMode: String,
+        mode: FreezeMode,
     ): Boolean =
-        when (workingMode) {
-            HailData.MODE_SU_STOP -> !frozen || AppManager.forceStopApp(packageName)
-            HailData.MODE_SU_DISABLE -> HShell.setAppDisabled(packageName, frozen)
-            HailData.MODE_SU_HIDE -> HShell.setAppHidden(packageName, frozen)
-            HailData.MODE_SU_SUSPEND -> HShell.setAppSuspended(packageName, frozen)
-            else -> false
+        when (mode) {
+            FreezeMode.FORCE_STOP -> !frozen || AppManager.forceStopApp(packageName)
+            FreezeMode.DISABLE -> HShell.setAppDisabled(packageName, frozen)
+            FreezeMode.HIDE -> HShell.setAppHidden(packageName, frozen)
+            FreezeMode.SUSPEND -> HShell.setAppSuspended(packageName, frozen)
         }
 
     private fun setShizukuFrozen(
         packageName: String,
         frozen: Boolean,
-        workingMode: String,
+        mode: FreezeMode,
     ): Boolean =
-        when (workingMode) {
-            HailData.MODE_SHIZUKU_STOP -> !frozen || AppManager.forceStopApp(packageName)
-            HailData.MODE_SHIZUKU_DISABLE -> HShizuku.setAppDisabled(packageName, frozen)
-            HailData.MODE_SHIZUKU_HIDE -> HShizuku.setAppHidden(packageName, frozen)
-            HailData.MODE_SHIZUKU_SUSPEND -> HShizuku.setAppSuspended(packageName, frozen)
-            else -> false
+        when (mode) {
+            FreezeMode.FORCE_STOP -> !frozen || AppManager.forceStopApp(packageName)
+            FreezeMode.DISABLE -> HShizuku.setAppDisabled(packageName, frozen)
+            FreezeMode.HIDE -> HShizuku.setAppHidden(packageName, frozen)
+            FreezeMode.SUSPEND -> HShizuku.setAppSuspended(packageName, frozen)
         }
 }

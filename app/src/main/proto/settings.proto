@@ -61,4 +61,8 @@ message SettingsBackup {
   // Set once the legacy SharedPreferences settings have been imported into DataStore. The
   // marker is local state, never written by toSettingsBackup()/restore, so backups stay clean.
   optional bool settings_migrated_from_sp = 31;
+
+  // Split replacement for working_mode. Keep working_mode for older app versions and backups.
+  optional string freeze_provider = 32;
+  optional string freeze_mode = 33;
 }

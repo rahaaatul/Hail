@@ -68,28 +68,29 @@ class HailApp : Application() {
             ?.registerCallback(launcherAppsCallback, Handler(Looper.getMainLooper()))
         DirtyDataUpdater.update(app)
 
-        // Observe working_mode changes from Proto DataStore and sync root shell.
+        // Observe provider changes from Proto DataStore and synchronize provider services.
         applicationScope.launch {
             withContext(Dispatchers.Main) {
-                var lastWorkingMode = HailSettings.workingMode
+                var lastProvider = HailSettings.freezeConfiguration?.provider
                 HailSettings.settingsData.collect { settings ->
-                    if (settings.workingMode != lastWorkingMode) {
-                        lastWorkingMode = settings.workingMode
+                    val provider = settings.freezeConfiguration?.provider
+                    if (provider != lastProvider) {
+                        lastProvider = provider
                         syncRootShell()
                     }
-                    if (settings.workingMode.startsWith(HailData.DHIZUKU)) HDhizuku.init()
+                    if (provider == FreezeProvider.DHIZUKU) HDhizuku.init()
                 }
             }
         }
 
         if (!HTarget.S) setAppTheme(HailSettings.appTheme)
-        if (HailSettings.workingMode.startsWith(HailData.DHIZUKU)) HDhizuku.init()
+        if (HailSettings.freezeConfiguration?.provider == FreezeProvider.DHIZUKU) HDhizuku.init()
     }
 
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun syncRootShell() {
-        if (HailSettings.workingMode.startsWith(HailData.SU)) HShell.start() else HShell.stop()
+        if (HailSettings.freezeConfiguration?.provider == FreezeProvider.ROOT_SHELL) HShell.start() else HShell.stop()
     }
 
     fun setAutoFreezeService(

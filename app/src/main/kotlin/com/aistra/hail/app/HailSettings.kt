@@ -49,6 +49,7 @@ object HailSettings {
     val filterHiddenApps get() = settingsData.value.filterHiddenApps
     val filterStoppedApps get() = settingsData.value.filterStoppedApps
     val filterUninstalledApps get() = settingsData.value.filterUninstalledApps
+    internal val freezeConfiguration get() = settingsData.value.freezeConfiguration
 
     // ── Settings with optimistic setters ──
     // Every setter updates the in-memory snapshot synchronously so the UI reflects the change
@@ -57,8 +58,50 @@ object HailSettings {
     var workingMode: String
         get() = settingsData.value.workingMode
         set(value) {
-            updateOptimistically({ copy(workingMode = value) }, { setWorkingMode(value) })
+            val configuration = FreezeConfiguration.fromLegacy(value)
+            updateOptimistically(
+                update = {
+                    copy(
+                        workingMode = value,
+                        freezeProvider = configuration?.provider?.id,
+                        freezeMode = configuration?.mode?.id,
+                    )
+                },
+                persist = {
+                    setWorkingMode(value)
+                    if (configuration == null) {
+                        clearFreezeProvider()
+                        clearFreezeMode()
+                    } else {
+                        setFreezeProvider(configuration.provider.id)
+                        setFreezeMode(configuration.mode.id)
+                    }
+                },
+            )
         }
+
+    internal fun setFreezeConfiguration(configuration: FreezeConfiguration?) {
+        val legacyValue = configuration?.legacyValue ?: HailData.MODE_DEFAULT
+        updateOptimistically(
+            update = {
+                copy(
+                    workingMode = legacyValue,
+                    freezeProvider = configuration?.provider?.id,
+                    freezeMode = configuration?.mode?.id,
+                )
+            },
+            persist = {
+                setWorkingMode(legacyValue)
+                if (configuration == null) {
+                    clearFreezeProvider()
+                    clearFreezeMode()
+                } else {
+                    setFreezeProvider(configuration.provider.id)
+                    setFreezeMode(configuration.mode.id)
+                }
+            },
+        )
+    }
 
     var biometricLogin: Boolean
         get() = settingsData.value.biometricLogin

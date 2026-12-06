@@ -221,6 +221,16 @@ class SettingsFragment :
         // One typed state per preference: reads come from the collected settings snapshot, writes go
         // through HailSettings' optimistic setters and are persisted in the background.
         val workingMode = rememberSettingState(settingsState, SettingsData::workingMode) { HailSettings.workingMode = it }
+        val freezeProvider =
+            rememberSettingState(
+                settingsState,
+                { it.freezeConfiguration?.provider?.id ?: HailData.MODE_DEFAULT },
+            ) { providerId -> onFreezeProviderChanged(workingMode, settingsState.value, providerId) }
+        val freezeMode =
+            rememberSettingState(
+                settingsState,
+                { it.freezeConfiguration?.mode?.id ?: FreezeMode.FORCE_STOP.id },
+            ) { modeId -> onFreezeModeChanged(workingMode, settingsState.value, modeId) }
         val biometricLogin =
             rememberSettingState(settingsState, SettingsData::biometricLogin) { value ->
                 HailSettings.biometricLogin = value
@@ -282,13 +292,29 @@ class SettingsFragment :
         var showBackupDialog by remember { mutableStateOf(false) }
         val restoreState by viewModel.restoreState.collectAsState()
         LazyColumn(modifier = Modifier.fillMaxSize()) {
+            preferenceCategory(key = "working_mode", title = { Text(text = stringResource(R.string.working_mode)) })
             listPreference(
-                state = workingMode,
-                onValueChange = ::onWorkingModeChange,
-                entries = options(HailData.WORKING_MODE_VALUES, R.array.working_mode_entries, ListPreferenceType.ALERT_DIALOG),
-                titleId = R.string.working_mode,
+                state = freezeProvider,
+                entries =
+                    options(
+                        listOf(HailData.MODE_DEFAULT) + FreezeProvider.entries.map { it.id },
+                        R.array.freeze_provider_entries,
+                        ListPreferenceType.ALERT_DIALOG,
+                    ),
+                titleId = R.string.freeze_provider,
                 icon = Icons.Outlined.Adb,
             )
+            if (freezeProvider.value != HailData.MODE_DEFAULT) {
+                val provider = FreezeProvider.fromId(freezeProvider.value)
+                if (provider != null) {
+                    listPreference(
+                        state = freezeMode,
+                        entries = freezeModeOptions(provider),
+                        titleId = R.string.freeze_mode,
+                        icon = Icons.Outlined.PauseCircleOutline,
+                    )
+                }
+            }
             switchPreference(
                 state = biometricLogin,
                 titleId = R.string.action_biometric,
@@ -558,6 +584,54 @@ class SettingsFragment :
             labels = values.mapIndexed { index, value -> value to entries.getOrElse(index) { value } }.toMap(),
             type = type,
         )
+    }
+
+    private fun freezeModeOptions(provider: FreezeProvider): ListEntries {
+        val labels = resources.getStringArray(R.array.freeze_mode_entries)
+        return ListEntries(
+            values = provider.supportedModes.map { it.id },
+            labels = FreezeMode.entries.mapIndexed { index, mode -> mode.id to labels[index] }.toMap(),
+            type = ListPreferenceType.ALERT_DIALOG,
+        )
+    }
+
+    private fun onFreezeProviderChanged(
+        workingMode: MutableState<String>,
+        settings: SettingsData,
+        providerId: String,
+    ) {
+        if (providerId == HailData.MODE_DEFAULT) {
+            HailSettings.setFreezeConfiguration(null)
+        } else {
+            val configuration =
+                FreezeProvider.fromId(providerId)?.let { provider ->
+                    val currentMode = settings.freezeConfiguration?.mode
+                    val mode = currentMode?.takeIf { it in provider.supportedModes } ?: provider.supportedModes.first()
+                    FreezeConfiguration(provider, mode)
+                }
+            configuration
+                ?.legacyValue
+                ?.takeIf { legacyValue -> onWorkingModeChange(workingMode, legacyValue) }
+                ?.let { HailSettings.setFreezeConfiguration(configuration) }
+        }
+    }
+
+    private fun onFreezeModeChanged(
+        workingMode: MutableState<String>,
+        settings: SettingsData,
+        modeId: String,
+    ) {
+        val configuration =
+            settings.freezeConfiguration?.provider?.let { provider ->
+                FreezeMode
+                    .fromId(modeId)
+                    ?.takeIf { it in provider.supportedModes }
+                    ?.let { mode -> FreezeConfiguration(provider, mode) }
+            }
+        configuration
+            ?.legacyValue
+            ?.takeIf { legacyValue -> onWorkingModeChange(workingMode, legacyValue) }
+            ?.let { HailSettings.setFreezeConfiguration(configuration) }
     }
 
     private fun resetDynamicShortcuts() {
@@ -884,11 +958,7 @@ class SettingsFragment :
 
     override fun onPrepareMenu(menu: Menu) {
         super.onPrepareMenu(menu)
-        if (HailSettings.workingMode.startsWith(HailData.SU) ||
-            HailSettings.workingMode.startsWith(
-                HailData.SHIZUKU,
-            )
-        ) {
+        if (HailSettings.freezeConfiguration?.provider?.supports(ProviderCapability.TERMINAL) == true) {
             menu.findItem(R.id.action_terminal).isVisible = true
         } else if (HPolicy.isDeviceOwnerActive) {
             menu.findItem(R.id.action_remove_owner).isVisible = true
