@@ -24,7 +24,7 @@ enum class ProviderCapability {
     TERMINAL,
 }
 
-internal enum class FreezeProvider(
+enum class FreezeProvider(
     val id: String,
     val supportedModes: Set<FreezeMode>,
     val capabilities: Set<ProviderCapability>,
