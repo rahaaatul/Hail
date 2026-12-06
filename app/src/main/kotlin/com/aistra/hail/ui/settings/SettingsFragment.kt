@@ -247,12 +247,12 @@ class SettingsFragment :
             rememberSettingState(
                 settingsState,
                 { it.freezeConfiguration?.provider?.id ?: HailData.MODE_DEFAULT },
-            ) { providerId -> onFreezeProviderChanged(it, settingsState.value, providerId) }
+            ) { providerId -> onFreezeProviderChanged(settingsState.value, providerId) }
         val freezeMode =
             rememberSettingState(
                 settingsState,
                 { it.freezeConfiguration?.mode?.id ?: FreezeMode.FORCE_STOP.id },
-            ) { modeId -> onFreezeModeChanged(it, settingsState.value, modeId) }
+            ) { modeId -> onFreezeModeChanged(settingsState.value, modeId) }
         val biometricLogin =
             rememberSettingState(settingsState, SettingsData::biometricLogin) { value ->
                 HailSettings.biometricLogin = value
@@ -333,7 +333,7 @@ class SettingsFragment :
                         state = freezeMode,
                         entries = freezeModeOptions(provider),
                         titleId = R.string.freeze_mode,
-                        icon = Icons.Outlined.PauseCircleOutline,
+                        icon = Icons.Outlined.ScreenLockPortrait,
                     )
                 }
             }
@@ -618,7 +618,6 @@ class SettingsFragment :
     }
 
     private fun onFreezeProviderChanged(
-        state: MutableState<String>,
         settings: SettingsData,
         providerId: String,
     ): Boolean {
@@ -635,13 +634,11 @@ class SettingsFragment :
             val configuration = FreezeConfiguration(selectedProvider, mode)
             ensureFreezeConfigurationReady(configuration) {
                 HailSettings.setFreezeConfiguration(configuration)
-                state.value = providerId
             }
         } ?: false
     }
 
     private fun onFreezeModeChanged(
-        state: MutableState<String>,
         settings: SettingsData,
         modeId: String,
     ): Boolean {
@@ -654,7 +651,6 @@ class SettingsFragment :
             } ?: return false
         return ensureFreezeConfigurationReady(configuration) {
             HailSettings.setFreezeConfiguration(configuration)
-            state.value = modeId
         }
     }
 
@@ -986,5 +982,16 @@ class SettingsFragment :
                 }
             }.setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun showDeviceOwnerSetup() {
+        MaterialAlertDialogBuilder(requireActivity())
+            .setTitle(R.string.title_set_owner)
+            .setMessage(getString(R.string.msg_set_owner, HPolicy.ADB_COMMAND))
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(android.R.string.copy) { _, _ -> HUI.copyText(HPolicy.ADB_COMMAND) }
+            .show()
+            .findViewById<MaterialTextView>(android.R.id.message)
+            ?.setTextIsSelectable(true)
     }
 }

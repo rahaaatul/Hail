@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.DirtyDataUpdater
+import com.aistra.hail.app.FreezeProvider
 import com.aistra.hail.app.HailData
 import com.aistra.hail.app.HailSettings
 import com.aistra.hail.app.SettingsDataStore

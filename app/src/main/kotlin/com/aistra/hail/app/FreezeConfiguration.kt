@@ -1,6 +1,6 @@
 package com.aistra.hail.app
 
-internal enum class FreezeMode(
+enum class FreezeMode(
     val id: String,
 ) {
     FORCE_STOP(HailData.STOP),
@@ -15,7 +15,7 @@ internal enum class FreezeMode(
     }
 }
 
-internal enum class ProviderCapability {
+enum class ProviderCapability {
     LOCK_SCREEN,
     FORCE_STOP,
     UNINSTALL,
@@ -90,7 +90,7 @@ internal enum class FreezeProvider(
     fun supports(capability: ProviderCapability): Boolean = capability in capabilities
 }
 
-internal data class FreezeConfiguration(
+data class FreezeConfiguration(
     val provider: FreezeProvider,
     val mode: FreezeMode,
 ) {
