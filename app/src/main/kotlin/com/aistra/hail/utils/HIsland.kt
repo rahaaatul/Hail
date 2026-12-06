@@ -36,7 +36,7 @@ object HIsland {
         }
 
     fun checkOwnerApp() {
-//        val um = app.getSystemService<UserManager>()!!
+        //        val um = app.getSystemService<UserManager>()!!
         val dpm = app.getSystemService<DevicePolicyManager>()!!
         for (pkg in arrayOf("com.oasisfeng.island", "com.oasisfeng.island.fdroid")) {
             if (dpm.isProfileOwnerApp(pkg)) {
@@ -46,6 +46,12 @@ object HIsland {
         }
         ownerApp = null
     }
+
+    val isOwnerAppActive: Boolean
+        get() {
+            checkOwnerApp()
+            return ownerApp != null
+        }
 
     fun freezePermissionGranted(): Boolean =
         ContextCompat.checkSelfPermission(
