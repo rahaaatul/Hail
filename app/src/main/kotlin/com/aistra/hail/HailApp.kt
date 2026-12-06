@@ -99,7 +99,7 @@ class HailApp : Application() {
         val start =
             autoFreezeAfterLock &&
                 HailData.checkedList.any {
-                    it.packageName != packageName && it.isInstalled && !AppManager.isAppFrozen(it.packageName) && !it.whitelisted
+                    it.packageName != packageName && it.isInstalled && !AppManager.isAppFrozen(it.packageName) && !it.pinned
                 }
         val intent = Intent(app, AutoFreezeService::class.java)
         if (start) {

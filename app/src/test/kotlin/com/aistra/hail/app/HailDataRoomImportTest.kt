@@ -70,6 +70,27 @@ class HailDataRoomImportTest {
     }
 
     @Test
+    fun `a whitelisted-only json app imports as pinned`() {
+        writeJson(
+            apps = """[{"package":"com.example.one","pinned":false,"whitelisted":true,"tags":[1]}]""",
+            tags = """[{"tag":"Work","id":1}]""",
+        )
+
+        val checked = HailData.checkedList
+        assertEquals(1, checked.size)
+        // Whitelisted is merged into pinned so the app is never auto-frozen after the merge.
+        assertTrue(checked[0].pinned)
+        assertTrue(checked[0].whitelisted)
+        assertTrue(
+            db
+                .checkedAppDao()
+                .loadAll()
+                .single()
+                .pinned,
+        )
+    }
+
+    @Test
     fun `does not re-import json once the marker is set`() {
         writeJson(
             apps = """[{"package":"com.example.one","pinned":true,"whitelisted":true,"tags":[1,3]}]""",

@@ -57,7 +57,7 @@ class AutoFreezeWorker(
         ) || (
             HailSettings.skipNotifyingApp &&
                 AutoFreezeService.instance?.activeNotifications?.any { it.packageName == appInfo.packageName } == true
-        ) || appInfo.whitelisted
+        ) || appInfo.pinned
 }
 
 /**

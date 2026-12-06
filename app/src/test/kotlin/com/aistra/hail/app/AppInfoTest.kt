@@ -77,8 +77,9 @@ class AppInfoTest {
     }
 
     @Test
-    fun `default whitelisted is false`() {
+    fun `whitelisted is derived from pinned`() {
         assertFalse(AppInfo("pkg").whitelisted)
+        assertTrue(AppInfo("pkg", pinned = true).whitelisted)
     }
 
     @Test
