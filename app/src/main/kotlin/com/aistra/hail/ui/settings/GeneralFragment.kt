@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -56,9 +55,6 @@ import me.zhanghai.compose.preference.preferenceCategory
  * Shows a "Working mode" category with two expandable segmented lists (Provider and Mode) built
  * from radio-button options. Persistence goes through [HailSettings.setFreezeConfiguration] and is
  * gated by the shared [freezeProviderReadiness] helper so unusable configurations can't be stored.
- *
- * Navigation to this screen (task-3) and the settings-root row (task-4) are intentionally not wired
- * here yet.
  */
 class GeneralFragment : MainFragment() {
     private var pendingFreezePermissionAction: (() -> Unit)? = null
@@ -122,17 +118,18 @@ class GeneralFragment : MainFragment() {
 
         LazyColumn(modifier = Modifier.fillMaxSize().animateContentSize()) {
             preferenceCategory(key = "working_mode", title = { Text(text = stringResource(R.string.working_mode)) })
+
             WorkingModeProviderRow(
                 state = freezeProvider,
                 providerValues = providerValues,
                 providerLabelById = providerLabelById,
-                onProviderSelected = { providerId -> freezeProvider.value = providerId },
+                onProviderSelected = { providerId -> onFreezeProviderChanged(settingsState.value, providerId) },
             )
             WorkingModeModeRow(
                 state = freezeMode,
                 providerState = freezeProvider,
                 modeLabelById = modeLabelById,
-                onModeSelected = { modeId -> freezeMode.value = modeId },
+                onModeSelected = { modeId -> onFreezeModeChanged(settingsState.value, modeId) },
             )
         }
     }
@@ -149,22 +146,36 @@ class GeneralFragment : MainFragment() {
         val providerId = state.value
         val currentLabel = providerLabelById[providerId] ?: providerId
 
-        WorkingModeHeader(R.string.freeze_provider, currentLabel, expanded.value) { expanded.value = !expanded.value }
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable { expanded.value = !expanded.value },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.freeze_provider),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = currentLabel,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Icon(
+                imageVector = if (expanded.value) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
+                contentDescription = null,
+            )
+        }
 
         if (expanded.value) {
             for (index in providerValues.indices) {
                 val id = providerValues[index]
                 val selected = id == providerId
-                ListItem(
-                    shapes = ListItemDefaults.segmentedShapes(index = index, count = providerValues.size),
-                    leadingContent = {
-                        RadioButton(
-                            selected = selected,
-                            onClick = { onProviderSelected(id) },
-                        )
-                    },
-                    headlineContent = { Text(text = providerLabelById[id] ?: id) },
-                )
+                Row {
+                    RadioButton(
+                        selected = selected,
+                        onClick = { onProviderSelected(id) },
+                    )
+                    Text(text = providerLabelById[id] ?: id)
+                }
             }
         }
     }
@@ -180,7 +191,7 @@ class GeneralFragment : MainFragment() {
         val expanded = remember { mutableStateOf(false) }
         val providerId = providerState.value
         val modeId = state.value
-        val modeOptions =
+        val modes =
             if (providerId == HailData.MODE_DEFAULT) {
                 FreezeMode.entries
             } else {
@@ -194,42 +205,12 @@ class GeneralFragment : MainFragment() {
         val enabled = providerId != HailData.MODE_DEFAULT
         val currentLabel = modeLabelById[modeId] ?: modeId
 
-        WorkingModeHeader(R.string.freeze_mode, currentLabel, expanded.value) { expanded.value = !expanded.value }
-
-        if (expanded.value) {
-            for (index in modeOptions.indices) {
-                val mode = modeOptions[index]
-                val selected = mode.id == modeId
-                ListItem(
-                    shapes = ListItemDefaults.segmentedShapes(index = index, count = modeOptions.size),
-                    enabled = enabled,
-                    leadingContent = {
-                        RadioButton(
-                            selected = selected,
-                            onClick = { onModeSelected(mode.id) },
-                            enabled = enabled,
-                        )
-                    },
-                    headlineContent = { Text(text = modeLabelById[mode.id] ?: mode.id) },
-                )
-            }
-        }
-    }
-
-    @OptIn(ExperimentalMaterial3Api::class)
-    @Composable
-    private fun WorkingModeHeader(
-        titleId: Int,
-        currentLabel: String,
-        expanded: Boolean,
-        onToggle: () -> Unit,
-    ) {
         Row(
-            modifier = Modifier.fillMaxWidth().clickable { onToggle() },
+            modifier = Modifier.fillMaxWidth().clickable { expanded.value = !expanded.value },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(titleId),
+                text = stringResource(R.string.freeze_mode),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
@@ -238,9 +219,24 @@ class GeneralFragment : MainFragment() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Icon(
-                imageVector = if (expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
+                imageVector = if (expanded.value) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
                 contentDescription = null,
             )
+        }
+
+        if (expanded.value) {
+            for (index in modes.indices) {
+                val mode = modes[index]
+                val selected = mode.id == modeId
+                Row {
+                    RadioButton(
+                        selected = selected,
+                        onClick = { onModeSelected(mode.id) },
+                        enabled = enabled,
+                    )
+                    Text(text = modeLabelById[mode.id] ?: mode.id)
+                }
+            }
         }
     }
 
