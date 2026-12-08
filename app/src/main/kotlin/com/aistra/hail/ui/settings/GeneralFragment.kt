@@ -7,8 +7,8 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.expandVertical
-import androidx.compose.animation.shrinkVertical
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -157,8 +157,8 @@ class GeneralFragment : MainFragment() {
 
         AnimatedVisibility(
             visible = expanded,
-            enter = expandVertical(),
-            exit = shrinkVertical(),
+            enter = expandVertically(),
+            exit = shrinkVertically(),
         ) {
             itemsIndexed(items = providerValues, key = { _, id -> id }) { index, id ->
                 val selected = id == providerId
@@ -247,7 +247,7 @@ class GeneralFragment : MainFragment() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                imageVector = if (expanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
                 contentDescription = null,
             )
         }
