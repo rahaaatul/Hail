@@ -13,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -160,7 +159,7 @@ class GeneralFragment : MainFragment() {
             enter = expandVertically(),
             exit = shrinkVertically(),
         ) {
-            itemsIndexed(items = providerValues, key = { _, id -> id }) { index, id ->
+            providerValues.withIndex().forEach { (index, id) ->
                 val selected = id == providerId
                 ListItem(
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = providerValues.size),
@@ -205,10 +204,10 @@ class GeneralFragment : MainFragment() {
 
         AnimatedVisibility(
             visible = expanded,
-            enter = expandVertical(),
-            exit = shrinkVertical(),
+            enter = expandVertically(),
+            exit = shrinkVertically(),
         ) {
-            itemsIndexed(items = modeOptions, key = { _, mode -> mode.id }) { index, mode ->
+            modeOptions.withIndex().forEach { (index, mode) ->
                 val selected = mode.id == modeId
                 ListItem(
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = modeOptions.size),
