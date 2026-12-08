@@ -5,10 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -154,12 +151,8 @@ class GeneralFragment : MainFragment() {
 
         WorkingModeHeader(R.string.freeze_provider, currentLabel, expanded.value) { expanded.value = !expanded.value }
 
-        AnimatedVisibility(
-            visible = expanded.value,
-            enter = expandVertically(),
-            exit = shrinkVertically(),
-        ) {
-            providerValues.withIndex().forEach { (index, id) ->
+        if (expanded.value) {
+            providerValues.forEachIndexed { index, id ->
                 val selected = id == providerId
                 ListItem(
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = providerValues.size),
@@ -202,12 +195,8 @@ class GeneralFragment : MainFragment() {
 
         WorkingModeHeader(R.string.freeze_mode, currentLabel, expanded.value) { expanded.value = !expanded.value }
 
-        AnimatedVisibility(
-            visible = expanded.value,
-            enter = expandVertically(),
-            exit = shrinkVertically(),
-        ) {
-            modeOptions.withIndex().forEach { (index, mode) ->
+        if (expanded.value) {
+            modeOptions.forEachIndexed { index, mode ->
                 val selected = mode.id == modeId
                 ListItem(
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = modeOptions.size),
