@@ -148,14 +148,14 @@ class GeneralFragment : MainFragment() {
         providerLabelById: Map<String, String>,
         onProviderSelected: (String) -> Unit,
     ) {
-        var expanded by remember { mutableStateOf(false) }
+        val expanded = remember { mutableStateOf(false) }
         val providerId = state.value
         val currentLabel = providerLabelById[providerId] ?: providerId
 
-        WorkingModeHeader(R.string.freeze_provider, currentLabel, expanded) { expanded = !expanded }
+        WorkingModeHeader(R.string.freeze_provider, currentLabel, expanded.value) { expanded.value = !expanded.value }
 
         AnimatedVisibility(
-            visible = expanded,
+            visible = expanded.value,
             enter = expandVertically(),
             exit = shrinkVertically(),
         ) {
@@ -183,7 +183,7 @@ class GeneralFragment : MainFragment() {
         modeLabelById: Map<String, String>,
         onModeSelected: (String) -> Unit,
     ) {
-        var expanded by remember { mutableStateOf(false) }
+        val expanded = remember { mutableStateOf(false) }
         val providerId = providerState.value
         val modeId = state.value
         val modeOptions =
@@ -200,10 +200,10 @@ class GeneralFragment : MainFragment() {
         val enabled = providerId != HailData.MODE_DEFAULT
         val currentLabel = modeLabelById[modeId] ?: modeId
 
-        WorkingModeHeader(R.string.freeze_mode, currentLabel, expanded) { expanded = !expanded }
+        WorkingModeHeader(R.string.freeze_mode, currentLabel, expanded.value) { expanded.value = !expanded.value }
 
         AnimatedVisibility(
-            visible = expanded,
+            visible = expanded.value,
             enter = expandVertically(),
             exit = shrinkVertically(),
         ) {
