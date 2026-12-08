@@ -8,9 +8,6 @@ updates:
       interval: "daily"
       time: "00:00"
       timezone: "UTC"
-    labels:
-      - "dependencies"
-      - "npm"
     commit-message:
       prefix: "chore"
       prefix-development: "chore"
@@ -40,8 +37,6 @@ updates:
       interval: "daily"
       time: "00:00"
       timezone: "UTC"
-    labels:
-      - "dependencies"
     commit-message:
       prefix: "chore"
       prefix-development: "chore"
@@ -62,8 +57,6 @@ updates:
       interval: "daily"
       time: "00:00"
       timezone: "UTC"
-    labels:
-      - "dependencies"
     commit-message:
       prefix: "chore"
       prefix-development: "chore"
@@ -84,9 +77,6 @@ updates:
       interval: "daily"
       time: "00:00"
       timezone: "UTC"
-    labels:
-      - "dependencies"
-      - "github-actions"
     commit-message:
       prefix: "chore"
       prefix-development: "chore"
