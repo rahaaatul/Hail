@@ -152,7 +152,8 @@ class GeneralFragment : MainFragment() {
         WorkingModeHeader(R.string.freeze_provider, currentLabel, expanded.value) { expanded.value = !expanded.value }
 
         if (expanded.value) {
-            providerValues.forEachIndexed { index, id ->
+            for (index in providerValues.indices) {
+                val id = providerValues[index]
                 val selected = id == providerId
                 ListItem(
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = providerValues.size),
@@ -196,7 +197,8 @@ class GeneralFragment : MainFragment() {
         WorkingModeHeader(R.string.freeze_mode, currentLabel, expanded.value) { expanded.value = !expanded.value }
 
         if (expanded.value) {
-            modeOptions.forEachIndexed { index, mode ->
+            for (index in modeOptions.indices) {
+                val mode = modeOptions[index]
                 val selected = mode.id == modeId
                 ListItem(
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = modeOptions.size),
