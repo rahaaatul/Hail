@@ -226,12 +226,13 @@ class GeneralFragment : MainFragment() {
     }
 
     @Composable
+    @OptIn(ExperimentalMaterial3Api::class)
     private fun WorkingModeHeader(
         titleId: Int,
         currentLabel: String,
         expanded: Boolean,
         onToggle: () -> Unit,
-    ) = item {
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth().clickable { onToggle() },
             verticalAlignment = Alignment.CenterVertically,
