@@ -197,7 +197,7 @@ dependencies {
     testImplementation("androidx.test.ext:truth:1.7.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("androidx.room3:room3-testing:3.0.3")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("io.mockk:mockk:1.14.13")
     testImplementation(libs.robolectric)
 
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
@@ -205,7 +205,7 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-intents:3.7.0")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
-    androidTestImplementation("io.mockk:mockk-android:1.14.12")
+    androidTestImplementation("io.mockk:mockk-android:1.14.13")
     androidTestImplementation("androidx.room3:room3-testing:3.0.3")
 }
 
