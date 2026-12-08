@@ -225,7 +225,6 @@ class GeneralFragment : MainFragment() {
         }
     }
 
-    @Composable
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun WorkingModeHeader(
