@@ -71,6 +71,8 @@
     <string name="msg_uninstall">Do you want to uninstall this app?</string>
     <string name="working_mode">Working mode</string>
     <string name="working_mode_tag">Working mode of related apps</string>
+    <string name="title_general">General</string>
+    <string name="summary_general">General settings, including working mode</string>
     <string name="freeze_provider">Provider</string>
     <string name="freeze_mode">Method</string>
     <string name="freeze_provider_default">Default</string>

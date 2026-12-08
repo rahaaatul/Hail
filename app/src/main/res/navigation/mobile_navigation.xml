@@ -31,7 +31,15 @@
         <action
             android:id="@+id/action_settings_to_data"
             app:destination="@id/nav_data" />
+        <action
+            android:id="@+id/action_settings_to_general"
+            app:destination="@id/nav_general" />
     </fragment>
+
+    <fragment
+        android:id="@+id/nav_general"
+        android:name="com.aistra.hail.ui.settings.GeneralFragment"
+        android:label="@string/title_general" />
 
     <fragment
         android:id="@+id/nav_data"

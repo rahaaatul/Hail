@@ -1,6 +1,5 @@
 package com.aistra.hail.ui.settings
 
-import android.Manifest.permission.CHANGE_COMPONENT_ENABLED_STATE
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -67,7 +66,6 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.viewModels
@@ -95,25 +93,19 @@ import com.aistra.hail.ui.main.MainFragment
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.AppIconCache
 import com.aistra.hail.utils.AppMetaCache
-import com.aistra.hail.utils.HDhizuku
+import com.aistra.hail.utils.FreezeProviderReadiness
 import com.aistra.hail.utils.HIsland
-import com.aistra.hail.utils.HLog
 import com.aistra.hail.utils.HPackages
 import com.aistra.hail.utils.HPolicy
-import com.aistra.hail.utils.HShell
 import com.aistra.hail.utils.HShortcuts
 import com.aistra.hail.utils.HSystem
 import com.aistra.hail.utils.HTarget
 import com.aistra.hail.utils.HUI
+import com.aistra.hail.utils.freezeProviderReadiness
+import com.aistra.hail.utils.requestFreezeProviderPermission
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textview.MaterialTextView
-import com.rosan.dhizuku.api.Dhizuku
-import com.rosan.dhizuku.api.DhizukuRequestPermissionListener
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.channels.trySendBlocking
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.compose.preference.ListPreference
@@ -123,7 +115,6 @@ import me.zhanghai.compose.preference.SliderPreference
 import me.zhanghai.compose.preference.SwitchPreference
 import me.zhanghai.compose.preference.preference
 import me.zhanghai.compose.preference.preferenceCategory
-import rikka.shizuku.Shizuku
 
 /**
  * The values a list preference offers, their localized labels and how the list is presented.
@@ -133,13 +124,6 @@ private class ListEntries(
     val labels: Map<String, String>,
     val type: ListPreferenceType = ListPreferenceType.DROPDOWN_MENU,
 )
-
-private enum class FreezeProviderReadiness {
-    READY,
-    PERMISSION_REQUIRED,
-    SETUP_REQUIRED,
-    UNAVAILABLE,
-}
 
 class SettingsFragment :
     MainFragment(),
@@ -337,6 +321,15 @@ class SettingsFragment :
                     )
                 }
             }
+            preferenceCategory(key = "general", title = { Text(text = stringResource(R.string.title_general)) })
+            preference(
+                key = "general",
+                title = { Text(text = stringResource(R.string.title_general)) },
+                summary = { Text(text = stringResource(R.string.summary_general)) },
+                onClick = {
+                    findNavController().navigate(R.id.action_settings_to_general)
+                },
+            )
             switchPreference(
                 state = biometricLogin,
                 titleId = R.string.action_biometric,
@@ -665,7 +658,14 @@ class SettingsFragment :
             }
 
             FreezeProviderReadiness.PERMISSION_REQUIRED -> {
-                requestFreezeProviderPermission(configuration, onReady)
+                requestFreezeProviderPermission(
+                    configuration,
+                    lifecycleScope,
+                    onReady,
+                ) { permission, action ->
+                    pendingFreezePermissionAction = action
+                    requestPermissionLauncher.launch(permission)
+                }
             }
 
             FreezeProviderReadiness.SETUP_REQUIRED -> {
@@ -678,149 +678,6 @@ class SettingsFragment :
                 false
             }
         }
-
-    private fun freezeProviderReadiness(configuration: FreezeConfiguration): FreezeProviderReadiness =
-        when (configuration.provider) {
-            FreezeProvider.ROOT_SHELL -> rootShellReadiness()
-            FreezeProvider.SHIZUKU -> shizukuReadiness()
-            FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER -> rootPackageManagerReadiness()
-            FreezeProvider.DHIZUKU -> dhizukuReadiness()
-            FreezeProvider.DEVICE_OWNER -> ownerReadiness()
-            FreezeProvider.ISLAND -> islandReadiness(configuration)
-            FreezeProvider.PRIVILEGED_APP -> privilegedAppReadiness()
-        }
-
-    private fun rootShellReadiness(): FreezeProviderReadiness = if (HShell.checkSU) FreezeProviderReadiness.READY else FreezeProviderReadiness.UNAVAILABLE
-
-    private fun shizukuReadiness(): FreezeProviderReadiness =
-        when {
-            Shizuku.isPreV11() || !Shizuku.pingBinder() -> FreezeProviderReadiness.UNAVAILABLE
-            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> FreezeProviderReadiness.READY
-            else -> FreezeProviderReadiness.PERMISSION_REQUIRED
-        }
-
-    private fun rootPackageManagerReadiness(): FreezeProviderReadiness =
-        when {
-            ContextCompat.checkSelfPermission(requireContext(), CHANGE_COMPONENT_ENABLED_STATE) == PackageManager.PERMISSION_GRANTED -> {
-                FreezeProviderReadiness.READY
-            }
-
-            HShell.checkSU -> {
-                FreezeProviderReadiness.PERMISSION_REQUIRED
-            }
-
-            else -> {
-                FreezeProviderReadiness.UNAVAILABLE
-            }
-        }
-
-    private fun dhizukuReadiness(): FreezeProviderReadiness =
-        runCatching {
-            when {
-                !Dhizuku.init(app) -> FreezeProviderReadiness.UNAVAILABLE
-                Dhizuku.isPermissionGranted() -> FreezeProviderReadiness.READY
-                else -> FreezeProviderReadiness.PERMISSION_REQUIRED
-            }
-        }.getOrElse {
-            HLog.e(it)
-            FreezeProviderReadiness.UNAVAILABLE
-        }
-
-    private fun ownerReadiness(): FreezeProviderReadiness = if (HPolicy.isDeviceOwnerActive) FreezeProviderReadiness.READY else FreezeProviderReadiness.SETUP_REQUIRED
-
-    private fun islandReadiness(configuration: FreezeConfiguration): FreezeProviderReadiness =
-        when {
-            !HIsland.isOwnerAppActive -> FreezeProviderReadiness.SETUP_REQUIRED
-            configuration.mode == FreezeMode.HIDE && HIsland.freezePermissionGranted() -> FreezeProviderReadiness.READY
-            configuration.mode == FreezeMode.SUSPEND && HIsland.suspendPermissionGranted() -> FreezeProviderReadiness.READY
-            else -> FreezeProviderReadiness.PERMISSION_REQUIRED
-        }
-
-    private fun privilegedAppReadiness(): FreezeProviderReadiness = if (HPackages.isPrivilegedApp(app.packageName)) FreezeProviderReadiness.READY else FreezeProviderReadiness.UNAVAILABLE
-
-    private fun requestFreezeProviderPermission(
-        configuration: FreezeConfiguration,
-        onReady: () -> Unit,
-    ): Boolean =
-        when (configuration.provider) {
-            FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER -> requestRootPackageManagerPermission(onReady)
-            FreezeProvider.DHIZUKU -> requestDhizukuPermission(onReady)
-            FreezeProvider.SHIZUKU -> requestShizukuPermission(onReady)
-            FreezeProvider.ISLAND -> requestIslandPermission(configuration, onReady)
-            else -> false
-        }
-
-    private fun requestRootPackageManagerPermission(onReady: () -> Unit): Boolean {
-        if (HShell.grantPermission(app.packageName, CHANGE_COMPONENT_ENABLED_STATE)) {
-            onReady()
-        } else {
-            HUI.showToast(R.string.permission_denied)
-        }
-        return false
-    }
-
-    private fun requestDhizukuPermission(onReady: () -> Unit): Boolean {
-        lifecycleScope.launch {
-            val granted =
-                runCatching {
-                    callbackFlow {
-                        Dhizuku.requestPermission(
-                            object : DhizukuRequestPermissionListener() {
-                                override fun onRequestPermission(grantResult: Int) {
-                                    trySendBlocking(grantResult == PackageManager.PERMISSION_GRANTED)
-                                }
-                            },
-                        )
-                        awaitClose()
-                    }.first()
-                }.onFailure { HLog.e(it) }
-                    .getOrDefault(false)
-            if (granted) {
-                if (HTarget.O) HDhizuku.setDelegatedScopes()
-                onReady()
-            } else {
-                HUI.showToast(R.string.permission_denied)
-            }
-        }
-        return false
-    }
-
-    private fun requestShizukuPermission(onReady: () -> Unit): Boolean {
-        lifecycleScope.launch {
-            val granted =
-                runCatching {
-                    callbackFlow {
-                        val requestCode = 0
-                        val listener =
-                            Shizuku.OnRequestPermissionResultListener { resultCode, grantResult ->
-                                if (resultCode != requestCode) return@OnRequestPermissionResultListener
-                                trySendBlocking(grantResult == PackageManager.PERMISSION_GRANTED)
-                            }
-                        Shizuku.addRequestPermissionResultListener(listener)
-                        Shizuku.requestPermission(requestCode)
-                        awaitClose { Shizuku.removeRequestPermissionResultListener(listener) }
-                    }.first()
-                }.onFailure { HLog.e(it) }
-                    .getOrDefault(false)
-            if (granted) onReady() else HUI.showToast(R.string.permission_denied)
-        }
-        return false
-    }
-
-    private fun requestIslandPermission(
-        configuration: FreezeConfiguration,
-        onReady: () -> Unit,
-    ): Boolean {
-        pendingFreezePermissionAction = onReady
-        requestPermissionLauncher.launch(
-            if (configuration.mode == FreezeMode.HIDE) {
-                HIsland.PERMISSION_FREEZE_PACKAGE
-            } else {
-                HIsland.PERMISSION_SUSPEND_PACKAGE
-            },
-        )
-        return false
-    }
 
     private fun resetDynamicShortcuts() {
         HShortcuts.removeAllDynamicShortcuts()
