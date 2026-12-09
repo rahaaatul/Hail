@@ -43,6 +43,22 @@
         <item>@string/mode_privapp_stop</item>
         <item>@string/mode_privapp_disable</item>
     </string-array>
+    <string-array name="freeze_provider_entries">
+        <item>@string/freeze_provider_default</item>
+        <item>@string/freeze_provider_root_shell</item>
+        <item>@string/freeze_provider_shizuku</item>
+        <item>@string/freeze_provider_root_package_manager</item>
+        <item>@string/freeze_provider_dhizuku</item>
+        <item>@string/freeze_provider_device_owner</item>
+        <item>@string/freeze_provider_island</item>
+        <item>@string/freeze_provider_privileged_app</item>
+    </string-array>
+    <string-array name="freeze_mode_entries">
+        <item>@string/action_force_stop</item>
+        <item>@string/freeze_mode_disable</item>
+        <item>@string/freeze_mode_hide</item>
+        <item>@string/freeze_mode_suspend</item>
+    </string-array>
     <string-array name="app_theme_entries">
         <item>@string/follow_system</item>
         <item>@string/theme_light</item>

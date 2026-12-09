@@ -1,6 +1,5 @@
 package com.aistra.hail.ui.settings
 
-import android.Manifest.permission.CHANGE_COMPONENT_ENABLED_STATE
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -67,7 +66,6 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.viewModels
@@ -78,9 +76,13 @@ import com.aistra.hail.BuildConfig
 import com.aistra.hail.HailApp.Companion.app
 import com.aistra.hail.R
 import com.aistra.hail.app.AppManager
+import com.aistra.hail.app.FreezeConfiguration
+import com.aistra.hail.app.FreezeMode
+import com.aistra.hail.app.FreezeProvider
 import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailData
 import com.aistra.hail.app.HailSettings
+import com.aistra.hail.app.ProviderCapability
 import com.aistra.hail.app.SettingsData
 import com.aistra.hail.databinding.DialogInputBinding
 import com.aistra.hail.ui.backup.BackupDialog
@@ -91,25 +93,19 @@ import com.aistra.hail.ui.main.MainFragment
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.AppIconCache
 import com.aistra.hail.utils.AppMetaCache
-import com.aistra.hail.utils.HDhizuku
+import com.aistra.hail.utils.FreezeProviderReadiness
 import com.aistra.hail.utils.HIsland
-import com.aistra.hail.utils.HLog
 import com.aistra.hail.utils.HPackages
 import com.aistra.hail.utils.HPolicy
-import com.aistra.hail.utils.HShell
 import com.aistra.hail.utils.HShortcuts
 import com.aistra.hail.utils.HSystem
 import com.aistra.hail.utils.HTarget
 import com.aistra.hail.utils.HUI
+import com.aistra.hail.utils.freezeProviderReadiness
+import com.aistra.hail.utils.requestFreezeProviderPermission
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textview.MaterialTextView
-import com.rosan.dhizuku.api.Dhizuku
-import com.rosan.dhizuku.api.DhizukuRequestPermissionListener
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.channels.trySendBlocking
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.compose.preference.ListPreference
@@ -119,7 +115,6 @@ import me.zhanghai.compose.preference.SliderPreference
 import me.zhanghai.compose.preference.SwitchPreference
 import me.zhanghai.compose.preference.preference
 import me.zhanghai.compose.preference.preferenceCategory
-import rikka.shizuku.Shizuku
 
 /**
  * The values a list preference offers, their localized labels and how the list is presented.
@@ -133,7 +128,18 @@ private class ListEntries(
 class SettingsFragment :
     MainFragment(),
     MenuProvider {
-    private val requestPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private var pendingFreezePermissionAction: (() -> Unit)? = null
+    private val requestPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val action = pendingFreezePermissionAction
+            pendingFreezePermissionAction = null
+            if (granted) {
+                HIsland.checkOwnerApp()
+                action?.invoke()
+            } else {
+                HUI.showToast(R.string.permission_denied)
+            }
+        }
     private val iconPackValuesState = mutableStateOf(listOf(HailData.ACTION_NONE))
     private val iconPackNamesState = mutableStateOf(mapOf<String, String>())
 
@@ -177,6 +183,7 @@ class SettingsFragment :
                                 }.map { it.activityInfo.packageName },
                         )
                     }
+
                 val names =
                     values.associateWith { pack ->
                         if (pack == HailData.ACTION_NONE) {
@@ -220,7 +227,16 @@ class SettingsFragment :
 
         // One typed state per preference: reads come from the collected settings snapshot, writes go
         // through HailSettings' optimistic setters and are persisted in the background.
-        val workingMode = rememberSettingState(settingsState, SettingsData::workingMode) { HailSettings.workingMode = it }
+        val freezeProvider =
+            rememberSettingState(
+                settingsState,
+                { it.freezeConfiguration?.provider?.id ?: HailData.MODE_DEFAULT },
+            ) { providerId -> onFreezeProviderChanged(settingsState.value, providerId) }
+        val freezeMode =
+            rememberSettingState(
+                settingsState,
+                { it.freezeConfiguration?.mode?.id ?: FreezeMode.FORCE_STOP.id },
+            ) { modeId -> onFreezeModeChanged(settingsState.value, modeId) }
         val biometricLogin =
             rememberSettingState(settingsState, SettingsData::biometricLogin) { value ->
                 HailSettings.biometricLogin = value
@@ -282,12 +298,37 @@ class SettingsFragment :
         var showBackupDialog by remember { mutableStateOf(false) }
         val restoreState by viewModel.restoreState.collectAsState()
         LazyColumn(modifier = Modifier.fillMaxSize()) {
+            preferenceCategory(key = "working_mode", title = { Text(text = stringResource(R.string.working_mode)) })
             listPreference(
-                state = workingMode,
-                onValueChange = ::onWorkingModeChange,
-                entries = options(HailData.WORKING_MODE_VALUES, R.array.working_mode_entries, ListPreferenceType.ALERT_DIALOG),
-                titleId = R.string.working_mode,
+                state = freezeProvider,
+                entries =
+                    options(
+                        listOf(HailData.MODE_DEFAULT) + FreezeProvider.entries.map { it.id },
+                        R.array.freeze_provider_entries,
+                        ListPreferenceType.ALERT_DIALOG,
+                    ),
+                titleId = R.string.freeze_provider,
                 icon = Icons.Outlined.Adb,
+            )
+            if (freezeProvider.value != HailData.MODE_DEFAULT) {
+                val provider = FreezeProvider.fromId(freezeProvider.value)
+                if (provider != null) {
+                    listPreference(
+                        state = freezeMode,
+                        entries = freezeModeOptions(provider),
+                        titleId = R.string.freeze_mode,
+                        icon = Icons.Outlined.ScreenLockPortrait,
+                    )
+                }
+            }
+            preferenceCategory(key = "general", title = { Text(text = stringResource(R.string.title_general)) })
+            preference(
+                key = "general_settings",
+                title = { Text(text = stringResource(R.string.title_general)) },
+                summary = { Text(text = stringResource(R.string.summary_general)) },
+                onClick = {
+                    findNavController().navigate(R.id.action_settings_to_general)
+                },
             )
             switchPreference(
                 state = biometricLogin,
@@ -560,6 +601,84 @@ class SettingsFragment :
         )
     }
 
+    private fun freezeModeOptions(provider: FreezeProvider): ListEntries {
+        val labels = resources.getStringArray(R.array.freeze_mode_entries)
+        return ListEntries(
+            values = provider.supportedModes.map { it.id },
+            labels = FreezeMode.entries.mapIndexed { index, mode -> mode.id to labels[index] }.toMap(),
+            type = ListPreferenceType.ALERT_DIALOG,
+        )
+    }
+
+    private fun onFreezeProviderChanged(
+        settings: SettingsData,
+        providerId: String,
+    ): Boolean {
+        if (providerId == HailData.MODE_DEFAULT) {
+            HailSettings.setFreezeConfiguration(null)
+            return true
+        }
+        val provider = FreezeProvider.fromId(providerId)
+        return provider?.let { selectedProvider ->
+            val currentMode = settings.freezeConfiguration?.mode
+            val mode =
+                currentMode?.takeIf { it in selectedProvider.supportedModes }
+                    ?: selectedProvider.supportedModes.first()
+            val configuration = FreezeConfiguration(selectedProvider, mode)
+            ensureFreezeConfigurationReady(configuration) {
+                HailSettings.setFreezeConfiguration(configuration)
+            }
+        } ?: false
+    }
+
+    private fun onFreezeModeChanged(
+        settings: SettingsData,
+        modeId: String,
+    ): Boolean {
+        val configuration =
+            settings.freezeConfiguration?.provider?.let { provider ->
+                FreezeMode
+                    .fromId(modeId)
+                    ?.takeIf { it in provider.supportedModes }
+                    ?.let { mode -> FreezeConfiguration(provider, mode) }
+            } ?: return false
+        return ensureFreezeConfigurationReady(configuration) {
+            HailSettings.setFreezeConfiguration(configuration)
+        }
+    }
+
+    private fun ensureFreezeConfigurationReady(
+        configuration: FreezeConfiguration,
+        onReady: () -> Unit,
+    ): Boolean =
+        when (freezeProviderReadiness(configuration)) {
+            FreezeProviderReadiness.READY -> {
+                onReady()
+                true
+            }
+
+            FreezeProviderReadiness.PERMISSION_REQUIRED -> {
+                requestFreezeProviderPermission(
+                    configuration,
+                    lifecycleScope,
+                    onReady,
+                ) { permission, action ->
+                    pendingFreezePermissionAction = action
+                    requestPermissionLauncher.launch(permission)
+                }
+            }
+
+            FreezeProviderReadiness.SETUP_REQUIRED -> {
+                showDeviceOwnerSetup()
+                false
+            }
+
+            FreezeProviderReadiness.UNAVAILABLE -> {
+                HUI.showToast(R.string.permission_denied)
+                false
+            }
+        }
+
     private fun resetDynamicShortcuts() {
         HShortcuts.removeAllDynamicShortcuts()
         HShortcuts.addDynamicShortcutAction(HailSettings.dynamicShortcutAction)
@@ -583,10 +702,7 @@ class SettingsFragment :
                             .setItems(HailData.tags.map { it.first }.toTypedArray()) { _, index ->
                                 val tag = HailData.tags[index].first
                                 HShortcuts.addPinShortcut(
-                                    AppCompatResources.getDrawable(
-                                        requireContext(),
-                                        R.drawable.ic_round_frozen_shortcut,
-                                    )!!,
+                                    AppCompatResources.getDrawable(requireContext(), R.drawable.ic_round_frozen_shortcut)!!,
                                     HailApi.ACTION_FREEZE_TAG + tag,
                                     tag,
                                     HailApi.getIntentForTag(HailApi.ACTION_FREEZE_TAG, tag),
@@ -601,10 +717,7 @@ class SettingsFragment :
                             .setItems(HailData.tags.map { it.first }.toTypedArray()) { _, index ->
                                 val tag = HailData.tags[index].first
                                 HShortcuts.addPinShortcut(
-                                    AppCompatResources.getDrawable(
-                                        requireContext(),
-                                        R.drawable.ic_round_unfrozen_shortcut,
-                                    )!!,
+                                    AppCompatResources.getDrawable(requireContext(), R.drawable.ic_round_unfrozen_shortcut)!!,
                                     HailApi.ACTION_UNFREEZE_TAG + tag,
                                     tag,
                                     HailApi.getIntentForTag(HailApi.ACTION_UNFREEZE_TAG, tag),
@@ -615,10 +728,7 @@ class SettingsFragment :
 
                     2 -> {
                         HShortcuts.addPinShortcut(
-                            AppCompatResources.getDrawable(
-                                requireContext(),
-                                R.drawable.ic_round_frozen_shortcut,
-                            )!!,
+                            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_round_frozen_shortcut)!!,
                             HailApi.ACTION_FREEZE_ALL,
                             getString(R.string.action_freeze_all),
                             Intent(HailApi.ACTION_FREEZE_ALL),
@@ -627,10 +737,7 @@ class SettingsFragment :
 
                     3 -> {
                         HShortcuts.addPinShortcut(
-                            AppCompatResources.getDrawable(
-                                requireContext(),
-                                R.drawable.ic_round_unfrozen_shortcut,
-                            )!!,
+                            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_round_unfrozen_shortcut)!!,
                             HailApi.ACTION_UNFREEZE_ALL,
                             getString(R.string.action_unfreeze_all),
                             Intent(HailApi.ACTION_UNFREEZE_ALL),
@@ -639,10 +746,7 @@ class SettingsFragment :
 
                     4 -> {
                         HShortcuts.addPinShortcut(
-                            AppCompatResources.getDrawable(
-                                requireContext(),
-                                R.drawable.ic_round_frozen_shortcut,
-                            )!!,
+                            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_round_frozen_shortcut)!!,
                             HailApi.ACTION_FREEZE_NON_WHITELISTED,
                             getString(R.string.action_freeze_non_whitelisted),
                             Intent(HailApi.ACTION_FREEZE_NON_WHITELISTED),
@@ -651,10 +755,7 @@ class SettingsFragment :
 
                     5 -> {
                         HShortcuts.addPinShortcut(
-                            AppCompatResources.getDrawable(
-                                requireContext(),
-                                R.drawable.ic_outline_lock_shortcut,
-                            )!!,
+                            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_outline_lock_shortcut)!!,
                             HailApi.ACTION_LOCK,
                             getString(R.string.action_lock),
                             Intent(HailApi.ACTION_LOCK),
@@ -663,10 +764,7 @@ class SettingsFragment :
 
                     6 -> {
                         HShortcuts.addPinShortcut(
-                            AppCompatResources.getDrawable(
-                                requireContext(),
-                                R.drawable.ic_outline_lock_shortcut,
-                            )!!,
+                            AppCompatResources.getDrawable(requireContext(), R.drawable.ic_outline_lock_shortcut)!!,
                             HailApi.ACTION_LOCK_FREEZE,
                             getString(R.string.action_lock_freeze),
                             Intent(HailApi.ACTION_LOCK_FREEZE),
@@ -675,173 +773,6 @@ class SettingsFragment :
                 }
             }.setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-    fun onWorkingModeChange(
-        rememberState: MutableState<String>,
-        mode: String,
-    ): Boolean {
-        // Show/hide terminal menu.
-        activity.invalidateOptionsMenu()
-        when {
-            mode.startsWith(HailData.OWNER) -> {
-                if (!HPolicy.isDeviceOwnerActive) {
-                    MaterialAlertDialogBuilder(requireActivity())
-                        .setTitle(R.string.title_set_owner)
-                        .setMessage(getString(R.string.msg_set_owner, HPolicy.ADB_COMMAND))
-                        .setPositiveButton(android.R.string.ok, null)
-                        .setNeutralButton(android.R.string.copy) { _, _ -> HUI.copyText(HPolicy.ADB_COMMAND) }
-                        .show()
-                        .findViewById<MaterialTextView>(android.R.id.message)
-                        ?.setTextIsSelectable(true)
-                    return false
-                }
-            }
-
-            mode.startsWith(HailData.DHIZUKU) -> {
-                return runCatching {
-                    Dhizuku.init(app)
-                    when {
-                        Dhizuku.isPermissionGranted() -> {
-                            true
-                        }
-
-                        else -> {
-                            lifecycleScope.launch {
-                                val result =
-                                    callbackFlow {
-                                        Dhizuku.requestPermission(
-                                            object : DhizukuRequestPermissionListener() {
-                                                override fun onRequestPermission(grantResult: Int) {
-                                                    trySendBlocking(grantResult == PackageManager.PERMISSION_GRANTED)
-                                                }
-                                            },
-                                        )
-                                        awaitClose()
-                                    }.first()
-                                if (result) {
-                                    rememberState.value = mode
-                                    if (HTarget.O) HDhizuku.setDelegatedScopes()
-                                }
-                            }
-                            false
-                        }
-                    }
-                }.getOrElse {
-                    HLog.e(it)
-                    HUI.showToast(R.string.permission_denied)
-                    false
-                }
-            }
-
-            mode.startsWith(HailData.SU) -> {
-                if (!HShell.checkSU) {
-                    HUI.showToast(R.string.permission_denied)
-                    return false
-                }
-            }
-
-            mode == HailData.MODE_JAILBREAK_DISABLE -> {
-                if (
-                    ContextCompat.checkSelfPermission(
-                        requireContext(),
-                        CHANGE_COMPONENT_ENABLED_STATE,
-                    ) == PackageManager.PERMISSION_DENIED &&
-                    !HShell.grantPermission(requireContext().packageName, CHANGE_COMPONENT_ENABLED_STATE)
-                ) {
-                    HUI.showToast(R.string.permission_denied)
-                    return false
-                }
-            }
-
-            mode.startsWith(HailData.SHIZUKU) -> {
-                return runCatching {
-                    when {
-                        Shizuku.isPreV11() -> {
-                            throw IllegalStateException("unsupported shizuku version")
-                        }
-
-                        Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> {
-                            true
-                        }
-
-                        Shizuku.shouldShowRequestPermissionRationale() -> {
-                            HUI.showToast(R.string.permission_denied)
-                            false
-                        }
-
-                        else -> {
-                            lifecycleScope.launch {
-                                val result =
-                                    callbackFlow {
-                                        val shizukuRequestCode = 0
-                                        val listener =
-                                            Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
-                                                if (requestCode != shizukuRequestCode) return@OnRequestPermissionResultListener
-                                                trySendBlocking(grantResult == PackageManager.PERMISSION_GRANTED)
-                                            }
-                                        Shizuku.addRequestPermissionResultListener(listener)
-                                        Shizuku.requestPermission(shizukuRequestCode)
-                                        awaitClose {
-                                            Shizuku.removeRequestPermissionResultListener(listener)
-                                        }
-                                    }.first()
-                                if (result) rememberState.value = mode
-                            }
-                            false
-                        }
-                    }
-                }.getOrElse {
-                    HLog.e(it)
-                    HUI.showToast(R.string.shizuku_missing)
-                    false
-                }
-            }
-
-            mode.startsWith(HailData.ISLAND) -> {
-                return runCatching {
-                    when {
-                        mode == HailData.MODE_ISLAND_HIDE && HIsland.freezePermissionGranted() -> {
-                            true
-                        }
-
-                        mode == HailData.MODE_ISLAND_SUSPEND && HIsland.suspendPermissionGranted() -> {
-                            true
-                        }
-
-                        else -> {
-                            lifecycleScope.launch {
-                                requestPermissionLauncher.launch(
-                                    if (mode == HailData.MODE_ISLAND_HIDE) {
-                                        HIsland.PERMISSION_FREEZE_PACKAGE
-                                    } else {
-                                        HIsland.PERMISSION_SUSPEND_PACKAGE
-                                    },
-                                )
-                            }
-                            false
-                        }
-                    }
-                }.getOrElse {
-                    HLog.e(it)
-                    HUI.showToast(R.string.permission_denied)
-                    false
-                }.also {
-                    if (it) {
-                        HIsland.checkOwnerApp()
-                    }
-                }
-            }
-
-            mode.startsWith(HailData.PRIVAPP) -> {
-                if (!HPackages.isPrivilegedApp(app.packageName)) {
-                    HUI.showToast(R.string.permission_denied)
-                    return false
-                }
-            }
-        }
-
-        return true
     }
 
     private suspend fun onTerminalResult(
@@ -884,11 +815,7 @@ class SettingsFragment :
 
     override fun onPrepareMenu(menu: Menu) {
         super.onPrepareMenu(menu)
-        if (HailSettings.workingMode.startsWith(HailData.SU) ||
-            HailSettings.workingMode.startsWith(
-                HailData.SHIZUKU,
-            )
-        ) {
+        if (HailSettings.freezeConfiguration?.provider?.supports(ProviderCapability.TERMINAL) == true) {
             menu.findItem(R.id.action_terminal).isVisible = true
         } else if (HPolicy.isDeviceOwnerActive) {
             menu.findItem(R.id.action_remove_owner).isVisible = true
@@ -912,5 +839,16 @@ class SettingsFragment :
                 }
             }.setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun showDeviceOwnerSetup() {
+        MaterialAlertDialogBuilder(requireActivity())
+            .setTitle(R.string.title_set_owner)
+            .setMessage(getString(R.string.msg_set_owner, HPolicy.ADB_COMMAND))
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(android.R.string.copy) { _, _ -> HUI.copyText(HPolicy.ADB_COMMAND) }
+            .show()
+            .findViewById<MaterialTextView>(android.R.id.message)
+            ?.setTextIsSelectable(true)
     }
 }

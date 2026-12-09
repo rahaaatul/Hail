@@ -49,7 +49,7 @@ class AppFrozenDispatchTest {
 
     @Test
     fun `SU suspend mode suspends through HShell`() {
-        every { HailSettings.workingMode } returns HailData.MODE_SU_SUSPEND
+        selectLegacyMode(HailData.MODE_SU_SUSPEND)
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
@@ -61,7 +61,7 @@ class AppFrozenDispatchTest {
 
     @Test
     fun `Shizuku suspend mode suspends through HShizuku`() {
-        every { HailSettings.workingMode } returns HailData.MODE_SHIZUKU_SUSPEND
+        selectLegacyMode(HailData.MODE_SHIZUKU_SUSPEND)
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
@@ -73,7 +73,7 @@ class AppFrozenDispatchTest {
 
     @Test
     fun `Owner suspend mode suspends through HPolicy`() {
-        every { HailSettings.workingMode } returns HailData.MODE_OWNER_SUSPEND
+        selectLegacyMode(HailData.MODE_OWNER_SUSPEND)
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
@@ -85,7 +85,7 @@ class AppFrozenDispatchTest {
 
     @Test
     fun `Dhizuku suspend mode suspends through HDhizuku`() {
-        every { HailSettings.workingMode } returns HailData.MODE_DHIZUKU_SUSPEND
+        selectLegacyMode(HailData.MODE_DHIZUKU_SUSPEND)
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
@@ -97,7 +97,7 @@ class AppFrozenDispatchTest {
 
     @Test
     fun `Island suspend mode suspends through HIsland`() {
-        every { HailSettings.workingMode } returns HailData.MODE_ISLAND_SUSPEND
+        selectLegacyMode(HailData.MODE_ISLAND_SUSPEND)
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
@@ -109,7 +109,7 @@ class AppFrozenDispatchTest {
 
     @Test
     fun `SU disable mode disables through HShell and never suspends`() {
-        every { HailSettings.workingMode } returns HailData.MODE_SU_DISABLE
+        selectLegacyMode(HailData.MODE_SU_DISABLE)
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
 
@@ -133,5 +133,9 @@ class AppFrozenDispatchTest {
             HDhizuku.setAppHidden(any(), any())
             HIsland.setAppHidden(any(), any())
         }
+    }
+
+    private fun selectLegacyMode(workingMode: String) {
+        every { HailSettings.freezeConfiguration } returns FreezeConfiguration.fromLegacy(workingMode)
     }
 }
