@@ -122,18 +122,22 @@ class GeneralFragment : MainFragment() {
         LazyColumn(modifier = Modifier.fillMaxSize().animateContentSize()) {
             preferenceCategory(key = "working_mode", title = { Text(text = stringResource(R.string.working_mode)) })
 
-            WorkingModeProviderRow(
-                state = freezeProvider,
-                providerValues = providerValues,
-                providerLabelById = providerLabelById,
-                onProviderSelected = { providerId -> onFreezeProviderChanged(settingsState.value, providerId) },
-            )
-            WorkingModeModeRow(
-                state = freezeMode,
-                providerState = freezeProvider,
-                modeLabelById = modeLabelById,
-                onModeSelected = { modeId -> onFreezeModeChanged(settingsState.value, modeId) },
-            )
+            item {
+                WorkingModeProviderRow(
+                    state = freezeProvider,
+                    providerValues = providerValues,
+                    providerLabelById = providerLabelById,
+                    onProviderSelected = { providerId -> onFreezeProviderChanged(settingsState.value, providerId) },
+                )
+            }
+            item {
+                WorkingModeModeRow(
+                    state = freezeMode,
+                    providerState = freezeProvider,
+                    modeLabelById = modeLabelById,
+                    onModeSelected = { modeId -> onFreezeModeChanged(settingsState.value, modeId) },
+                )
+            }
         }
     }
 
