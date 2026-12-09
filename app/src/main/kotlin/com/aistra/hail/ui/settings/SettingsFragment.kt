@@ -323,7 +323,6 @@ class SettingsFragment :
             }
             preferenceCategory(key = "general", title = { Text(text = stringResource(R.string.title_general)) })
             preference(
-                key = "general",
                 title = { Text(text = stringResource(R.string.title_general)) },
                 summary = { Text(text = stringResource(R.string.summary_general)) },
                 onClick = {
