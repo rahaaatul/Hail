@@ -13,6 +13,9 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
@@ -49,7 +52,13 @@ class MainActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        binding = initView()
+        initView()
+        setContent {
+            AndroidView(
+                factory = { binding.root },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         HailApp.app.syncRootShell()
         authenticateIfNeeded()
     }
@@ -174,55 +183,53 @@ class MainActivity :
         }
     }
 
-    private fun initView() =
-        ActivityMainBinding.inflate(layoutInflater).apply {
-            binding = this
-            setContentView(root)
-            val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-            navController = navHostFragment.navController
-            navController.addOnDestinationChangedListener(this@MainActivity)
-            bottomNav?.setupWithNavController(navController)
-            navRail?.setupWithNavController(navController)
+    private fun initView() {
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        navController = navHostFragment.navController
+        navController.addOnDestinationChangedListener(this@MainActivity)
+        binding.bottomNav?.setupWithNavController(navController)
+        binding.navRail?.setupWithNavController(navController)
 
-            // Always navigate to the existing Settings page instead of pushing a
-            // duplicate SettingsFragment on top of whatever is current.
-            // popUpTo(R.id.nav_settings, inclusive = true) pops down to and
-            // including Settings if it's already on the back stack (e.g. we're
-            // on the Data page inside Settings), then re-pushes Settings.
-            // If Settings isn't on the stack, there's nothing to pop and it just
-            // pushes Settings on top — either way we end up on a single Settings
-            // page, never a duplicate/loop.
-            val navigateToSettings = {
-                navController.navigate(
-                    R.id.nav_settings,
-                    null,
-                    NavOptions
-                        .Builder()
-                        .setPopUpTo(R.id.nav_settings, true)
-                        .build(),
-                    null,
-                )
-            }
-            bottomNav?.setOnItemSelectedListener { item ->
-                when (item.itemId) {
-                    R.id.nav_settings -> navigateToSettings()
-                    else -> navController.navigate(item.itemId)
-                }
-                true
-            }
-            navRail?.setOnItemSelectedListener { item ->
-                when (item.itemId) {
-                    R.id.nav_settings -> navigateToSettings()
-                    else -> navController.navigate(item.itemId)
-                }
-                true
-            }
-
-            val isRtl = isRtl
-            binding.root.applyDefaultInsetter { paddingRelative(isRtl, top = true) }
-            bottomNav?.applyDefaultInsetter { paddingRelative(isRtl, start = true, end = true, bottom = true) }
-            navRail?.applyDefaultInsetter { paddingRelative(isRtl, start = true, top = true, bottom = true) }
+        // Always navigate to the existing Settings page instead of pushing a
+        // duplicate SettingsFragment on top of whatever is current.
+        // popUpTo(R.id.nav_settings, inclusive = true) pops down to and
+        // including Settings if it's already on the back stack (e.g. we're
+        // on the Data page inside Settings), then re-pushes Settings.
+        // If Settings isn't on the stack, there's nothing to pop and it just
+        // pushes Settings on top — either way we end up on a single Settings
+        // page, never a duplicate/loop.
+        val navigateToSettings = {
+            navController.navigate(
+                R.id.nav_settings,
+                null,
+                NavOptions
+                    .Builder()
+                    .setPopUpTo(R.id.nav_settings, true)
+                    .build(),
+                null,
+            )
         }
+        binding.bottomNav?.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_settings -> navigateToSettings()
+                else -> navController.navigate(item.itemId)
+            }
+            true
+        }
+        binding.navRail?.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_settings -> navigateToSettings()
+                else -> navController.navigate(item.itemId)
+            }
+            true
+        }
+
+        val isRtl = isRtl
+        binding.root.applyDefaultInsetter { paddingRelative(isRtl) }
+        binding.bottomNav?.applyDefaultInsetter { paddingRelative(isRtl, start = true, end = true, bottom = true) }
+        binding.navRail?.applyDefaultInsetter { paddingRelative(isRtl, start = true, top = true, bottom = true) }
+    }
 
     fun ownerRemoveDialog() {
         MaterialAlertDialogBuilder(this)
