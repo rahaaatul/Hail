@@ -3,22 +3,31 @@ package com.aistra.hail.ui.apps
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.provider.Settings
-import android.text.InputType
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
-import androidx.appcompat.widget.SearchView
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.core.view.MenuHost
-import androidx.core.view.MenuProvider
+import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.aistra.hail.BuildConfig
 import com.aistra.hail.HailApp.Companion.app
@@ -27,6 +36,10 @@ import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailData
 import com.aistra.hail.app.HailSettings
 import com.aistra.hail.extensions.exportFileName
+import com.aistra.hail.ui.components.AppBar
+import com.aistra.hail.ui.icons.Close
+import com.aistra.hail.ui.icons.FilterList
+import com.aistra.hail.ui.icons.SelectAll
 import com.aistra.hail.ui.main.MainFragment
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.AppMetaCache
@@ -40,9 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.FileInputStream
 
-class AppsFragment :
-    MainFragment(),
-    MenuProvider {
+class AppsFragment : MainFragment() {
     private val model: AppsViewModel by viewModels()
 
     // Hoisted UI state shared with the Compose list (checked set, filter sheet, empty toast).
@@ -91,9 +102,11 @@ class AppsFragment :
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        val menuHost = requireActivity() as MenuHost
-        menuHost.addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+        observeModel()
+        return createComposeView()
+    }
 
+    private fun observeModel() {
         // Re-filter whenever the app list changes. The hash starts null so the first emission
         // always runs (the list can't be left stale); identical later emissions are skipped to
         // avoid filtering the same data twice.
@@ -133,20 +146,39 @@ class AppsFragment :
                 model.updateDisplayAppList()
             }
         }
+    }
 
-        return ComposeView(requireContext()).apply {
+    private fun createComposeView(): ComposeView =
+        ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
+                val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
                 AppTheme {
-                    AppsScreen(
-                        model = model,
-                        ui = ui,
-                        actions = appsActions(),
-                    )
+                    Scaffold(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .nestedScroll(scrollBehavior.nestedScrollConnection),
+                        topBar = {
+                            AppsAppBar(
+                                model = model,
+                                ui = ui,
+                                scrollBehavior = scrollBehavior,
+                                onToggleSelectAll = ::toggleSelectAll,
+                            )
+                        },
+                        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
+                    ) { padding ->
+                        AppsScreen(
+                            model = model,
+                            ui = ui,
+                            actions = appsActions(),
+                            padding = padding,
+                        )
+                    }
                 }
             }
         }
-    }
 
     private fun appsActions(): AppsActions =
         AppsActions(
@@ -157,9 +189,6 @@ class AppsFragment :
                     HailData.removeCheckedApp(pkg)
                 }
                 ui.checkedRevision++
-                // The select-all toolbar icon reflects the live checked set, which changes here
-                // without touching displayApps, so re-prepare the menu to refresh its glyph.
-                if (isAdded) activity.invalidateOptionsMenu()
             },
             onAction = ::onAppAction,
             onCopyText = { text ->
@@ -171,7 +200,6 @@ class AppsFragment :
                 exportApkPkg = pkg
                 exportApk.launch(HPackages.getUnhiddenPackageInfoOrNull(pkg)?.exportFileName ?: pkg)
             },
-            onLiftChange = { lifted -> activity.appbar.setLifted(lifted) },
         )
 
     override fun onResume() {
@@ -271,55 +299,6 @@ class AppsFragment :
             .show()
     }
 
-    override fun onCreateMenu(
-        menu: Menu,
-        inflater: MenuInflater,
-    ) {
-        inflater.inflate(R.menu.menu_apps, menu)
-        val searchView = menu.findItem(R.id.action_search).actionView as SearchView
-        if (HailSettings.nineKeySearch) {
-            val editText = searchView.findViewById<EditText>(androidx.appcompat.R.id.search_src_text)
-            editText.inputType = InputType.TYPE_CLASS_PHONE
-        }
-        searchView.setOnQueryTextListener(
-            object : SearchView.OnQueryTextListener {
-                override fun onQueryTextChange(newText: String): Boolean {
-                    model.postQuery(newText, if (newText.isEmpty()) 0L else 300L)
-                    return true
-                }
-
-                override fun onQueryTextSubmit(query: String): Boolean {
-                    model.postQuery(query, 0L)
-                    return true
-                }
-            },
-        )
-    }
-
-    override fun onPrepareMenu(menu: Menu) {
-        super.onPrepareMenu(menu)
-        val displayed = model.displayApps.value.orEmpty()
-        val allSelected = displayed.isNotEmpty() && displayed.all { it.packageName == BuildConfig.APPLICATION_ID || HailData.isChecked(it.packageName) }
-        menu.findItem(R.id.action_select_all).setIcon(if (allSelected) R.drawable.ic_select else R.drawable.ic_outline_select_all)
-    }
-
-    override fun onMenuItemSelected(item: MenuItem): Boolean =
-        when (item.itemId) {
-            R.id.action_select_all -> {
-                toggleSelectAll()
-                true
-            }
-
-            R.id.filter_by -> {
-                ui.filterSheetVisible = true
-                true
-            }
-
-            else -> {
-                false
-            }
-        }
-
     private fun toggleSelectAll() {
         val displayedApps = model.displayApps.value.orEmpty()
         val selfPkg = BuildConfig.APPLICATION_ID
@@ -331,9 +310,44 @@ class AppsFragment :
         }
         HailData.saveApps()
         ui.checkedRevision++
-        // Keep the select-all toolbar icon in sync with the new checked set.
-        if (isAdded) activity.invalidateOptionsMenu()
     }
 
     private fun updateAppList(forceRefresh: Boolean) = model.updateAppList(forceRefresh)
+
+    @Composable
+    private fun AppsAppBar(
+        model: AppsViewModel,
+        ui: AppsUiState,
+        scrollBehavior: TopAppBarScrollBehavior?,
+        onToggleSelectAll: () -> Unit,
+    ) {
+        val displayApps by model.displayApps.observeAsState(emptyList())
+        val selfPkg = BuildConfig.APPLICATION_ID
+        // Subscribe to the checked set so this recomposes whenever checked apps change.
+        val checkedPackages by HailData.checkedPackages
+        val allSelected =
+            displayApps.isNotEmpty() && displayApps.all { it.packageName == selfPkg || it.packageName in checkedPackages }
+        AppBar(
+            title = { Text(text = stringResource(R.string.title_apps)) },
+            navigationIcon = null,
+            actions = {
+                IconButton(onClick = onToggleSelectAll) {
+                    Icon(
+                        imageVector = if (allSelected) Close else SelectAll,
+                        contentDescription =
+                            stringResource(
+                                if (allSelected) R.string.action_select_none else R.string.action_select_all,
+                            ),
+                    )
+                }
+                IconButton(onClick = { ui.filterSheetVisible = true }) {
+                    Icon(
+                        imageVector = FilterList,
+                        contentDescription = stringResource(R.string.action_filter),
+                    )
+                }
+            },
+            scrollBehavior = scrollBehavior,
+        )
+    }
 }
