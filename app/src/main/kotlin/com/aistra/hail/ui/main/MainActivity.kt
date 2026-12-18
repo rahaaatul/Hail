@@ -15,7 +15,7 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -61,7 +61,7 @@ class MainActivity :
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .systemBarsPadding(),
+                        .statusBarsPadding(),
             )
         }
         HailApp.app.syncRootShell()
