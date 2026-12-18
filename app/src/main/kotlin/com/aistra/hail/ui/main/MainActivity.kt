@@ -25,7 +25,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -66,7 +68,7 @@ import com.aistra.hail.ui.icons.AcUnit
 import com.aistra.hail.ui.icons.AccountTree
 import com.aistra.hail.ui.icons.SettingsOutline
 import com.aistra.hail.ui.settings.DataFragment
-import com.aistra.hail.ui.settings.SettingsFragment
+import com.aistra.hail.ui.settings.SettingsRoute
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.HPolicy
 import com.aistra.hail.utils.HUI
@@ -148,6 +150,27 @@ class MainActivity : AppCompatActivity() {
                     AppNavHost(nc)
                 }
             }
+            if (ownerRemoveDialogVisible) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { ownerRemoveDialogVisible = false },
+                    title = { Text(text = stringResource(R.string.title_remove_owner)) },
+                    text = { Text(text = stringResource(R.string.msg_remove_owner)) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            HPolicy.setOrganizationName()
+                            HPolicy.removeDeviceOwner()
+                            ownerRemoveDialogVisible = false
+                        }) {
+                            Text(text = stringResource(R.string.action_continue))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { ownerRemoveDialogVisible = false }) {
+                            Text(text = stringResource(android.R.string.cancel))
+                        }
+                    },
+                )
+            }
         }
     }
 
@@ -170,7 +193,7 @@ class MainActivity : AppCompatActivity() {
                 composable("nav_home") { HomeRoute(navController = nc) }
                 composable("nav_actions") { ActionsRoute() }
                 composable("nav_apps") { AppsRoute() }
-                composable("nav_settings") { AndroidFragment<SettingsFragment>() }
+                composable("nav_settings") { SettingsRoute() }
                 composable("nav_data") { AndroidFragment<DataFragment>() }
                 composable("nav_about") { AndroidFragment<AboutFragment>() }
             }
@@ -321,14 +344,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    var ownerRemoveDialogVisible by mutableStateOf(false)
+
     fun ownerRemoveDialog() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.title_remove_owner)
-            .setMessage(R.string.msg_remove_owner)
-            .setPositiveButton(R.string.action_continue) { _, _ ->
-                HPolicy.setOrganizationName()
-                HPolicy.removeDeviceOwner()
-            }.setNegativeButton(android.R.string.cancel, null)
-            .show()
+        ownerRemoveDialogVisible = true
     }
 }
