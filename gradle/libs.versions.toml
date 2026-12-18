@@ -4,7 +4,6 @@ kotlin = "2.5.0"
 appcompat = "1.8.0"
 appiconloader = "1.5.0"
 biometric = "1.4.0"
-fragment = "1.9.1"
 commonsText = "1.15.0"
 composeBom = "2026.12.00"
 composePreference = "2.2.0"
@@ -42,8 +41,6 @@ androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = 
 androidx-compose-runtime-livedata = { module = "androidx.compose.runtime:runtime-livedata" }
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
 androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
-androidx-biometric-compose = { module = "androidx.biometric:biometric-compose", version.ref = "biometric" }
-androidx-fragment-compose = { module = "androidx.fragment:fragment-compose", version.ref = "fragment" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-lifecycle-livedata-ktx = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "lifecycleLivedataKtx" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
