@@ -56,7 +56,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.fragment.findNavController
 import com.aistra.hail.R
 import com.aistra.hail.app.AppInfo
 import com.aistra.hail.app.AppManager
@@ -171,7 +170,7 @@ private fun hostActions(fragment: HomeFragment): HomeHostActions =
         onImportFrozen = { fragment.lifecycleScope.launch { importFrozenApps(fragment) } },
         onExportVisible = { exportToClipboard(visibleApps(fragment)) },
         onExportAll = { exportToClipboard(HailData.checkedList) },
-        onFabClick = { fragment.findNavController().navigate(R.id.nav_apps) },
+        onFabClick = { (fragment.requireActivity() as com.aistra.hail.ui.main.MainActivity).navController?.navigate("nav_apps") },
     )
 
 private data class HomeHostActions(
