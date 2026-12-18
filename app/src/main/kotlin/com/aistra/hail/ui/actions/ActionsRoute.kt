@@ -24,7 +24,9 @@ import kotlinx.coroutines.withContext
 @Composable
 fun ActionsRoute() {
     val context = LocalContext.current
-    val ui = (context as MainActivity).actionsUi
+    val ui =
+        (context as? MainActivity)?.actionsUi
+            ?: error("ActionsRoute must be hosted by MainActivity")
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
 
