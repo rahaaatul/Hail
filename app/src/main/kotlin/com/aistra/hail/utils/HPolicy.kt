@@ -7,6 +7,9 @@ import android.content.Intent
 import androidx.core.content.getSystemService
 import com.aistra.hail.HailApp.Companion.app
 import com.aistra.hail.receiver.DeviceAdminReceiver
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 object HPolicy {
     private val dpm = app.getSystemService<DevicePolicyManager>()!!
@@ -18,6 +21,14 @@ object HPolicy {
     val isProfileOwner get() = dpm.isProfileOwnerApp(app.packageName)
     val isAdminActive get() = dpm.isAdminActive(admin)
     val isDeviceOwnerActive get() = isDeviceOwner && isAdminActive
+
+    // Compose-observable device owner status. Updated when the admin/device-owner state changes.
+    private val _isDeviceOwnerActiveState = MutableStateFlow(isDeviceOwnerActive)
+    val isDeviceOwnerActiveState: StateFlow<Boolean> = _isDeviceOwnerActiveState.asStateFlow()
+
+    fun refreshDeviceOwnerState() {
+        _isDeviceOwnerActiveState.value = isDeviceOwnerActive
+    }
 
     val lockScreen get() = isAdminActive.also { if (it) dpm.lockNow() }
 
@@ -74,6 +85,7 @@ object HPolicy {
 
     fun removeActiveAdmin() {
         if (isAdminActive) dpm.removeActiveAdmin(admin)
+        _isDeviceOwnerActiveState.value = isDeviceOwnerActive
     }
 
     @Suppress("DEPRECATION")
@@ -84,5 +96,6 @@ object HPolicy {
     @Suppress("DEPRECATION")
     fun removeDeviceOwner() {
         if (isDeviceOwnerActive) dpm.clearDeviceOwnerApp(app.packageName)
+        _isDeviceOwnerActiveState.value = isDeviceOwnerActive
     }
 }

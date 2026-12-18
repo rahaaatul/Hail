@@ -17,25 +17,6 @@ object HWork {
         }
     }
 
-    fun setDeferredFrozen(
-        packageName: String,
-        frozen: Boolean = true,
-        minutes: Long,
-    ) {
-        WorkManager.getInstance(app).enqueueUniqueWork(
-            packageName,
-            ExistingWorkPolicy.REPLACE,
-            OneTimeWorkRequestBuilder<FrozenWorker>()
-                .setInputData(
-                    workDataOf(
-                        HailData.KEY_PACKAGE to packageName,
-                        HailData.KEY_FROZEN to frozen,
-                    ),
-                ).setInitialDelay(minutes, TimeUnit.MINUTES)
-                .build(),
-        )
-    }
-
     fun setAutoFreeze(screenOff: Boolean) {
         WorkManager.getInstance(app).enqueueUniqueWork(
             HailApi.ACTION_FREEZE_ALL,

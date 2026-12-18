@@ -61,4 +61,5 @@ message SettingsBackup {
   // Set once the legacy SharedPreferences settings have been imported into DataStore. The
   // marker is local state, never written by toSettingsBackup()/restore, so backups stay clean.
   optional bool settings_migrated_from_sp = 31;
+  optional bool hide_section_headers = 32;
 }

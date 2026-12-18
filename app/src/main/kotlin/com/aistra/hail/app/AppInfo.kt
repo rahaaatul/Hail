@@ -7,9 +7,14 @@ import com.aistra.hail.utils.HPackages
 class AppInfo(
     val packageName: String,
     var pinned: Boolean = false,
-    var whitelisted: Boolean = false,
     val tagIdList: MutableList<Int> = mutableListOf(0),
 ) {
+    /**
+     * Whitelisted is derived from [pinned]: a pinned app is always whitelisted so it is never
+     * auto-frozen. There is no separate whitelisted flag; the merged field is [pinned].
+     */
+    val whitelisted: Boolean get() = pinned
+
     enum class State {
         NOT_FOUND,
         ENABLED,
