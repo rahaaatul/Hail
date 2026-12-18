@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -164,18 +166,7 @@ class MainActivity : AppCompatActivity() {
             NavigationBarItem(
                 selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                 onClick = { navigateTo(nc, "nav_settings") },
-                icon = {
-                    Icon(
-                        painterResource(
-                            if (currentRoute == "nav_settings" || currentRoute == "nav_data") {
-                                R.drawable.ic_baseline_settings
-                            } else {
-                                R.drawable.ic_outline_settings
-                            },
-                        ),
-                        contentDescription = null,
-                    )
-                },
+                icon = { Icon(imageVector = Icons.Rounded.Settings, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_settings)) },
             )
         }
@@ -202,18 +193,7 @@ class MainActivity : AppCompatActivity() {
             NavigationRailItem(
                 selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                 onClick = { navigateTo(nc, "nav_settings") },
-                icon = {
-                    Icon(
-                        painterResource(
-                            if (currentRoute == "nav_settings" || currentRoute == "nav_data") {
-                                R.drawable.ic_baseline_settings
-                            } else {
-                                R.drawable.ic_outline_settings
-                            },
-                        ),
-                        contentDescription = null,
-                    )
-                },
+                icon = { Icon(imageVector = Icons.Rounded.Settings, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_settings)) },
             )
         }
