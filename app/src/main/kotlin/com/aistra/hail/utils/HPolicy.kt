@@ -26,10 +26,6 @@ object HPolicy {
     private val _isDeviceOwnerActiveState = MutableStateFlow(isDeviceOwnerActive)
     val isDeviceOwnerActiveState: StateFlow<Boolean> = _isDeviceOwnerActiveState.asStateFlow()
 
-    fun refreshDeviceOwnerState() {
-        _isDeviceOwnerActiveState.value = isDeviceOwnerActive
-    }
-
     val lockScreen get() = isAdminActive.also { if (it) dpm.lockNow() }
 
     fun setAppHidden(
