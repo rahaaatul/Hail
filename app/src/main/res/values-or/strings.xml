@@ -13,10 +13,6 @@
     <string name="sort_install">ପ୍ରଥମ ଅଧିସ୍ଥାପନ</string>
     <string name="sort_update">ଗତ ଅଦ୍ୟତନ</string>
     <string name="sort_name">ନାମ</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d ମିନିଟ୍</item>
-        <item quantity="other">%d ମିନିଟ୍</item>
-    </plurals>
     <string name="title_about">ସମ୍ବନ୍ଧରେ</string>
     <string name="label_version">ସଂସ୍କରଣ</string>
     <string name="action_undo">ପୂର୍ଵଵତ୍</string>

@@ -26,11 +26,10 @@
     <string name="action_freeze_all">Замарозіць усё</string>
     <string name="action_unfreeze_all">Размарозіць усё</string>
     <string name="action_freeze_current">Замарозіць бачныя</string>
-    <string name="action_freeze_non_whitelisted">Замарозіць не з белага спісу</string>
+    <string name="action_freeze_unpinned">Замарозіць не з белага спісу</string>
     <string name="action_lock">Заблакаваць</string>
     <string name="action_freeze">Замарозіць</string>
     <string name="action_unfreeze">Размарозіць</string>
-    <string name="action_deferred_task">Адкласці задачу</string>
     <string name="action_tag_add">Дадаць тэг</string>
     <string name="action_tag_remove">Выдаліць тэг</string>
     <string name="action_tag_set">Усталяваць тэг</string>
@@ -70,12 +69,6 @@
     <string name="msg_text_copied">Скапіявана: %s</string>
     <string name="msg_extract_apk">Распакавана ў: %s</string>
     <string name="msg_freeze">Замарожано: %s</string>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s праз %1$d хвіліну: %3$s</item>
-        <item quantity="few">%2$s праз %1$d хвіліны: %3$s</item>
-        <item quantity="many">%2$s праз %1$d хвілін: %3$s</item>
-        <item quantity="other">%2$s праз %1$d хвілін: %3$s</item>
-    </plurals>
     <string name="filter_unfrozen_apps">Незамарожаныя</string>
     <string name="sort_name">Назва</string>
     <string name="donate_wechat_scan">Сканаваць</string>
@@ -95,8 +88,6 @@
     <string name="action_biometric_settings">Адкрыць налады</string>
     <string name="msg_biometric_prompt">Выкарыстоўвайце біяметрычныя даныя або даныя прылады, каб працягнуць</string>
     <string name="msg_biometric_settings_not_found">Не ўдалося адкрыць налады</string>
-    <string name="action_whitelist">Дадаць у белы спіс</string>
-    <string name="action_remove_whitelist">Выдаліць з белага спісу</string>
     <string name="nothing_here">Тут нічога няма</string>
     <string name="action_export_current">Экспарт бачны</string>
     <string name="skip_notifying_app">Прапусціць праграму з апавяшчэннем</string>
@@ -127,12 +118,6 @@
     <string name="mode_su_hide">Root - Схаваць</string>
     <string name="action_skip">Прапусціць</string>
     <string name="mode_island_hide">Island/Insular - Схаваць</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d хвіліна</item>
-        <item quantity="few">%d хвіліны</item>
-        <item quantity="many">%d хвілін</item>
-        <item quantity="other">%d хвілін</item>
-    </plurals>
     <string name="action_qq">Суполка ў QQ</string>
     <string name="action_remove_home">Выдаліць з галоўнай старонкі</string>
     <string name="action_launch">Запусціць</string>

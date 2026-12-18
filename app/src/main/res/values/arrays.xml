@@ -1,22 +1,10 @@
 <resources>
-    <integer-array name="deferred_task_values">
-        <item>10</item>
-        <item>15</item>
-        <item>30</item>
-        <item>45</item>
-        <item>60</item>
-        <item>90</item>
-        <item>120</item>
-    </integer-array>
     <string-array name="home_action_entries">
         <item>@string/action_launch</item>
         <item>@string/action_freeze</item>
         <item>@string/action_unfreeze</item>
-        <item>@string/action_deferred_task</item>
         <item>@string/action_pin</item>
         <item>@string/action_unpin</item>
-        <item>@string/action_whitelist</item>
-        <item>@string/action_remove_whitelist</item>
         <item>@string/action_tag_set</item>
         <item>@string/action_add_pin_shortcut</item>
         <item>@string/action_export_clipboard</item>
@@ -60,7 +48,7 @@
         <item>@string/action_unfreeze_tag</item>
         <item>@string/action_freeze_all</item>
         <item>@string/action_unfreeze_all</item>
-        <item>@string/action_freeze_non_whitelisted</item>
+        <item>@string/action_freeze_unpinned</item>
         <item>@string/action_lock</item>
         <item>@string/action_lock_freeze</item>
     </string-array>
@@ -68,7 +56,7 @@
         <item>@string/auto_freeze</item>
         <item>@string/action_freeze_all</item>
         <item>@string/action_unfreeze_all</item>
-        <item>@string/action_freeze_non_whitelisted</item>
+        <item>@string/action_freeze_unpinned</item>
         <item>@string/action_lock</item>
         <item>@string/action_lock_freeze</item>
     </string-array>
@@ -76,7 +64,7 @@
         <item>@string/action_none</item>
         <item>@string/action_freeze_all</item>
         <item>@string/action_unfreeze_all</item>
-        <item>@string/action_freeze_non_whitelisted</item>
+        <item>@string/action_freeze_unpinned</item>
         <item>@string/action_lock</item>
         <item>@string/action_lock_freeze</item>
     </string-array>

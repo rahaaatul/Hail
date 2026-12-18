@@ -19,7 +19,7 @@
     <string name="action_unfreeze_all">یخ‌زدایی همه</string>
     <string name="action_freeze_current">فریزکردن دیدرس</string>
     <string name="action_unfreeze_current">یخ زدایی دیدرس</string>
-    <string name="action_freeze_non_whitelisted">یخ‌زدن موارد لیست سفید نشده</string>
+    <string name="action_freeze_unpinned">یخ‌زدن موارد لیست سفید نشده</string>
     <string name="action_lock">قفل</string>
     <string name="action_lock_freeze">قفل و یخ‌زدن</string>
     <string name="action_launch">اجرا</string>
@@ -79,8 +79,6 @@
     <string name="action_biometric">ورود بیومتریک</string>
     <string name="action_pin">سنجاق</string>
     <string name="action_unpin">برداشتن سنجاق</string>
-    <string name="action_whitelist">افزودن به لیست سفید</string>
-    <string name="action_remove_whitelist">برداشتن از لیست سفید</string>
     <string name="nothing_here">چیزی این‌جا نیست</string>
     <string name="title_shortcuts">میان‌برها</string>
     <string name="action_none">هیچ‌کدام</string>
@@ -101,16 +99,11 @@
     <string name="action_export_all">بیرون بردن همه</string>
     <string name="action_import_app">درون‌ریزی برنامه</string>
     <string name="action_export_current">بیرون بردن دیدرس</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d دقیقه</item>
-        <item quantity="other">%d (دقیقه)</item>
-    </plurals>
     <string name="mode_island_suspend">Island/Insular - تعلیق</string>
     <string name="command">فرمان</string>
     <string name="tag">برچسب</string>
     <string name="action_continue">ادامه</string>
     <string name="mode_island_hide">Island/Insular - پنهان کردن</string>
-    <string name="action_deferred_task">کار عقب افتاده</string>
     <string name="mode_dhizuku_hide">دیزوکو - پنهان کردن</string>
     <string name="mode_privapp_disable">برنامه سیستم - غیرفعال کنید</string>
     <string name="action_clear_dynamic_shortcuts">تمام میانبرهای پویا را پاک کنید</string>
@@ -144,10 +137,6 @@
     <string name="shizuku_hide_adb">شیزوکو به عنوان adb اجرا می‌شود برای مخفی کردن برنامه ها،لطفا شیزوکو را مجدد با دسترسی روت راه اندازی کنید.</string>
     <string name="action_reinstall">نصب دوباره</string>
     <string name="nine_key">جستجوی T9</string>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s بعد از %1$d دقیقه: %3$s</item>
-        <item quantity="other">%2$s بعد از %1$d (دقیقه): %3$s</item>
-    </plurals>
     <string name="home_font_size">اندازه فونت خانه</string>
     <string name="app_theme">تم برنامه</string>
     <string name="follow_system">پی‌گرفتن سامانه</string>
