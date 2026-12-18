@@ -83,7 +83,6 @@ fun AppRow(
             shapes = shapes,
             modifier = rowModifier,
             colors = colors,
-            verticalAlignment = Alignment.CenterVertically,
             leadingContent = { AppRowLeading(androidInfo, grayscale, disabled, name) },
             supportingContent = supporting,
         ) {
@@ -96,7 +95,6 @@ fun AppRow(
             shapes = shapes,
             modifier = rowModifier,
             colors = colors,
-            verticalAlignment = Alignment.CenterVertically,
             leadingContent = { AppRowLeading(androidInfo, grayscale, disabled, name) },
             supportingContent = supporting,
             trailingContent = { AppRowTrailing(callbacks.onTrailingClick) },
