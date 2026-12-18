@@ -59,6 +59,7 @@ import com.aistra.hail.ui.apps.AppsFragment
 import com.aistra.hail.ui.home.HomeFragment
 import com.aistra.hail.ui.icons.AcUnit
 import com.aistra.hail.ui.icons.AccountTree
+import com.aistra.hail.ui.icons.SettingsOutline
 import com.aistra.hail.ui.settings.DataFragment
 import com.aistra.hail.ui.settings.SettingsFragment
 import com.aistra.hail.ui.theme.AppTheme
@@ -166,7 +167,7 @@ class MainActivity : AppCompatActivity() {
             NavigationBarItem(
                 selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                 onClick = { navigateTo(nc, "nav_settings") },
-                icon = { Icon(imageVector = SettingsIcon, contentDescription = null) },
+                icon = { Icon(imageVector = if (currentRoute == "nav_settings" || currentRoute == "nav_data") SettingsIcon else SettingsOutline, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_settings)) },
             )
         }
@@ -193,7 +194,7 @@ class MainActivity : AppCompatActivity() {
             NavigationRailItem(
                 selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                 onClick = { navigateTo(nc, "nav_settings") },
-                icon = { Icon(imageVector = SettingsIcon, contentDescription = null) },
+                icon = { Icon(imageVector = if (currentRoute == "nav_settings" || currentRoute == "nav_data") SettingsIcon else SettingsOutline, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_settings)) },
             )
         }
