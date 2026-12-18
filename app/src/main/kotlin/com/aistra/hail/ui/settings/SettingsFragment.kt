@@ -1,3 +1,8 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
 package com.aistra.hail.ui.settings
 
 import android.Manifest.permission.CHANGE_COMPONENT_ENABLED_STATE
@@ -9,9 +14,6 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,39 +21,21 @@ import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ManageSearch
-import androidx.compose.material.icons.automirrored.outlined.Shortcut
-import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.outlined.Adb
-import androidx.compose.material.icons.outlined.Android
-import androidx.compose.material.icons.outlined.AppShortcut
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.BatteryChargingFull
-import androidx.compose.material.icons.outlined.BatterySaver
-import androidx.compose.material.icons.outlined.CleaningServices
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.DashboardCustomize
-import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.Dialpad
-import androidx.compose.material.icons.outlined.FilterBAndW
-import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.LockClock
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.ScreenLockPortrait
-import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
@@ -61,17 +45,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.core.view.MenuHost
-import androidx.core.view.MenuProvider
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.aistra.hail.BuildConfig
@@ -86,6 +71,33 @@ import com.aistra.hail.databinding.DialogInputBinding
 import com.aistra.hail.ui.backup.BackupDialog
 import com.aistra.hail.ui.backup.BackupRestoreViewModel
 import com.aistra.hail.ui.backup.RestoreDialog
+import com.aistra.hail.ui.components.AppBar
+import com.aistra.hail.ui.icons.Adb
+import com.aistra.hail.ui.icons.Android
+import com.aistra.hail.ui.icons.AppShortcut
+import com.aistra.hail.ui.icons.Apps
+import com.aistra.hail.ui.icons.ArrowBack
+import com.aistra.hail.ui.icons.BatteryChargingFull
+import com.aistra.hail.ui.icons.BatterySaver
+import com.aistra.hail.ui.icons.CleaningServices
+import com.aistra.hail.ui.icons.DarkMode
+import com.aistra.hail.ui.icons.DashboardCustomize
+import com.aistra.hail.ui.icons.DeleteSweep
+import com.aistra.hail.ui.icons.Dialpad
+import com.aistra.hail.ui.icons.FilterBAndW
+import com.aistra.hail.ui.icons.Fingerprint
+import com.aistra.hail.ui.icons.Info
+import com.aistra.hail.ui.icons.Layers
+import com.aistra.hail.ui.icons.LockClock
+import com.aistra.hail.ui.icons.ManageSearch
+import com.aistra.hail.ui.icons.NotificationsActive
+import com.aistra.hail.ui.icons.Palette
+import com.aistra.hail.ui.icons.RemoveOwner
+import com.aistra.hail.ui.icons.ScreenLockPortrait
+import com.aistra.hail.ui.icons.Shortcut
+import com.aistra.hail.ui.icons.Storage
+import com.aistra.hail.ui.icons.Terminal
+import com.aistra.hail.ui.icons.TextFields
 import com.aistra.hail.ui.main.MainActivity
 import com.aistra.hail.ui.main.MainFragment
 import com.aistra.hail.ui.theme.AppTheme
@@ -130,9 +142,7 @@ private class ListEntries(
     val type: ListPreferenceType = ListPreferenceType.DROPDOWN_MENU,
 )
 
-class SettingsFragment :
-    MainFragment(),
-    MenuProvider {
+class SettingsFragment : MainFragment() {
     private val requestPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
     private val iconPackValuesState = mutableStateOf(listOf(HailData.ACTION_NONE))
     private val iconPackNamesState = mutableStateOf(mapOf<String, String>())
@@ -156,8 +166,6 @@ class SettingsFragment :
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        val menuHost = requireActivity() as MenuHost
-        menuHost.addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
         if (iconPackValuesState.value.size == 1) {
             viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
                 val values =
@@ -197,15 +205,49 @@ class SettingsFragment :
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                 setContent {
                     AppTheme {
-                        // The preferences read LocalPreferenceTheme, which has no default; only the
-                        // theme is provided here now that no preference state comes from the library.
                         ProvidePreferenceTheme {
-                            SettingsScreen()
+                            SettingsContent()
                         }
                     }
                 }
             }
         return composeView
+    }
+
+    @Composable
+    private fun SettingsContent() {
+        val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+        Scaffold(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+            topBar = {
+                AppBar(
+                    title = {
+                        Text(text = stringResource(R.string.title_settings))
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { findNavController().popBackStack() }) {
+                            Icon(
+                                imageVector = ArrowBack,
+                                contentDescription = stringResource(R.string.action_back),
+                            )
+                        }
+                    },
+                    actions = { SettingsAppBarActions() },
+                    scrollBehavior = scrollBehavior,
+                )
+            },
+            contentWindowInsets =
+                WindowInsets.safeDrawing.only(
+                    WindowInsetsSides.Horizontal,
+                ),
+        ) { padding ->
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                SettingsScreen()
+            }
+        }
     }
 
     @Composable
@@ -237,6 +279,7 @@ class SettingsFragment :
                 AppIconCache.clear()
             }
         val grayscaleIcon = rememberSettingState(settingsState, SettingsData::grayscaleIcon) { HailSettings.grayscaleIcon = it }
+        val hideSectionHeaders = rememberSettingState(settingsState, SettingsData::hideSectionHeaders) { HailSettings.hideSectionHeaders = it }
         val compactIcon = rememberSettingState(settingsState, SettingsData::compactIcon) { HailSettings.compactIcon = it }
         val synthesizeAdaptiveIcons =
             rememberSettingState(settingsState, SettingsData::synthesizeAdaptiveIcons) { HailSettings.synthesizeAdaptiveIcons = it }
@@ -287,18 +330,18 @@ class SettingsFragment :
                 onValueChange = ::onWorkingModeChange,
                 entries = options(HailData.WORKING_MODE_VALUES, R.array.working_mode_entries, ListPreferenceType.ALERT_DIALOG),
                 titleId = R.string.working_mode,
-                icon = Icons.Outlined.Adb,
+                icon = Adb,
             )
             switchPreference(
                 state = biometricLogin,
                 titleId = R.string.action_biometric,
-                icon = Icons.Outlined.Fingerprint,
+                icon = Fingerprint,
             )
             preference(
                 key = "data",
                 title = { Text(text = stringResource(R.string.action_data)) },
                 summary = { Text(text = stringResource(R.string.summary_data)) },
-                icon = { Icon(imageVector = Icons.Default.Storage, contentDescription = null) },
+                icon = { Icon(imageVector = Storage, contentDescription = null) },
                 onClick = {
                     findNavController().navigate(R.id.action_settings_to_data)
                 },
@@ -309,101 +352,116 @@ class SettingsFragment :
                 state = appTheme,
                 entries = options(HailData.APP_THEME_VALUES, R.array.app_theme_entries),
                 titleId = R.string.app_theme,
-                icon = Icons.Outlined.DarkMode,
+                icon = DarkMode,
             )
             listPreference(
                 state = iconPack,
                 entries = ListEntries(iconPackValues, iconPackValues.associateWith { iconPackName(it) }),
                 titleId = R.string.icon_pack,
-                icon = Icons.Outlined.Palette,
+                icon = Palette,
             )
             switchPreference(
                 state = grayscaleIcon,
                 titleId = R.string.grayscale_icon,
-                icon = Icons.Outlined.FilterBAndW,
+                icon = FilterBAndW,
+            )
+            switchPreference(
+                state = hideSectionHeaders,
+                titleId = R.string.hide_section_headers,
+                icon = DashboardCustomize,
             )
             switchPreference(
                 state = compactIcon,
                 titleId = R.string.compact_icon,
-                icon = Icons.Outlined.Apps,
+                icon = Apps,
             )
             switchPreference(
                 state = synthesizeAdaptiveIcons,
                 titleId = R.string.synthesize_adaptive_icons,
-                icon = Icons.Outlined.Layers,
+                icon = Layers,
             )
             sliderPreference(
                 state = homeFontSize,
                 titleId = R.string.home_font_size,
                 range = 11..16,
-                icon = Icons.Outlined.TextFields,
+                icon = TextFields,
             )
             switchPreference(
                 state = fuzzySearch,
                 titleId = R.string.fuzzy_search,
-                icon = Icons.AutoMirrored.Outlined.ManageSearch,
+                icon = ManageSearch,
             )
             switchPreference(
                 state = nineKeySearch,
                 titleId = R.string.nine_key,
-                icon = Icons.Outlined.Dialpad,
+                icon = Dialpad,
             )
             listPreference(
                 state = tileAction,
                 entries = options(HailData.TILE_ACTION_VALUES, R.array.tile_action_entries),
                 titleId = R.string.tile_action,
-                icon = Icons.Outlined.DashboardCustomize,
+                icon = DashboardCustomize,
             )
             horizontalDivider()
             preferenceCategory(key = "auto_freeze", title = { Text(text = stringResource(R.string.auto_freeze)) })
             switchPreference(
                 state = autoFreezeAfterLock,
                 titleId = R.string.auto_freeze_after_lock,
-                icon = Icons.Outlined.ScreenLockPortrait,
+                icon = ScreenLockPortrait,
             )
             sliderPreference(
                 state = autoFreezeDelay,
                 titleId = R.string.auto_freeze_delay,
                 range = 0..30,
                 enabled = autoFreezeAfterLock.value,
-                icon = Icons.Outlined.LockClock,
+                icon = LockClock,
             )
             switchPreference(
                 state = skipWhileCharging,
                 titleId = R.string.skip_while_charging,
                 enabled = autoFreezeAfterLock.value,
-                icon = Icons.Outlined.BatteryChargingFull,
+                icon = BatteryChargingFull,
             )
             switchPreference(
                 state = skipForegroundApp,
                 titleId = R.string.skip_foreground_app,
                 enabled = autoFreezeAfterLock.value,
-                icon = Icons.Outlined.Android,
+                icon = Android,
             )
             switchPreference(
                 state = skipNotifyingApp,
                 titleId = R.string.skip_notifying_app,
                 enabled = autoFreezeAfterLock.value,
-                icon = Icons.Outlined.NotificationsActive,
+                icon = NotificationsActive,
             )
             horizontalDivider()
             preferenceCategory(key = "shortcuts", title = { Text(text = stringResource(R.string.title_shortcuts)) })
             preference(
                 key = "add_pin_shortcut",
                 title = { Text(text = stringResource(R.string.action_add_pin_shortcut)) },
-                icon = { Icon(imageVector = Icons.AutoMirrored.Outlined.Shortcut, contentDescription = null) },
+                icon = {
+                    Icon(
+                        imageVector = Shortcut,
+                        contentDescription = null,
+                        modifier =
+                            Modifier.scale(
+                                scaleX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f,
+                                scaleY = 1f,
+                            ),
+                    )
+                },
                 onClick = ::addPinShortcut,
             )
             listPreference(
                 state = dynamicShortcutAction,
                 entries = options(HailData.DYNAMIC_SHORTCUT_ACTIONS, R.array.dynamic_shortcut_entries),
                 titleId = R.string.dynamic_shortcut_action,
-                icon = Icons.Outlined.AppShortcut,
+                icon = AppShortcut,
             )
             preference(
                 key = "clear_dynamic_shortcuts",
                 title = { Text(text = stringResource(R.string.action_clear_dynamic_shortcuts)) },
-                icon = { Icon(imageVector = Icons.Outlined.CleaningServices, contentDescription = null) },
+                icon = { Icon(imageVector = CleaningServices, contentDescription = null) },
                 onClick = ::resetDynamicShortcuts,
             )
             horizontalDivider()
@@ -412,14 +470,14 @@ class SettingsFragment :
                 key = "rebuild_cache",
                 title = { Text(text = stringResource(R.string.action_rebuild_cache)) },
                 summary = { Text(text = stringResource(R.string.summary_rebuild_cache)) },
-                icon = { Icon(imageVector = Icons.Outlined.DeleteSweep, contentDescription = null) },
+                icon = { Icon(imageVector = DeleteSweep, contentDescription = null) },
                 onClick = ::confirmRebuildCache,
             )
             preference(
                 key = "background_activity",
                 title = { Text(text = stringResource(R.string.allow_background_activity)) },
                 summary = { Text(text = stringResource(R.string.summary_background_activity)) },
-                icon = { Icon(imageVector = Icons.Outlined.BatterySaver, contentDescription = null) },
+                icon = { Icon(imageVector = BatterySaver, contentDescription = null) },
                 onClick = ::requestBackgroundActivity,
             )
         }
@@ -478,6 +536,7 @@ class SettingsFragment :
         @StringRes titleId: Int,
         enabled: Boolean = true,
         icon: ImageVector,
+        mirrored: Boolean = false,
     ) = item(key = titleId, contentType = "SwitchPreference") {
         if (BuildConfig.DEBUG) {
             SideEffect {
@@ -489,7 +548,17 @@ class SettingsFragment :
             onValueChange = { state.value = it },
             title = { Text(text = stringResource(titleId)) },
             enabled = enabled,
-            icon = { Icon(imageVector = icon, contentDescription = null) },
+            icon = {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier =
+                        Modifier.scale(
+                            scaleX = if (mirrored && LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f,
+                            scaleY = 1f,
+                        ),
+                )
+            },
         )
     }
 
@@ -644,7 +713,7 @@ class SettingsFragment :
                                 R.drawable.ic_round_frozen_shortcut,
                             )!!,
                             HailApi.ACTION_FREEZE_NON_WHITELISTED,
-                            getString(R.string.action_freeze_non_whitelisted),
+                            getString(R.string.action_freeze_unpinned),
                             Intent(HailApi.ACTION_FREEZE_NON_WHITELISTED),
                         )
                     }
@@ -681,8 +750,6 @@ class SettingsFragment :
         rememberState: MutableState<String>,
         mode: String,
     ): Boolean {
-        // Show/hide terminal menu.
-        activity.invalidateOptionsMenu()
         when {
             mode.startsWith(HailData.OWNER) -> {
                 if (!HPolicy.isDeviceOwnerActive) {
@@ -866,32 +933,35 @@ class SettingsFragment :
             ?.setTextIsSelectable(true)
     }
 
-    override fun onMenuItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.action_terminal -> showTerminalDialog()
-            R.id.action_remove_owner -> (requireActivity() as MainActivity).ownerRemoveDialog()
-            R.id.action_help -> findNavController().navigate(R.id.nav_about)
+    @Composable
+    private fun SettingsAppBarActions() {
+        val settingsState = HailSettings.settingsData.collectAsState()
+        val workingMode = settingsState.value.workingMode
+        val showTerminal =
+            workingMode.startsWith(HailData.SU) || workingMode.startsWith(HailData.SHIZUKU)
+        val isDeviceOwnerActive by HPolicy.isDeviceOwnerActiveState.collectAsState()
+        val showRemoveOwner = !showTerminal && isDeviceOwnerActive
+        if (showTerminal) {
+            IconButton(onClick = ::showTerminalDialog) {
+                Icon(
+                    imageVector = Terminal,
+                    contentDescription = stringResource(R.string.action_terminal),
+                )
+            }
         }
-        return false
-    }
-
-    override fun onCreateMenu(
-        menu: Menu,
-        inflater: MenuInflater,
-    ) {
-        inflater.inflate(R.menu.menu_settings, menu)
-    }
-
-    override fun onPrepareMenu(menu: Menu) {
-        super.onPrepareMenu(menu)
-        if (HailSettings.workingMode.startsWith(HailData.SU) ||
-            HailSettings.workingMode.startsWith(
-                HailData.SHIZUKU,
+        if (showRemoveOwner) {
+            IconButton(onClick = { (requireActivity() as MainActivity).ownerRemoveDialog() }) {
+                Icon(
+                    imageVector = RemoveOwner,
+                    contentDescription = stringResource(R.string.title_remove_owner),
+                )
+            }
+        }
+        IconButton(onClick = { findNavController().navigate(R.id.nav_about) }) {
+            Icon(
+                imageVector = Info,
+                contentDescription = stringResource(R.string.title_about),
             )
-        ) {
-            menu.findItem(R.id.action_terminal).isVisible = true
-        } else if (HPolicy.isDeviceOwnerActive) {
-            menu.findItem(R.id.action_remove_owner).isVisible = true
         }
     }
 

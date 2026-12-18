@@ -1,13 +1,11 @@
 package com.aistra.hail.ui.settings
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.clickable
@@ -16,9 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +35,8 @@ import com.aistra.hail.ui.backup.BackupRestoreViewModel
 import com.aistra.hail.ui.backup.BackupUiState
 import com.aistra.hail.ui.backup.RestoreDialog
 import com.aistra.hail.ui.backup.RestoreUiState
+import com.aistra.hail.ui.icons.History
+import com.aistra.hail.ui.icons.Save
 import com.aistra.hail.ui.theme.AppTheme
 
 class DataFragment : Fragment() {
@@ -127,13 +124,13 @@ class DataFragment : Fragment() {
         ) {
             ListItem(
                 modifier = Modifier.fillMaxWidth().clickable(onClick = { showBackupDialog = true }),
-                leadingContent = { androidx.compose.material3.Icon(imageVector = Icons.Default.Save, contentDescription = null) },
+                leadingContent = { androidx.compose.material3.Icon(imageVector = Save, contentDescription = null) },
                 content = { Text(text = stringResource(R.string.action_create_backup)) },
                 supportingContent = { Text(text = stringResource(R.string.summary_backup), style = MaterialTheme.typography.bodySmall) },
             )
             ListItem(
                 modifier = Modifier.fillMaxWidth().clickable(onClick = onChooseArchive),
-                leadingContent = { androidx.compose.material3.Icon(imageVector = Icons.Default.History, contentDescription = null) },
+                leadingContent = { androidx.compose.material3.Icon(imageVector = History, contentDescription = null) },
                 content = { Text(text = stringResource(R.string.action_restore)) },
                 supportingContent = { Text(text = stringResource(R.string.summary_restore), style = MaterialTheme.typography.bodySmall) },
             )
