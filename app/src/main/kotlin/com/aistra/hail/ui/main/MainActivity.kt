@@ -1,5 +1,6 @@
 package com.aistra.hail.ui.main
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -17,6 +18,7 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.compose.rememberAuthenticationLauncher
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -39,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.fragment.compose.AndroidFragment
@@ -116,32 +119,57 @@ class MainActivity : AppCompatActivity() {
         val backStackEntry by nc.currentBackStackEntryAsState()
         val currentRoute = backStackEntry?.destination?.route
         val navVisible = currentRoute != "nav_about"
+
+        val darkTheme = isSystemInDarkTheme()
+        UpdateSystemBarAppearance(darkTheme)
+
         if (!isAuthenticated && HailSettings.biometricLogin) {
-            Box(Modifier.fillMaxSize())
+            AppTheme(darkTheme = darkTheme) {
+                Box(Modifier.fillMaxSize())
+            }
             return
         }
-        Scaffold(
-            contentWindowInsets = WindowInsets.safeDrawing,
-            bottomBar = {
-                if (!isLandscape && navVisible) {
-                    BottomNavigationBar(nc, currentRoute)
-                }
-            },
-        ) { padding ->
-            Row(Modifier.fillMaxSize().padding(padding)) {
-                if (isLandscape && navVisible) {
-                    NavRail(nc, currentRoute)
-                }
-                Box(Modifier.fillMaxSize()) {
-                    NavHost(navController = nc, startDestination = "nav_home") {
-                        composable("nav_home") { AndroidFragment<HomeFragment>() }
-                        composable("nav_actions") { AndroidFragment<ActionsFragment>() }
-                        composable("nav_apps") { AndroidFragment<AppsFragment>() }
-                        composable("nav_settings") { AndroidFragment<SettingsFragment>() }
-                        composable("nav_data") { AndroidFragment<DataFragment>() }
-                        composable("nav_about") { AndroidFragment<AboutFragment>() }
+        AppTheme(darkTheme = darkTheme) {
+            Scaffold(
+                contentWindowInsets = WindowInsets.safeDrawing,
+                bottomBar = {
+                    if (!isLandscape && navVisible) {
+                        BottomNavigationBar(nc, currentRoute)
                     }
+                },
+            ) { padding ->
+                Row(Modifier.fillMaxSize().padding(padding)) {
+                    if (isLandscape && navVisible) {
+                        NavRail(nc, currentRoute)
+                    }
+                    AppNavHost(nc)
                 }
+            }
+        }
+    }
+
+    @Composable
+    private fun UpdateSystemBarAppearance(darkTheme: Boolean) {
+        val view = LocalView.current
+        SideEffect {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+                WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+            }
+        }
+    }
+
+    @Composable
+    private fun AppNavHost(nc: NavController) {
+        Box(Modifier.fillMaxSize()) {
+            NavHost(navController = nc, startDestination = "nav_home") {
+                composable("nav_home") { AndroidFragment<HomeFragment>() }
+                composable("nav_actions") { AndroidFragment<ActionsFragment>() }
+                composable("nav_apps") { AndroidFragment<AppsFragment>() }
+                composable("nav_settings") { AndroidFragment<SettingsFragment>() }
+                composable("nav_data") { AndroidFragment<DataFragment>() }
+                composable("nav_about") { AndroidFragment<AboutFragment>() }
             }
         }
     }
