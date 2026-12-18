@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.compose.foundation.layout.Box
@@ -104,7 +105,7 @@ fun HomeRoute(navController: NavController?) {
         }
 
     val selection by viewModel.uiState.collectAsStateWithLifecycle()
-    androidx.compose.runtime.BackHandler(enabled = selection.selection.isNotEmpty()) {
+    BackHandler(enabled = selection.selection.isNotEmpty()) {
         viewModel.clearSelection()
     }
 
