@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Android
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -33,11 +31,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aistra.hail.R
 import com.aistra.hail.app.AppInfo
-import com.aistra.hail.ui.apps.AppIcon
 import com.aistra.hail.ui.apps.AppIconStyle
-import com.aistra.hail.ui.components.HailBottomSheet
+import com.aistra.hail.ui.components.AppIcon
+import com.aistra.hail.ui.components.BottomSheet
 import com.aistra.hail.ui.components.SheetOptions
 import com.aistra.hail.ui.components.animateHide
+import com.aistra.hail.ui.icons.Android
 import com.aistra.hail.utils.LaunchAction
 import kotlinx.coroutines.launch
 
@@ -55,7 +54,7 @@ internal fun DeleteActionSheet(
         )
     LaunchedEffect(Unit) { sheetState.show() }
     val scope = rememberCoroutineScope()
-    HailBottomSheet(
+    BottomSheet(
         onDismissRequest = { ui.deleteTarget = null },
         options =
             SheetOptions(
@@ -146,7 +145,7 @@ private fun DeleteActionAppIcon(pkg: String) {
         )
     } else {
         Icon(
-            imageVector = Icons.Outlined.Android,
+            imageVector = Android,
             contentDescription = appInfo.name,
             modifier = Modifier.size(dimensionResource(R.dimen.space300)),
         )

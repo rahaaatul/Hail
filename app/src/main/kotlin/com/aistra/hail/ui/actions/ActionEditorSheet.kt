@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import com.aistra.hail.R
-import com.aistra.hail.ui.components.HailBottomSheet
+import com.aistra.hail.ui.components.BottomSheet
 import com.aistra.hail.ui.components.SheetOptions
 import com.aistra.hail.ui.components.animateHide
 import com.aistra.hail.utils.HUI
@@ -31,7 +31,7 @@ internal fun ActionEditorSheet(
         )
     LaunchedEffect(Unit) { sheetState.show() }
     val scope = rememberCoroutineScope()
-    HailBottomSheet(
+    BottomSheet(
         onDismissRequest = {
             val isCreate = ui.editorTarget?.existing == null
             if (isCreate) {

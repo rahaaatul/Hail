@@ -52,8 +52,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aistra.hail.R
 import com.aistra.hail.app.AppInfo
-import com.aistra.hail.ui.apps.AppIcon
 import com.aistra.hail.ui.apps.AppIconStyle
+import com.aistra.hail.ui.components.AppIcon
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
