@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.fragment.compose.AndroidFragment
 import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -161,7 +162,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     @Composable
-    private fun AppNavHost(nc: NavController) {
+    private fun AppNavHost(nc: NavHostController) {
         Box(Modifier.fillMaxSize()) {
             NavHost(navController = nc, startDestination = "nav_home") {
                 composable("nav_home") { AndroidFragment<HomeFragment>() }
