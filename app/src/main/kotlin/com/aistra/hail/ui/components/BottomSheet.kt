@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HailBottomSheet(
+fun BottomSheet(
     onDismissRequest: () -> Unit,
     options: SheetOptions =
         SheetOptions(
@@ -78,7 +78,7 @@ suspend fun animateHide(
     try {
         sheetState.hide()
     } catch (e: IllegalStateException) {
-        Log.w("HailBottomSheet", "animateHide: sheet state race", e)
+        Log.w("BottomSheet", "animateHide: sheet state race", e)
     }
     onHidden()
 }
