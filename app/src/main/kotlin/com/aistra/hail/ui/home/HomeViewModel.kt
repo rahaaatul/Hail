@@ -37,6 +37,7 @@ class HomeViewModel : ViewModel() {
         val selection: Set<String> = emptySet(),
         val query: String = "",
         val tag: String? = null,
+        val refresh: Int = 0,
     )
 
     private val inputs = MutableStateFlow(Inputs())
@@ -126,6 +127,9 @@ class HomeViewModel : ViewModel() {
     fun selectTag(tag: String?) {
         inputs.update { it.copy(tag = tag) }
     }
+
+    /** Forces [uiState] to recompute (e.g. after filter/sort changes that already persist via HailSettings). */
+    val refresh: () -> Unit = { inputs.update { it.copy(refresh = it.refresh + 1) } }
 
     fun toggleSelection(packageName: String) {
         inputs.update { current ->
