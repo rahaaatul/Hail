@@ -191,6 +191,7 @@ private fun countSettingsItems(bytes: ByteArray): Int =
                 settings.hasFilterUninstalledApps(),
                 settings.hasBiometricLogin(),
                 settings.hasGrayscaleIcon(),
+                settings.hasHideSectionHeaders(),
                 settings.hasCompactIcon(),
                 settings.hasSynthesizeAdaptiveIcons(),
                 settings.hasFuzzySearch(),

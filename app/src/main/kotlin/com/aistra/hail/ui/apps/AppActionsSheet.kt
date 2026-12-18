@@ -40,7 +40,8 @@ import androidx.compose.ui.unit.dp
 import com.aistra.hail.BuildConfig
 import com.aistra.hail.R
 import com.aistra.hail.app.AppManager
-import com.aistra.hail.ui.components.HailBottomSheet
+import com.aistra.hail.ui.components.AppIcon
+import com.aistra.hail.ui.components.BottomSheet
 import com.aistra.hail.ui.components.SheetOptions
 import com.aistra.hail.ui.components.animateHide
 import com.aistra.hail.utils.AppMetaCache
@@ -71,7 +72,7 @@ fun AppActionsSheet(
     fun dismiss() {
         scope.launch { animateHide(sheetState) { onDismissRequest() } }
     }
-    HailBottomSheet(
+    BottomSheet(
         onDismissRequest = ::dismiss,
         options =
             SheetOptions(
