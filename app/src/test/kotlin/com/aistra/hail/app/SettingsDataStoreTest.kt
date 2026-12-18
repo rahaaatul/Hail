@@ -198,6 +198,7 @@ class SettingsDataStoreTest {
                 skipForegroundApp = true,
                 skipNotifyingApp = true,
                 dynamicShortcutAction = HailData.ACTION_LOCK_FREEZE,
+                hideSectionHeaders = true,
             )
 
         val backup = data.toSettingsBackup()
@@ -208,6 +209,8 @@ class SettingsDataStoreTest {
             mapOf(HailData.SORT_NAME to false, HailData.SORT_SIZE to true),
             backup.sortDirectionsMap,
         )
+        assertTrue(backup.hasHideSectionHeaders())
+        assertTrue(backup.hideSectionHeaders)
         assertBackupFields(backup)
     }
 
@@ -240,6 +243,8 @@ class SettingsDataStoreTest {
         assertEquals(22f, backup.homeFontSize, 0.001f)
         assertTrue(backup.hasAutoFreezeDelay())
         assertEquals(3.5f, backup.autoFreezeDelay, 0.001f)
+        assertTrue(backup.hasHideSectionHeaders())
+        assertTrue(backup.hideSectionHeaders)
     }
 
     @Test
