@@ -41,8 +41,8 @@ class AutoFreezeService : NotificationListenerService() {
                 .setContentTitle(getString(R.string.auto_freeze_notification_title))
                 .setSmallIcon(R.drawable.ic_round_frozen)
                 .addAction(R.drawable.ic_round_frozen, getString(R.string.auto_freeze), freezeAuto)
-        if (HailData.checkedList.any { it.whitelisted }) {
-            val freezeNonWhitelisted =
+        if (HailData.checkedList.any { it.pinned }) {
+            val freezeUnpinned =
                 PendingIntent.getActivity(
                     applicationContext,
                     0,
@@ -51,8 +51,8 @@ class AutoFreezeService : NotificationListenerService() {
                 )
             notification.addAction(
                 R.drawable.ic_round_frozen,
-                getString(R.string.action_freeze_non_whitelisted),
-                freezeNonWhitelisted,
+                getString(R.string.action_freeze_unpinned),
+                freezeUnpinned,
             )
         }
         startForeground(100, notification.build())

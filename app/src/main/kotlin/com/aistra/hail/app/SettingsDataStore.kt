@@ -8,7 +8,6 @@ import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.preference.PreferenceManager
 import com.aistra.hail.HailApp.Companion.app
-import com.aistra.hail.app.HailData
 import com.aistra.hail.backup.SettingsBackup
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -38,6 +37,7 @@ data class SettingsData(
     val appTheme: String = HailData.FOLLOW_SYSTEM,
     val iconPack: String = HailData.ACTION_NONE,
     val grayscaleIcon: Boolean = true,
+    val hideSectionHeaders: Boolean = false,
     val compactIcon: Boolean = false,
     val synthesizeAdaptiveIcons: Boolean = false,
     val homeFontSize: Float = 14f,
@@ -85,6 +85,7 @@ fun SettingsBackup.toSettingsData(): SettingsData =
         appTheme = valueOrDefault(hasAppTheme(), appTheme, HailData.FOLLOW_SYSTEM),
         iconPack = valueOrDefault(hasIconPack(), iconPack, HailData.ACTION_NONE),
         grayscaleIcon = valueOrDefault(hasGrayscaleIcon(), grayscaleIcon, true),
+        hideSectionHeaders = valueOrDefault(hasHideSectionHeaders(), hideSectionHeaders, false),
         compactIcon = valueOrDefault(hasCompactIcon(), compactIcon, false),
         synthesizeAdaptiveIcons = valueOrDefault(hasSynthesizeAdaptiveIcons(), synthesizeAdaptiveIcons, false),
         homeFontSize = valueOrDefault(hasHomeFontSize(), homeFontSize, default = 14f),
@@ -123,6 +124,7 @@ fun SettingsData.toSettingsBackup(): SettingsBackup =
         .setFilterUninstalledApps(filterUninstalledApps)
         .setBiometricLogin(biometricLogin)
         .setGrayscaleIcon(grayscaleIcon)
+        .setHideSectionHeaders(hideSectionHeaders)
         .setCompactIcon(compactIcon)
         .setSynthesizeAdaptiveIcons(synthesizeAdaptiveIcons)
         .setFuzzySearch(fuzzySearch)
@@ -295,6 +297,7 @@ private val booleanSetters: Map<String, (SettingsBackup.Builder, Boolean) -> Uni
         HailData.FILTER_STOPPED_APPS to { builder, value -> builder.setFilterStoppedApps(value) },
         HailData.BIOMETRIC_LOGIN to { builder, value -> builder.setBiometricLogin(value) },
         HailData.GRAYSCALE_ICON to { builder, value -> builder.setGrayscaleIcon(value) },
+        HailData.HIDE_SECTION_HEADERS to { builder, value -> builder.setHideSectionHeaders(value) },
         HailData.COMPACT_ICON to { builder, value -> builder.setCompactIcon(value) },
         HailData.SYNTHESIZE_ADAPTIVE_ICONS to { builder, value -> builder.setSynthesizeAdaptiveIcons(value) },
         HailData.FUZZY_SEARCH to { builder, value -> builder.setFuzzySearch(value) },

@@ -7,6 +7,5 @@ import androidx.room3.PrimaryKey
 data class CheckedAppEntity(
     @PrimaryKey val packageName: String,
     val pinned: Boolean = false,
-    val whitelisted: Boolean = false,
     val tagIds: String = "",
 )
