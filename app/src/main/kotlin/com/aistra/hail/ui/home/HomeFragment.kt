@@ -297,23 +297,6 @@ private fun HomeHostSearchBar(
         query = ui.uiState.query,
         onQueryChange = { ui.viewModel.setQuery(it) },
         scrollBehavior = scrollBehavior,
-        content = {
-            HomeContentList(
-                uiState = ui.uiState,
-                callbacks =
-                    homeListCallbacks(
-                        HomeListCallbacksParams(
-                            uiState = ui.uiState,
-                            viewModel = ui.viewModel,
-                            actions = ui.actions,
-                            scope = ui.scope,
-                            snackbarHostState = ui.snackbarHostState,
-                            setAppSheetTarget = ui.setAppSheetTarget,
-                        ),
-                    ),
-                listState = ui.listState,
-            )
-        },
         actions = {
             HomeHostSearchActions(ui = ui, allPackages = allPackages)
         },
@@ -440,7 +423,7 @@ private fun HomeHostSheets(ui: HomeHostUi) {
     if (ui.filterVisible) {
         HomeFilterSheet(
             onDismissRequest = { ui.setFilterVisible(false) },
-            onFilterChanged = {},
+            onFilterChanged = { ui.viewModel.refresh() },
         )
     }
     ui.appSheetTarget?.let { target ->
