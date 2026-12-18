@@ -165,7 +165,7 @@ object HShortcuts : CoroutineScope {
         val label =
             when (action) {
                 HailData.ACTION_FREEZE_ALL -> R.string.action_freeze_all
-                HailData.ACTION_FREEZE_NON_WHITELISTED -> R.string.action_freeze_non_whitelisted
+                HailData.ACTION_FREEZE_NON_WHITELISTED -> R.string.action_freeze_unpinned
                 HailData.ACTION_LOCK -> R.string.action_lock
                 HailData.ACTION_LOCK_FREEZE -> R.string.action_lock_freeze
                 else -> R.string.action_unfreeze_all

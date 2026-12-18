@@ -1,5 +1,7 @@
 package com.aistra.hail.app
 
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import com.aistra.hail.BuildConfig
 
 object HailData {
@@ -98,6 +100,7 @@ object HailData {
     val APP_THEME_VALUES = listOf(FOLLOW_SYSTEM, THEME_LIGHT, THEME_DARK)
     const val ICON_PACK = "icon_pack"
     const val GRAYSCALE_ICON = "grayscale_icon"
+    const val HIDE_SECTION_HEADERS = "hide_section_headers"
     const val COMPACT_ICON = "compact_icon"
     const val SYNTHESIZE_ADAPTIVE_ICONS = "synthesize_adaptive_icons"
     const val HOME_FONT_SIZE = "home_font_size_f"
@@ -162,10 +165,26 @@ object HailData {
 
     // ── Room-backed state (checked apps + tags) ──
 
+    // Compose-observable snapshot of the checked package names. Bumped on every add/remove so
+    // composables that read it (e.g. AppsAppBar.allSelected) recompose when the checked set changes.
+    private val _checkedPackages = mutableStateOf<Set<String>>(emptySet())
+    val checkedPackages: State<Set<String>> = _checkedPackages
+
+    internal fun resetCheckedPackagesStateForTest() {
+        _checkedPackages.value = emptySet()
+    }
+
+    /** Re-syncs the Compose-observable checked set from the Room-backed list. */
+    internal fun syncCheckedPackagesState() {
+        _checkedPackages.value = checkedList.map { it.packageName }.toSet()
+    }
+
     val checkedList: MutableList<AppInfo> get() = HailDataStore.checkedList
 
     fun isChecked(packageName: String): Boolean {
         if (packageName == BuildConfig.APPLICATION_ID) return false
+        // Keep the Compose-observable snapshot in sync with the Room-backed list.
+        _checkedPackages.value = checkedList.map { it.packageName }.toSet()
         return checkedList.any { it.packageName == packageName }
     }
 
@@ -176,6 +195,7 @@ object HailData {
     ) {
         if (packageName == BuildConfig.APPLICATION_ID) return
         checkedList.add(AppInfo(packageName, tagIdList = mutableListOf(tagId)))
+        _checkedPackages.value = checkedList.map { it.packageName }.toSet()
         if (saveApps) saveApps()
     }
 
@@ -185,6 +205,7 @@ object HailData {
     ) {
         if (packageName == BuildConfig.APPLICATION_ID) return
         checkedList.removeAll { it.packageName == packageName }
+        _checkedPackages.value = checkedList.map { it.packageName }.toSet()
         if (saveApps) saveApps()
     }
 

@@ -89,6 +89,7 @@ internal object HailDataStore {
     }
 
     internal fun resetForTest() {
+        HailData.resetCheckedPackagesStateForTest()
         resetSnapshotForTest()
         val db = AppMetaCache.database()
         db.checkedAppDao().deleteAll()
@@ -98,6 +99,7 @@ internal object HailDataStore {
 
     /** Drops only the in-memory snapshot, keeping the Room rows and the import marker. */
     internal fun resetSnapshotForTest() {
+        HailData.resetCheckedPackagesStateForTest()
         synchronized(this) { snapshot = null }
     }
 
@@ -176,8 +178,9 @@ internal object HailDataStore {
 private fun JSONObject.toCheckedAppEntity() =
     CheckedAppEntity(
         packageName = getString(HailData.KEY_PACKAGE),
-        pinned = optBoolean(HailData.KEY_PINNED),
-        whitelisted = optBoolean(HailData.KEY_WHITELISTED),
+        // Whitelisted is merged into pinned: an app whitelisted in an old JSON file must stay
+        // pinned so it is never auto-frozen after the merge.
+        pinned = optBoolean(HailData.KEY_PINNED) || optBoolean(HailData.KEY_WHITELISTED),
         tagIds =
             optJSONArray(HailData.KEY_TAGS)?.let { list ->
                 MutableList(list.length()) { index -> list.getInt(index).toString() }.joinToString(",")
@@ -188,7 +191,6 @@ private fun CheckedAppEntity.toAppInfo() =
     AppInfo(
         packageName = packageName,
         pinned = pinned,
-        whitelisted = whitelisted,
         tagIdList = tagIds.split(",").mapNotNull { it.toIntOrNull() }.toMutableList(),
     )
 
@@ -196,6 +198,5 @@ private fun AppInfo.toEntity() =
     CheckedAppEntity(
         packageName = packageName,
         pinned = pinned,
-        whitelisted = whitelisted,
         tagIds = tagIdList.joinToString(","),
     )
