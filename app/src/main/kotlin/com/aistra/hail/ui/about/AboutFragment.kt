@@ -99,7 +99,7 @@ class AboutFragment : MainFragment() {
 
     @Preview(showBackground = true)
     @Composable
-    fun PreviewAboutScreen() = AppTheme { AboutScreen(System.currentTimeMillis()) }
+    fun PreviewAboutScreen() = AppTheme { AboutScreen(installTime = System.currentTimeMillis(), onDonate = {}) }
 
     private fun openDonateDialog() {
         MaterialAlertDialogBuilder(activity)
