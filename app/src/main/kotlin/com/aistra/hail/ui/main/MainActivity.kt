@@ -236,10 +236,17 @@ class MainActivity : AppCompatActivity() {
         if (route == "nav_settings") {
             nc.navigate(
                 route,
-                NavOptions.Builder().setPopUpTo("nav_settings", true).build(),
+                NavOptions
+                    .Builder()
+                    .setPopUpTo("nav_settings", true)
+                    .setLaunchSingleTop(true)
+                    .build(),
             )
         } else {
-            nc.navigate(route)
+            nc.navigate(
+                route,
+                NavOptions.Builder().setLaunchSingleTop(true).build(),
+            )
         }
     }
 
