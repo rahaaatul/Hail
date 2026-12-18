@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -41,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.fragment.compose.AndroidFragment
@@ -60,12 +57,15 @@ import com.aistra.hail.ui.actions.ActionsFragment
 import com.aistra.hail.ui.actions.ActionsUiState
 import com.aistra.hail.ui.apps.AppsFragment
 import com.aistra.hail.ui.home.HomeFragment
+import com.aistra.hail.ui.icons.AcUnit
+import com.aistra.hail.ui.icons.AccountTree
 import com.aistra.hail.ui.settings.DataFragment
 import com.aistra.hail.ui.settings.SettingsFragment
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.HPolicy
 import com.aistra.hail.utils.HUI
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.aistra.hail.ui.icons.Settings as SettingsIcon
 
 class MainActivity : AppCompatActivity() {
     var navController: NavController? = null
@@ -154,19 +154,19 @@ class MainActivity : AppCompatActivity() {
             NavigationBarItem(
                 selected = currentRoute == "nav_home",
                 onClick = { navigateTo(nc, "nav_home") },
-                icon = { Icon(painterResource(R.drawable.ic_round_frozen), contentDescription = null) },
+                icon = { Icon(imageVector = AcUnit, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_home)) },
             )
             NavigationBarItem(
                 selected = currentRoute == "nav_actions",
                 onClick = { navigateTo(nc, "nav_actions") },
-                icon = { Icon(painterResource(R.drawable.ic_round_action_flow), contentDescription = null) },
+                icon = { Icon(imageVector = AccountTree, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_actions)) },
             )
             NavigationBarItem(
                 selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                 onClick = { navigateTo(nc, "nav_settings") },
-                icon = { Icon(imageVector = Icons.Rounded.Settings, contentDescription = null) },
+                icon = { Icon(imageVector = SettingsIcon, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_settings)) },
             )
         }
@@ -181,19 +181,19 @@ class MainActivity : AppCompatActivity() {
             NavigationRailItem(
                 selected = currentRoute == "nav_home",
                 onClick = { navigateTo(nc, "nav_home") },
-                icon = { Icon(painterResource(R.drawable.ic_round_frozen), contentDescription = null) },
+                icon = { Icon(imageVector = AcUnit, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_home)) },
             )
             NavigationRailItem(
                 selected = currentRoute == "nav_actions",
                 onClick = { navigateTo(nc, "nav_actions") },
-                icon = { Icon(painterResource(R.drawable.ic_round_action_flow), contentDescription = null) },
+                icon = { Icon(imageVector = AccountTree, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_actions)) },
             )
             NavigationRailItem(
                 selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                 onClick = { navigateTo(nc, "nav_settings") },
-                icon = { Icon(imageVector = Icons.Rounded.Settings, contentDescription = null) },
+                icon = { Icon(imageVector = SettingsIcon, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_settings)) },
             )
         }
