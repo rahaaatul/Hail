@@ -6,7 +6,7 @@ import com.aistra.hail.utils.LaunchAction
 @Immutable
 data class ActionsCallbacks(
     val onExecute: (LaunchAction) -> Unit,
-    val onEdit: (LaunchAction) -> Unit,
+    val onEdit: (LaunchAction?) -> Unit,
     val onDuplicate: (LaunchAction) -> Unit,
     val onDelete: (LaunchAction) -> Unit,
     val onCreateShortcut: (LaunchAction) -> Unit,

@@ -17,7 +17,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aistra.hail.R
-import com.aistra.hail.ui.components.HailBottomSheet
+import com.aistra.hail.ui.components.BottomSheet
 import com.aistra.hail.ui.components.SheetOptions
 import com.aistra.hail.ui.components.animateHide
 import com.aistra.hail.utils.LaunchAction
@@ -37,7 +37,7 @@ internal fun ActionMenuSheet(
         )
     LaunchedEffect(Unit) { sheetState.show() }
     val scope = rememberCoroutineScope()
-    HailBottomSheet(
+    BottomSheet(
         onDismissRequest = { ui.menuTarget = null },
         options = SheetOptions(containerColor = BottomSheetDefaults.ContainerColor, fillMaxHeight = false, sheetState = sheetState),
     ) {
