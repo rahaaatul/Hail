@@ -3,7 +3,6 @@
     <string name="action_add_pin_shortcut">Додати на головну сторінку</string>
     <string name="action_biometric">Біометричний вхід</string>
     <string name="action_clear_dynamic_shortcuts">Очистити всі динамічні ярлики</string>
-    <string name="action_deferred_task">Відкласти завдання</string>
     <string name="action_deselect">Зняти виділення</string>
     <string name="action_details">Про застосунок</string>
     <string name="action_donate">Задонатити</string>
@@ -13,7 +12,7 @@
     <string name="action_freeze">Заморозити</string>
     <string name="action_freeze_all">Заморозити все</string>
     <string name="action_freeze_current">Заморозити видимі</string>
-    <string name="action_freeze_non_whitelisted">Заморозити не з білого списку</string>
+    <string name="action_freeze_unpinned">Заморозити не з білого списку</string>
     <string name="action_github">GitHub</string>
     <string name="action_help">Допомога</string>
     <string name="action_import_app">Імпорт застосунків</string>
@@ -26,7 +25,6 @@
     <string name="action_pin">Закріпити</string>
     <string name="action_qq">Група в QQ</string>
     <string name="action_remove_home">Видалити з головної сторінки</string>
-    <string name="action_remove_whitelist">Видалити з білого списку</string>
     <string name="action_search">Пошук</string>
     <string name="action_tag_add">Додати тег</string>
     <string name="action_tag_remove">Видалити тег</string>
@@ -40,7 +38,6 @@
     <string name="action_unfreeze_remove_home">Розморозити і видалити з головної сторінки</string>
     <string name="action_uninstall">Видалити</string>
     <string name="action_unpin">Відкріпити</string>
-    <string name="action_whitelist">Додати до білого списку</string>
     <string name="activity_not_found">Активіті для запуску не знайдено</string>
     <string name="app_name">Hail</string>
     <string name="app_not_installed">Застосунок не встановлено</string>
@@ -117,18 +114,6 @@
     <string name="dynamic_shortcut_action">Дія динамічного ярлика</string>
     <string name="action_none">Немає</string>
     <string name="mode_shizuku_hide">Shizuku - Приховати</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d хвилина</item>
-        <item quantity="few">%d хвилини</item>
-        <item quantity="many">%d хвилин</item>
-        <item quantity="other">%d хвилин</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s через %1$d хвилину: %3$s</item>
-        <item quantity="few">%2$s через %1$d хвилини: %3$s</item>
-        <item quantity="many">%2$s через %1$d хвилин: %3$s</item>
-        <item quantity="other">%2$s через %1$d хвилин: %3$s</item>
-    </plurals>
     <string name="action_freeze_tag">Заморозити тег</string>
     <string name="action_unfreeze_tag">Розморозити тег</string>
     <string name="icon_pack">Пакет значків</string>

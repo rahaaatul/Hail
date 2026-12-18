@@ -19,13 +19,12 @@
     <string name="action_unfreeze_all">সব আনফ্রিজ করুন</string>
     <string name="action_freeze_current">দৃশ্যমান ফ্রিজ করুন</string>
     <string name="action_unfreeze_current">দৃশ্যমান আনফ্রিজ করুন</string>
-    <string name="action_freeze_non_whitelisted">হোয়াইটলিস্ট ব্যতীত ফ্রিজ করুন</string>
+    <string name="action_freeze_unpinned">হোয়াইটলিস্ট ব্যতীত ফ্রিজ করুন</string>
     <string name="action_lock">লক করুন</string>
     <string name="action_lock_freeze">লক এবং ফ্রিজ করুন</string>
     <string name="action_launch">লঞ্চ করুন</string>
     <string name="action_freeze">ফ্রিজ করুন</string>
     <string name="action_unfreeze">আনফ্রিজ করুন</string>
-    <string name="action_deferred_task">স্থগিত কাজ</string>
     <string name="action_tag_add">ট্যাগ যুক্ত করুন</string>
     <string name="action_tag_remove">ট্যাগ মুছুন</string>
     <string name="action_tag_set">ট্যাগ নির্ধারণ করুন</string>
@@ -63,7 +62,6 @@
     <string name="action_pin">পিন করুন</string>
     <string name="action_rebuild_cache">ক্যাশ মুছুন এবং পুনর্নির্মাণ করুন</string>
     <string name="action_reinstall">পুনরায় ইন্সটল করুন</string>
-    <string name="action_remove_whitelist">হোয়াইটলিস্ট থেকে মুছুন</string>
     <string name="action_required_unfreeze">আনফ্রিজ করতে অন্তত একটি অ্যাপ নির্বাচন করুন</string>
     <string name="action_search_apps">অ্যাপ অনুসন্ধান করুন</string>
     <string name="action_select_all">সব নির্বাচন করুন</string>
@@ -75,7 +73,6 @@
     <string name="action_unfreeze_failed">আনফ্রিজ করা যায়নি: %s</string>
     <string name="action_unfreeze_tag">আনফ্রিজ ট্যাগ</string>
     <string name="action_unpin">আনপিন করুন</string>
-    <string name="action_whitelist">হোয়াইটলিস্টে যুক্ত করুন</string>
     <string name="activity_not_found">লঞ্চ অ্যাক্টিভিটি পাওয়া যায়নি</string>
     <string name="allow_background_activity">ব্যাকগ্রাউন্ড অ্যাক্টিভিটি অনুমোদন করুন</string>
     <string name="app_not_installed">অ্যাপ ইন্সটল করা নেই</string>
@@ -138,14 +135,6 @@
 \nসরানোর পর ফ্রিজ করা অ্যাপগুলো ফ্রিজ থাকবে, গুরুত্বপূর্ণ অ্যাপগুলো আনফ্রিজ করে নিন।</string>
     <string name="msg_selected">নির্বাচিত: %s</string>
     <string name="msg_set_owner">adb থেকে কমান্ড দিন:\n%s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d মিনিট</item>
-        <item quantity="other">%d মিনিট</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s পর %1$d মিনিটে: %3$s</item>
-        <item quantity="other">%2$s পর %1$d মিনিটে: %3$s</item>
-    </plurals>
     <string name="msg_text_copied">কপি করা হয়েছে: %s</string>
     <string name="msg_unfreeze">আনফ্রিজ করা হয়েছে: %s</string>
     <string name="nine_key">T9 অনুসন্ধান</string>

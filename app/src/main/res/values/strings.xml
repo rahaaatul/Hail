@@ -46,13 +46,12 @@
     <string name="action_unfreeze_all">Unfreeze all</string>
     <string name="action_freeze_current">Freeze visible</string>
     <string name="action_unfreeze_current">Unfreeze visible</string>
-    <string name="action_freeze_non_whitelisted">Freeze non-whitelisted</string>
+    <string name="action_freeze_unpinned">Freeze unpinned</string>
     <string name="action_lock">Lock</string>
     <string name="action_lock_freeze">Lock &amp; Freeze</string>
     <string name="action_launch">Launch</string>
     <string name="action_freeze">Freeze</string>
     <string name="action_unfreeze">Unfreeze</string>
-    <string name="action_deferred_task">Deferred task</string>
     <string name="action_tag_add">Add tag</string>
     <string name="action_tag_remove">Remove tag</string>
     <string name="action_tag_set">Set tag</string>
@@ -100,6 +99,18 @@
     <string name="filter_apps_type">Type</string>
     <string name="filter_freeze_state">Status</string>
     <string name="action_close">Close</string>
+    <string name="action_menu">Menu</string>
+    <string name="action_select_none">Select none</string>
+    <string name="action_more_options">More options</string>
+    <string name="pinned_section">Pinned</string>
+
+    <!-- T9 Snackbar warning action labels -->
+    <string name="action_filter">Filter</string>
+    <string name="action_select_method">Select</string>
+    <string name="action_import_apps">Import apps</string>
+    <string name="action_export_apps">Export apps</string>
+    <string name="action_export_app">Export app</string>
+    <string name="action_export_apk">Export APK</string>
     <string name="sort_name">Name</string>
     <string name="sort_install">Installed</string>
     <string name="sort_update">Updated</string>
@@ -133,14 +144,6 @@
     <string name="msg_uninstalled">Uninstalled %s</string>
     <string name="msg_reinstalled">Reinstalled %s</string>
     <string name="msg_force_stopped">Stopped %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d minute</item>
-        <item quantity="other">%d minutes</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s after %1$d minute: %3$s</item>
-        <item quantity="other">%2$s after %1$d minutes: %3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">Clear all dynamic shortcuts</string>
     <string name="tile_action">Quick setting tile action</string>
     <string name="auto_freeze">Auto freeze</string>
@@ -150,6 +153,7 @@
     <string name="skip_foreground_app">Skip foreground app</string>
     <string name="title_customize">Customize</string>
     <string name="grayscale_icon">Grayscale icon</string>
+    <string name="hide_section_headers">Hide section headers</string>
     <string name="compact_icon">Compact icon</string>
     <string name="action_biometric">Biometric login</string>
     <string name="msg_biometric">Login using your biometric credential</string>
@@ -160,8 +164,6 @@
     <string name="msg_biometric_settings_not_found">Could not open settings</string>
     <string name="action_pin">Pin</string>
     <string name="action_unpin">Unpin</string>
-    <string name="action_whitelist">Add to Whitelist</string>
-    <string name="action_remove_whitelist">Remove from Whitelist</string>
     <string name="nothing_here">Nothing here</string>
     <string name="msg_no_apps_match">No apps match the selected filters</string>
     <string name="action_import_frozen">Import frozen app</string>
@@ -207,6 +209,8 @@
     <string name="state_suspended">Suspended</string>
     <string name="state_stopped">Stopped</string>
     <string name="state_uninstalled">Uninstalled</string>
+    <string name="state_not_found">Not found</string>
+    <string name="state_unknown">Unknown</string>
     <string name="mode_jailbreak_disable">Jailbreak - Disable</string>
     <string name="title_backup">Backup / Restore</string>
     <string name="title_backup_restore">Backup / Restore</string>
@@ -235,4 +239,9 @@
     <string name="summary_data">Backup and restore your app data</string>
 
     <string name="action_data">Data</string>
+
+    <!-- T9 Snackbar warnings (F1–F2) -->
+    <string name="warning_no_freeze_method">Freezing method not selected</string>
+    <string name="warning_frozen_before_unfreeze">App is already frozen; unfreeze directly?</string>
+    <string name="warning_delete_tag_pinned_conflict">Delete or tag conflict with pinned state</string>
 </resources>

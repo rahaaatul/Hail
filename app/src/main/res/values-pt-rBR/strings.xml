@@ -4,7 +4,6 @@
     <string name="msg_remove_owner">Se o Hail for removido como proprietário do dispositivo, poderá haver dificuldades para reorganizar os aplicativos após a remoção do Hail.
 \nOs aplicativos congelados permanecerão congelados após a remoção. Certifique-se de descongelar os aplicativos importantes.</string>
     <string name="msg_freeze">Congelado: %s</string>
-    <string name="action_whitelist">Adicionar à lista de permissões</string>
     <string name="synthesize_adaptive_icons">Sintetizar ícones adaptativos</string>
     <string name="title_customize">Customizar</string>
     <string name="action_unpin">Unpin</string>
@@ -12,7 +11,6 @@
     <string name="action_deselect">Desmarcar</string>
     <string name="msg_unfreeze">Descongelar: %s</string>
     <string name="action_remove_home">Remover da tela inicial</string>
-    <string name="action_deferred_task">Tarefa adiada</string>
     <string name="action_unfreeze_tag">Tag de descongelamento</string>
     <string name="msg_uninstall">Deseja desinstalar este aplicativo?</string>
     <string name="mode_owner_suspend">Proprietário do dispositivo - Suspenso</string>
@@ -45,11 +43,6 @@
     <string name="action_import_frozen">Importar app congelado</string>
     <string name="auto_freeze_after_lock">Depois da tela bloqueada</string>
     <string name="action_unfreeze_all">Descongelar tudo</string>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s após %1$d minuto: %3$s</item>
-        <item quantity="many">%2$s após %1$d minutos: %3$s</item>
-        <item quantity="other">%2$s após %1$d minutos: %3$s</item>
-    </plurals>
     <string name="action_export_clipboard">Exportar para a área de transferência</string>
     <string name="action_pin">Pin</string>
     <string name="msg_imported">Importado: %s</string>
@@ -90,11 +83,6 @@
     <string name="action_tag_remove">Remover tag</string>
     <string name="mode_shizuku_suspend">Shizuku - Suspenso</string>
     <string name="mode_su_suspend">Root - Suspenso</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d minuto</item>
-        <item quantity="many">%d minutos</item>
-        <item quantity="other">%d minutos</item>
-    </plurals>
     <string name="action_fdroid">F-Droid</string>
     <string name="action_lock">Bloquear</string>
     <string name="msg_guide">Antes de congelar aplicativos, selecione um modo de funcionamento nas configurações.</string>
@@ -127,7 +115,7 @@
     <string name="title_set_owner">Definir proprietário do dispositivo</string>
     <string name="action_freeze_current">Congelar o visível</string>
     <string name="msg_extract_apk">Extraído para: %s</string>
-    <string name="action_freeze_non_whitelisted">Congelar não incluído na lista de permissões</string>
+    <string name="action_freeze_unpinned">Congelar não incluído na lista de permissões</string>
     <string name="action_unfreeze_current">Descongelar o visível</string>
     <string name="dynamic_shortcut_action">Ação de atalho dinâmico</string>
     <string name="auto_freeze_delay">Atraso de congelamento (minutos)</string>
@@ -135,7 +123,6 @@
     <string name="skip_notifying_app">Pular app de notificação</string>
     <string name="filter_unfrozen_apps">Descongelados</string>
     <string name="donate_wechat_scan">Escanear</string>
-    <string name="action_remove_whitelist">Remover da lista de permissões</string>
     <string name="action_skip">Pular</string>
     <string name="mode_island_hide">Island/Insular - Ocultar</string>
     <string name="mode_island_suspend">Island/Insular - Suspender</string>
