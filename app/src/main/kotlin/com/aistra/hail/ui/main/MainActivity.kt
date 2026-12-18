@@ -32,39 +32,45 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.fragment.compose.AndroidFragment
 import androidx.navigation.NavController
-import androidx.navigation.NavDestination
 import androidx.navigation.NavOptions
-import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.aistra.hail.HailApp
 import com.aistra.hail.R
 import com.aistra.hail.app.BiometricGate
 import com.aistra.hail.app.HailSettings
-import com.aistra.hail.ui.actions.ActionsUiState
+import com.aistra.hail.ui.about.AboutFragment
+import com.aistra.hail.ui.actions.ActionsFragment
+import com.aistra.hail.ui.apps.AppsFragment
+import com.aistra.hail.ui.home.HomeFragment
+import com.aistra.hail.ui.settings.DataFragment
+import com.aistra.hail.ui.settings.SettingsFragment
+import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.HPolicy
 import com.aistra.hail.utils.HUI
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-class MainActivity :
-    AppCompatActivity(),
-    NavController.OnDestinationChangedListener {
-    private var navController: NavController? = null
+class MainActivity : AppCompatActivity() {
+    var navController: NavController? = null
     private var authLauncher: androidx.biometric.AuthenticationResultLauncher? = null
 
     private var isAuthenticated by mutableStateOf(false)
     private var isPromptShowing by mutableStateOf(false)
     private var biometricUnavailableDialog: AlertDialog? = null
-    private var currentDestinationId by mutableStateOf(0)
 
     val actionsUi = ActionsUiState()
 
@@ -101,7 +107,11 @@ class MainActivity :
         }
         val isLandscape =
             LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val navVisible = currentDestinationId != R.id.nav_about
+        val nc = rememberNavController()
+        SideEffect { navController = nc }
+        val backStackEntry by nc.currentBackStackEntryAsState()
+        val currentRoute = backStackEntry?.destination?.route
+        val navVisible = currentRoute != "nav_about"
         if (!isAuthenticated && HailSettings.biometricLogin) {
             Box(Modifier.fillMaxSize())
             return
@@ -110,47 +120,49 @@ class MainActivity :
             contentWindowInsets = WindowInsets.safeDrawing,
             bottomBar = {
                 if (!isLandscape && navVisible) {
-                    BottomNavigationBar()
+                    BottomNavigationBar(nc, currentRoute)
                 }
             },
         ) { padding ->
             Row(Modifier.fillMaxSize().padding(padding)) {
                 if (isLandscape && navVisible) {
-                    NavRail()
+                    NavRail(nc, currentRoute)
                 }
                 Box(Modifier.fillMaxSize()) {
-                    AndroidFragment<NavHostFragment>(
-                        modifier = Modifier.fillMaxSize(),
-                        onUpdate = { fragment ->
-                            if (navController == null) {
-                                navController = fragment.navController
-                                setupNavigation(fragment.navController)
-                            }
-                        },
-                    )
+                    NavHost(navController = nc, startDestination = "nav_home") {
+                        composable("nav_home") { AndroidFragment<HomeFragment>() }
+                        composable("nav_actions") { AndroidFragment<ActionsFragment>() }
+                        composable("nav_apps") { AndroidFragment<AppsFragment>() }
+                        composable("nav_settings") { AndroidFragment<SettingsFragment>() }
+                        composable("nav_data") { AndroidFragment<DataFragment>() }
+                        composable("nav_about") { AndroidFragment<AboutFragment>() }
+                    }
                 }
             }
         }
     }
 
     @Composable
-    private fun BottomNavigationBar() {
+    private fun BottomNavigationBar(
+        nc: NavController,
+        currentRoute: String?,
+    ) {
         NavigationBar {
             NavigationBarItem(
-                selected = currentDestinationId == R.id.nav_home,
-                onClick = { navigateTo(R.id.nav_home) },
+                selected = currentRoute == "nav_home",
+                onClick = { navigateTo(nc, "nav_home") },
                 icon = { Icon(painterResource(R.drawable.ic_round_frozen), contentDescription = null) },
                 label = { Text(stringResource(R.string.title_home)) },
             )
             NavigationBarItem(
-                selected = currentDestinationId == R.id.nav_actions,
-                onClick = { navigateTo(R.id.nav_actions) },
+                selected = currentRoute == "nav_actions",
+                onClick = { navigateTo(nc, "nav_actions") },
                 icon = { Icon(painterResource(R.drawable.ic_round_action_flow), contentDescription = null) },
                 label = { Text(stringResource(R.string.title_actions)) },
             )
             NavigationBarItem(
-                selected = currentDestinationId == R.id.nav_settings || currentDestinationId == R.id.nav_data,
-                onClick = { navigateTo(R.id.nav_settings) },
+                selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
+                onClick = { navigateTo(nc, "nav_settings") },
                 icon = { Icon(painterResource(R.drawable.ic_settings_selector), contentDescription = null) },
                 label = { Text(stringResource(R.string.title_settings)) },
             )
@@ -158,40 +170,43 @@ class MainActivity :
     }
 
     @Composable
-    private fun NavRail() {
+    private fun NavRail(
+        nc: NavController,
+        currentRoute: String?,
+    ) {
         NavigationRail {
             NavigationRailItem(
-                selected = currentDestinationId == R.id.nav_home,
-                onClick = { navigateTo(R.id.nav_home) },
+                selected = currentRoute == "nav_home",
+                onClick = { navigateTo(nc, "nav_home") },
                 icon = { Icon(painterResource(R.drawable.ic_round_frozen), contentDescription = null) },
                 label = { Text(stringResource(R.string.title_home)) },
             )
             NavigationRailItem(
-                selected = currentDestinationId == R.id.nav_actions,
-                onClick = { navigateTo(R.id.nav_actions) },
+                selected = currentRoute == "nav_actions",
+                onClick = { navigateTo(nc, "nav_actions") },
                 icon = { Icon(painterResource(R.drawable.ic_round_action_flow), contentDescription = null) },
                 label = { Text(stringResource(R.string.title_actions)) },
             )
             NavigationRailItem(
-                selected = currentDestinationId == R.id.nav_settings || currentDestinationId == R.id.nav_data,
-                onClick = { navigateTo(R.id.nav_settings) },
+                selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
+                onClick = { navigateTo(nc, "nav_settings") },
                 icon = { Icon(painterResource(R.drawable.ic_settings_selector), contentDescription = null) },
                 label = { Text(stringResource(R.string.title_settings)) },
             )
         }
     }
 
-    private fun navigateTo(destId: Int) {
-        val nc = navController ?: return
-        if (destId == R.id.nav_settings) {
+    private fun navigateTo(
+        nc: NavController,
+        route: String,
+    ) {
+        if (route == "nav_settings") {
             nc.navigate(
-                destId,
-                null,
-                NavOptions.Builder().setPopUpTo(R.id.nav_settings, true).build(),
-                null,
+                route,
+                NavOptions.Builder().setPopUpTo("nav_settings", true).build(),
             )
         } else {
-            nc.navigate(destId)
+            nc.navigate(route)
         }
     }
 
@@ -266,11 +281,6 @@ class MainActivity :
         }
     }
 
-    private fun setupNavigation(navController: NavController) {
-        this.navController = navController
-        navController.addOnDestinationChangedListener(this@MainActivity)
-    }
-
     fun ownerRemoveDialog() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.title_remove_owner)
@@ -280,13 +290,5 @@ class MainActivity :
                 HPolicy.removeDeviceOwner()
             }.setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-    override fun onDestinationChanged(
-        controller: NavController,
-        destination: NavDestination,
-        arguments: Bundle?,
-    ) {
-        currentDestinationId = destination.id
     }
 }

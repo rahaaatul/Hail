@@ -58,7 +58,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
 import com.aistra.hail.BuildConfig
 import com.aistra.hail.HailApp.Companion.app
 import com.aistra.hail.R
@@ -228,7 +227,7 @@ class SettingsFragment : MainFragment() {
                         Text(text = stringResource(R.string.title_settings))
                     },
                     navigationIcon = {
-                        IconButton(onClick = { findNavController().popBackStack() }) {
+                        IconButton(onClick = { (requireActivity() as com.aistra.hail.ui.main.MainActivity).navController?.popBackStack() }) {
                             Icon(
                                 imageVector = ArrowBack,
                                 contentDescription = stringResource(R.string.action_back),
@@ -343,7 +342,7 @@ class SettingsFragment : MainFragment() {
                 summary = { Text(text = stringResource(R.string.summary_data)) },
                 icon = { Icon(imageVector = Storage, contentDescription = null) },
                 onClick = {
-                    findNavController().navigate(R.id.action_settings_to_data)
+                    (requireActivity() as com.aistra.hail.ui.main.MainActivity).navController?.navigate("nav_data")
                 },
             )
             horizontalDivider()
@@ -957,7 +956,7 @@ class SettingsFragment : MainFragment() {
                 )
             }
         }
-        IconButton(onClick = { findNavController().navigate(R.id.nav_about) }) {
+        IconButton(onClick = { (requireActivity() as com.aistra.hail.ui.main.MainActivity).navController?.navigate("nav_about") }) {
             Icon(
                 imageVector = Info,
                 contentDescription = stringResource(R.string.title_about),
