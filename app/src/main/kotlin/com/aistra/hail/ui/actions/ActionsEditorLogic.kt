@@ -17,7 +17,7 @@ internal fun resetEditor(
     commit: Boolean,
 ) {
     ui.editorLaunch = ""
-    ui.editorUnfreeze = emptyList()
+    ui.editorUnfreeze = emptyList<String>()
     ui.draftSelectedApps.clear()
     ui.pickerTarget = null
     if (commit) ui.editorTarget = null

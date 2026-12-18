@@ -100,7 +100,7 @@ class ActionsFragment : MainFragment() {
 
     private fun clearDraft() {
         ui.editorLaunch = ""
-        ui.editorUnfreeze = emptyList()
+        ui.editorUnfreeze = emptyList<String>()
         ui.draftSelectedApps.clear()
         ui.pickerTarget = null
         ui.editorTarget = null
@@ -122,7 +122,7 @@ class ActionsFragment : MainFragment() {
                     ui.editorUnfreeze.isNotEmpty()
             if (!draftInProgress) {
                 ui.editorLaunch = ""
-                ui.editorUnfreeze = emptyList()
+                ui.editorUnfreeze = emptyList<String>()
                 ui.draftSelectedApps.clear()
                 ui.pickerTarget = null
             }
