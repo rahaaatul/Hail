@@ -60,7 +60,7 @@ import com.aistra.hail.ui.about.AboutFragment
 import com.aistra.hail.ui.actions.ActionsFragment
 import com.aistra.hail.ui.actions.ActionsUiState
 import com.aistra.hail.ui.apps.AppsFragment
-import com.aistra.hail.ui.home.HomeFragment
+import com.aistra.hail.ui.home.HomeRoute
 import com.aistra.hail.ui.icons.AcUnit
 import com.aistra.hail.ui.icons.AccountTree
 import com.aistra.hail.ui.icons.SettingsOutline
@@ -165,7 +165,7 @@ class MainActivity : AppCompatActivity() {
     private fun AppNavHost(nc: NavHostController) {
         Box(Modifier.fillMaxSize()) {
             NavHost(navController = nc, startDestination = "nav_home") {
-                composable("nav_home") { AndroidFragment<HomeFragment>() }
+                composable("nav_home") { HomeRoute(navController = nc) }
                 composable("nav_actions") { AndroidFragment<ActionsFragment>() }
                 composable("nav_apps") { AndroidFragment<AppsFragment>() }
                 composable("nav_settings") { AndroidFragment<SettingsFragment>() }
