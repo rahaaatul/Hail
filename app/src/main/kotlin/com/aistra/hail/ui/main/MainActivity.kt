@@ -59,7 +59,8 @@ import com.aistra.hail.app.HailSettings
 import com.aistra.hail.ui.about.AboutFragment
 import com.aistra.hail.ui.actions.ActionsRoute
 import com.aistra.hail.ui.actions.ActionsUiState
-import com.aistra.hail.ui.apps.AppsFragment
+import com.aistra.hail.ui.apps.AppsRoute
+import com.aistra.hail.ui.apps.AppsUiState
 import com.aistra.hail.ui.home.HomeRoute
 import com.aistra.hail.ui.icons.AcUnit
 import com.aistra.hail.ui.icons.AccountTree
@@ -81,6 +82,7 @@ class MainActivity : AppCompatActivity() {
     private var biometricUnavailableDialog: AlertDialog? = null
 
     val actionsUi = ActionsUiState()
+    val appsUi = AppsUiState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -167,7 +169,7 @@ class MainActivity : AppCompatActivity() {
             NavHost(navController = nc, startDestination = "nav_home") {
                 composable("nav_home") { HomeRoute(navController = nc) }
                 composable("nav_actions") { ActionsRoute() }
-                composable("nav_apps") { AndroidFragment<AppsFragment>() }
+                composable("nav_apps") { AppsRoute() }
                 composable("nav_settings") { AndroidFragment<SettingsFragment>() }
                 composable("nav_data") { AndroidFragment<DataFragment>() }
                 composable("nav_about") { AndroidFragment<AboutFragment>() }
