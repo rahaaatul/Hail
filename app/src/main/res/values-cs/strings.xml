@@ -14,7 +14,7 @@
     <string name="action_unfreeze_all">Odmrazit všechny</string>
     <string name="action_freeze_current">Zmrazit aktuální</string>
     <string name="action_unfreeze_current">Odmrazit aktuální</string>
-    <string name="action_freeze_non_whitelisted">Zmrazit nezařazené na bílou listinu</string>
+    <string name="action_freeze_unpinned">Zmrazit nezařazené na bílou listinu</string>
     <string name="action_lock">Zamknout</string>
     <string name="action_lock_freeze">Uzamknout a Zmrazit</string>
     <string name="action_launch">Spustit</string>
@@ -52,7 +52,6 @@
     <string name="action_continue">Pokračovat</string>
     <string name="action_create_action">Vytvořit akci</string>
     <string name="action_create_shortcut">Vytvořit zkratku</string>
-    <string name="action_deferred_task">Odložený úkol</string>
     <string name="action_delete">Smazat</string>
     <string name="action_duplicate">Duplikovat</string>
     <string name="action_edit_action">Upravit akci</string>
@@ -67,7 +66,6 @@
     <string name="action_pin">Připnout</string>
     <string name="action_rebuild_cache">Vymazat a znovu vytvořit mezipaměť</string>
     <string name="action_reinstall">Přeinstalovat</string>
-    <string name="action_remove_whitelist">Odebrat z bílé listiny</string>
     <string name="action_required_unfreeze">Vyberte alespoň jednu aplikaci k odmrazení</string>
     <string name="action_search_apps">Hledat aplikace</string>
     <string name="action_select_all">Vybrat vše</string>
@@ -79,7 +77,6 @@
     <string name="action_unfreeze_failed">Nepodařilo se odmrazit: %s</string>
     <string name="action_unfreeze_tag">Odmrazit štítek</string>
     <string name="action_unpin">Odepnout</string>
-    <string name="action_whitelist">Přidat na bílou listinu</string>
     <string name="activity_not_found">Aktivita ke spuštění nenalezena</string>
     <string name="allow_background_activity">Povolit aktivitu na pozadí</string>
     <string name="app_not_installed">Aplikace není nainstalována</string>
@@ -138,14 +135,6 @@
 \nZmrazené aplikace zůstanou zmrazené po odebrání, ujistěte se, že jste odmrazili důležité aplikace.</string>
     <string name="msg_selected">Vybráno: %s</string>
     <string name="msg_set_owner">Spusťte příkaz pomocí adb:\n%s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d minuta</item>
-        <item quantity="other">%d minut</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s po %1$d minutu: %3$s</item>
-        <item quantity="other">%2$s po %1$d minut: %3$s</item>
-    </plurals>
     <string name="msg_text_copied">Zkopírováno: %s</string>
     <string name="msg_unfreeze">Odmrazeno: %s</string>
     <string name="nine_key">Vyhledávání T9</string>

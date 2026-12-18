@@ -24,7 +24,6 @@
     <string name="action_launch">Abrir</string>
     <string name="action_freeze">Congelar</string>
     <string name="action_unfreeze">Descongelar</string>
-    <string name="action_deferred_task">Programar</string>
     <string name="action_tag_add">Añadir etiqueta</string>
     <string name="action_tag_remove">Eliminar etiqueta</string>
     <string name="action_tag_set">Asignar etiqueta</string>
@@ -76,14 +75,6 @@
     <string name="msg_extract_apk">Extraído a: %s</string>
     <string name="msg_freeze">Congelado: %s</string>
     <string name="msg_unfreeze">Descongelado: %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d minuto</item>
-        <item quantity="other">%d minutos</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s después de %1$d minuto: %3$s</item>
-        <item quantity="other">%2$s después de %1$d minutos: %3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">Borrar todos los accesos directos dinámicos</string>
     <string name="tile_action">Acción del botón de acceso rápido</string>
     <string name="auto_freeze">Congelación automática</string>
@@ -111,13 +102,11 @@
     <string name="action_export_all">Exportar todo</string>
     <string name="skip_notifying_app">Omitir aplicaciones con notificaciones</string>
     <string name="auto_freeze_delay">Retraso de congelación (minutos)</string>
-    <string name="action_remove_whitelist">Eliminar de la lista blanca</string>
-    <string name="action_whitelist">Añadir a la lista blanca</string>
     <string name="mode_owner_suspend">Propietario del dispositivo - Suspender</string>
     <string name="mode_su_suspend">Root - Suspender</string>
     <string name="mode_shizuku_suspend">Shizuku - Suspender</string>
     <string name="action_unfreeze_remove_home">Descongelar y quitar de inicio</string>
-    <string name="action_freeze_non_whitelisted">Congelar no incluidos en lista blanca</string>
+    <string name="action_freeze_unpinned">Congelar no incluidos en lista blanca</string>
     <string name="title_shortcuts">Accesos directos</string>
     <string name="msg_guide">Antes de congelar las aplicaciones, selecciona un modo de trabajo en los ajustes.</string>
     <string name="dynamic_shortcut_action">Acción del acceso directo dinámico</string>

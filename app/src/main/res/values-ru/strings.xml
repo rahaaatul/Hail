@@ -24,7 +24,6 @@
     <string name="action_launch">Запустить</string>
     <string name="action_freeze">Заморозить</string>
     <string name="action_unfreeze">Разморозить</string>
-    <string name="action_deferred_task">Отложить задачу</string>
     <string name="action_tag_add">Добавить тег</string>
     <string name="action_tag_remove">Удалить тег</string>
     <string name="action_tag_set">Установить тег</string>
@@ -77,18 +76,6 @@
     <string name="msg_extract_apk">Извлечено в: %s</string>
     <string name="msg_freeze">Заморожено: %s</string>
     <string name="msg_unfreeze">Разморожено: %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d минута</item>
-        <item quantity="few">%d минуты</item>
-        <item quantity="many">%d минут</item>
-        <item quantity="other">%d минут</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s через %1$d минуту: %3$s</item>
-        <item quantity="few">%2$s через %1$d минуты: %3$s</item>
-        <item quantity="many">%2$s через %1$d минут: %3$s</item>
-        <item quantity="other">%2$s через %1$d минут: %3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">Очистить все динамические ярлыки</string>
     <string name="tile_action">Действие плитки быстрых настроек</string>
     <string name="auto_freeze">Автозаморозка</string>
@@ -116,13 +103,11 @@
     <string name="action_export_all">Экспорт всех</string>
     <string name="skip_notifying_app">Пропускать приложения с уведомлением</string>
     <string name="auto_freeze_delay">Задержка заморозки (минуты)</string>
-    <string name="action_whitelist">Добавить в белый список</string>
-    <string name="action_remove_whitelist">Удалить из белого списка</string>
     <string name="mode_owner_suspend">Владелец устройства - Приостановить</string>
     <string name="mode_su_suspend">Root - Приостановить</string>
     <string name="mode_shizuku_suspend">Shizuku - Приостановить</string>
     <string name="action_unfreeze_remove_home">Разморозить и удалить с главной страницы</string>
-    <string name="action_freeze_non_whitelisted">Заморозка не внесенных в Белый список</string>
+    <string name="action_freeze_unpinned">Заморозка не внесенных в Белый список</string>
     <string name="title_shortcuts">Ярлыки</string>
     <string name="msg_guide">Прежде чем начать заморозку приложений, выберите режим работы в настройках.</string>
     <string name="dynamic_shortcut_action">Действие динамического ярлыка</string>

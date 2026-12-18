@@ -7,7 +7,6 @@
     <string name="action_continue">Go on</string>
     <string name="action_create_action">Make deed</string>
     <string name="action_create_shortcut">Make shortcut</string>
-    <string name="action_deferred_task">Put-off deed</string>
     <string name="action_delete">Take away</string>
     <string name="action_deselect">Unchoose</string>
     <string name="action_details">App info</string>
@@ -21,7 +20,7 @@
     <string name="action_freeze">Freeze</string>
     <string name="action_freeze_all">Freeze all</string>
     <string name="action_freeze_current">Freeze visible</string>
-    <string name="action_freeze_non_whitelisted">Freeze non-whitelisted</string>
+    <string name="action_freeze_unpinned">Freeze non-whitelisted</string>
     <string name="action_freeze_tag">Freeze tag</string>
     <string name="action_github">GitHub</string>
     <string name="action_help">Help</string>
@@ -39,7 +38,6 @@
     <string name="action_rebuild_cache">Clear and build up stored stuff</string>
     <string name="action_reinstall">Set up again</string>
     <string name="action_remove_home">Take away from Home</string>
-    <string name="action_remove_whitelist">Take away from Whitelist</string>
     <string name="action_required_unfreeze">Choose at least one app to unfreeze</string>
     <string name="action_search">Seek</string>
     <string name="action_search_apps">Seek apps</string>
@@ -63,7 +61,6 @@
     <string name="action_unfreeze_tag">Unfreeze tag</string>
     <string name="action_uninstall">Take down</string>
     <string name="action_unpin">Unpin</string>
-    <string name="action_whitelist">Add to Whitelist</string>
     <string name="activity_not_found">Could not find start-up deed</string>
     <string name="allow_background_activity">Let background deeds</string>
     <string name="app_name">Hail</string>
