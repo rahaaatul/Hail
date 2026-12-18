@@ -164,7 +164,18 @@ class MainActivity : AppCompatActivity() {
             NavigationBarItem(
                 selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                 onClick = { navigateTo(nc, "nav_settings") },
-                icon = { Icon(painterResource(R.drawable.ic_settings_selector), contentDescription = null) },
+                icon = {
+                    Icon(
+                        painterResource(
+                            if (currentRoute == "nav_settings" || currentRoute == "nav_data") {
+                                R.drawable.ic_baseline_settings
+                            } else {
+                                R.drawable.ic_outline_settings
+                            },
+                        ),
+                        contentDescription = null,
+                    )
+                },
                 label = { Text(stringResource(R.string.title_settings)) },
             )
         }
@@ -191,7 +202,18 @@ class MainActivity : AppCompatActivity() {
             NavigationRailItem(
                 selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                 onClick = { navigateTo(nc, "nav_settings") },
-                icon = { Icon(painterResource(R.drawable.ic_settings_selector), contentDescription = null) },
+                icon = {
+                    Icon(
+                        painterResource(
+                            if (currentRoute == "nav_settings" || currentRoute == "nav_data") {
+                                R.drawable.ic_baseline_settings
+                            } else {
+                                R.drawable.ic_outline_settings
+                            },
+                        ),
+                        contentDescription = null,
+                    )
+                },
                 label = { Text(stringResource(R.string.title_settings)) },
             )
         }
