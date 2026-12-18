@@ -227,7 +227,7 @@ class MainActivity :
         }
 
         val isRtl = isRtl
-        binding.root.applyDefaultInsetter { paddingRelative(isRtl) }
+        binding.root.applyDefaultInsetter { paddingRelative(isRtl, top = true) }
         binding.bottomNav?.applyDefaultInsetter { paddingRelative(isRtl, start = true, end = true, bottom = true) }
         binding.navRail?.applyDefaultInsetter { paddingRelative(isRtl, start = true, top = true, bottom = true) }
     }
