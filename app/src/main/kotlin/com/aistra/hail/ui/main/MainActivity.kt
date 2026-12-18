@@ -55,6 +55,7 @@ import com.aistra.hail.app.BiometricGate
 import com.aistra.hail.app.HailSettings
 import com.aistra.hail.ui.about.AboutFragment
 import com.aistra.hail.ui.actions.ActionsFragment
+import com.aistra.hail.ui.actions.ActionsUiState
 import com.aistra.hail.ui.apps.AppsFragment
 import com.aistra.hail.ui.home.HomeFragment
 import com.aistra.hail.ui.settings.DataFragment
@@ -235,14 +236,12 @@ class MainActivity : AppCompatActivity() {
                         AuthenticationRequest.Biometric.Fallback.DeviceCredential,
                     ) {
                         setSubtitle(getString(R.string.msg_biometric))
-                        setDescription(getString(R.string.msg_biometric_prompt))
                     }
                 } else {
                     biometricRequest(
                         title = getString(R.string.action_biometric),
                     ) {
                         setSubtitle(getString(R.string.msg_biometric))
-                        setDescription(getString(R.string.msg_biometric_prompt))
                     }
                 }
             launcher.launch(request)
