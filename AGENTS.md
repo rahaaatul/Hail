@@ -21,7 +21,8 @@
 
 - Conventional Commits header + IMRaD/5W1H body (`.gitmessage`).
 - Header: `<type>(<scope>): <what>`, imperative, ≤ 72 chars (hard limit 100), lowercase after the colon, no period. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert, wip.
-- Paragraph 1 Why; paragraph 2 How/Where/When/Which/Who; footer `Closes #<id>`, `BREAKING CHANGE:`, `Co-authored-by:`, `Reviewed-by:`.
+- Paragraph 1 Why; paragraph 2 How/Where/When/Which/Who; footer `Closes #<id>` (GitHub issues/PRs only — never Trello card IDs), `BREAKING CHANGE:`, `Reviewed-by:`.
+- Attribution: no `Co-authored-by:` lines and no references to Buffy, Codebuff, Kilo, or 🤖 anywhere in commits. Authors and committers must be only `Rahatul Ghazi` and `dependabot[bot]`.
 - PR branches: never amend; every fix is a new commit. Amend only on a local non-PR branch. At finish rewrite since `git merge-base dev <branch>`; you force-push with `--force-with-lease` after consent.
 
 ## Pull requests
