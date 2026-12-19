@@ -139,9 +139,8 @@ private data class SettingsCallbacks(
 @Composable
 fun SettingsRoute(navController: androidx.navigation.NavController? = null) {
     val context = LocalContext.current
-    val mainActivity = context as? MainActivity
-
     val scope = rememberCoroutineScope()
+    val mainViewModel: com.aistra.hail.ui.main.MainViewModel = viewModel()
     val viewModel: BackupRestoreViewModel = viewModel()
 
     val (iconPackValuesState, iconPackNamesState) = rememberIconPackState(scope)
@@ -180,7 +179,7 @@ fun SettingsRoute(navController: androidx.navigation.NavController? = null) {
                     SettingsCallbacks(
                         onWorkingModeChange = onWorkingModeChange,
                         showTerminalDialog = dialogState::openTerminal,
-                        onOwnerRemoveDialog = { mainActivity?.ownerRemoveDialog() },
+                        onOwnerRemoveDialog = { mainViewModel.ownerRemoveDialog() },
                         navController = navController,
                     ),
             )
