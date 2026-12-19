@@ -50,7 +50,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -92,7 +91,6 @@ import com.aistra.hail.utils.HShortcuts
 import com.aistra.hail.utils.HUI
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.FileInputStream
@@ -285,25 +283,6 @@ private data class HomeHostUi(
 @Composable
 private fun HomeHostBody(ui: HomeHostUi) {
     val scrollBehavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
-    var extended by remember { mutableStateOf(true) }
-    LaunchedEffect(ui.listState, ui.onFabClick) {
-        var lastUp: Boolean? = null
-        var lastIndex = 0
-        var lastOffset = 0
-        snapshotFlow {
-            ui.listState.firstVisibleItemIndex to ui.listState.firstVisibleItemScrollOffset
-        }.distinctUntilChanged().collect { (index, offset) ->
-            if (index != lastIndex || offset != lastOffset) {
-                val up = if (index == 0) true else index < lastIndex || (index == lastIndex && offset < lastOffset)
-                if (up != lastUp) {
-                    lastUp = up
-                    extended = up
-                }
-                lastIndex = index
-                lastOffset = offset
-            }
-        }
-    }
     Scaffold(
         modifier =
             Modifier
@@ -316,7 +295,6 @@ private fun HomeHostBody(ui: HomeHostUi) {
         floatingActionButton = {
             HomeFab(
                 visible = true,
-                extended = extended,
                 onClick = ui.onFabClick,
             )
         },
