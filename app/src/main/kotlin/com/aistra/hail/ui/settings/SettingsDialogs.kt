@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
@@ -13,6 +12,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import com.aistra.hail.R
 import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailApi
@@ -354,7 +354,7 @@ private fun addPinShortcut(
     intent: Intent,
 ) {
     HShortcuts.addPinShortcut(
-        AppCompatResources.getDrawable(context, iconRes)!!,
+        ContextCompat.getDrawable(context, iconRes)!!,
         action,
         context.getString(labelRes),
         intent,
@@ -368,7 +368,7 @@ private fun addTagShortcut(
     iconRes: Int,
 ) {
     HShortcuts.addPinShortcut(
-        AppCompatResources.getDrawable(context, iconRes)!!,
+        ContextCompat.getDrawable(context, iconRes)!!,
         action + tag,
         tag,
         HailApi.getIntentForTag(action, tag),

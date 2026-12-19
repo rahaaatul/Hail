@@ -4,7 +4,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
-import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -176,7 +176,7 @@ object HShortcuts : CoroutineScope {
                     .Builder(app, id)
                     .setIcon(
                         getDrawableIcon(
-                            AppCompatResources.getDrawable(
+                            ContextCompat.getDrawable(
                                 app,
                                 icon,
                             )!!,

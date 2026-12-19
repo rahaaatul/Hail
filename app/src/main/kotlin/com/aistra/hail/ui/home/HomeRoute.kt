@@ -15,15 +15,22 @@ import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -33,6 +40,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -49,6 +57,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -65,6 +74,7 @@ import com.aistra.hail.extensions.exportFileName
 import com.aistra.hail.ui.apps.FilterBottomSheetContent
 import com.aistra.hail.ui.components.BottomSheet
 import com.aistra.hail.ui.components.HomeFab
+import com.aistra.hail.ui.components.ProgressDialog
 import com.aistra.hail.ui.components.SearchAppBar
 import com.aistra.hail.ui.components.SheetOptions
 import com.aistra.hail.ui.components.animateHide
@@ -95,12 +105,21 @@ fun HomeRoute(navController: NavController?) {
     val lifecycleOwner = LocalLifecycleOwner.current
 
     var exportApkPkg by remember { mutableStateOf<String?>(null) }
+    var exportProgress by remember { mutableStateOf(false) }
+    var tagDialogTarget by remember { mutableStateOf<AppInfo?>(null) }
     val exportApkLauncher =
         rememberLauncherForActivityResult(CreateDocument("application/vnd.android.package-archive")) { uri ->
             val pkg = exportApkPkg
             exportApkPkg = null
             if (pkg != null && uri != null) {
-                exportApkTo(context, scope, uri, pkg)
+                scope.launch {
+                    exportProgress = true
+                    try {
+                        exportApkTo(context, uri, pkg)
+                    } finally {
+                        exportProgress = false
+                    }
+                }
             }
         }
 
@@ -123,9 +142,8 @@ fun HomeRoute(navController: NavController?) {
 
     val actions =
         homeHostActions(
-            context = context,
-            scope = scope,
-            viewModel = viewModel,
+            env = HomeHostEnv(context, scope, viewModel),
+            onTag = { info -> tagDialogTarget = info },
             exportApkLauncher = { pkg, fileName ->
                 exportApkPkg = pkg
                 exportApkLauncher.launch(fileName)
@@ -135,6 +153,40 @@ fun HomeRoute(navController: NavController?) {
 
     AppTheme {
         HomeHostScreen(viewModel = viewModel, actions = actions)
+        HomeDialogs(
+            viewModel = viewModel,
+            exportProgress = exportProgress,
+            tagDialogTarget = tagDialogTarget,
+            onDismissTagDialog = { tagDialogTarget = null },
+        )
+    }
+}
+
+private data class HomeHostEnv(
+    val context: Context,
+    val scope: CoroutineScope,
+    val viewModel: HomeViewModel,
+)
+
+@Composable
+private fun HomeDialogs(
+    viewModel: HomeViewModel,
+    exportProgress: Boolean,
+    tagDialogTarget: AppInfo?,
+    onDismissTagDialog: () -> Unit,
+) {
+    if (exportProgress) {
+        ProgressDialog()
+    }
+    tagDialogTarget?.let { target ->
+        AppTagDialog(
+            info = target,
+            onDismiss = onDismissTagDialog,
+            onConfirm = { tagIds ->
+                applyTagSelection(viewModel, target, tagIds)
+                onDismissTagDialog()
+            },
+        )
     }
 }
 
@@ -154,16 +206,15 @@ private data class HomeHostActions(
 )
 
 private fun homeHostActions(
-    context: Context,
-    scope: CoroutineScope,
-    viewModel: HomeViewModel,
+    env: HomeHostEnv,
+    onTag: (AppInfo) -> Unit,
     exportApkLauncher: (String, String) -> Unit,
     navController: NavController?,
 ): HomeHostActions =
     HomeHostActions(
-        onLaunch = { info -> launchApp(context, scope, info) },
-        onTag = { info -> showAppTagDialog(context, viewModel, info) },
-        onRemove = { info -> viewModel.removeFromChecked(listOf(info.packageName)) },
+        onLaunch = { info -> launchApp(env.context, env.scope, info) },
+        onTag = onTag,
+        onRemove = { info -> env.viewModel.removeFromChecked(listOf(info.packageName)) },
         onCreateShortcut = { info -> createPinShortcut(info) },
         onAppInfo = { info -> openAppInfo(info) },
         onExportClipboard = { info -> exportToClipboard(listOf(info)) },
@@ -173,9 +224,9 @@ private fun homeHostActions(
                     ?: info.packageName
             exportApkLauncher(info.packageName, fileName)
         },
-        onImportClipboard = { importFromClipboard(context, viewModel) },
-        onImportFrozen = { scope.launch { importFrozenApps(context, viewModel) } },
-        onExportVisible = { exportToClipboard(visibleApps(viewModel)) },
+        onImportClipboard = { importFromClipboard(env.context, env.viewModel) },
+        onImportFrozen = { env.scope.launch { importFrozenApps(env.context, env.viewModel) } },
+        onExportVisible = { exportToClipboard(visibleApps(env.viewModel)) },
         onExportAll = { exportToClipboard(HailData.checkedList) },
         onFabClick = { navController?.navigate("nav_apps") },
     )
@@ -530,36 +581,68 @@ private fun launchApp(
     }
 }
 
-private fun showAppTagDialog(
-    context: Context,
-    viewModel: HomeViewModel,
+@Composable
+private fun AppTagDialog(
     info: AppInfo,
+    onDismiss: () -> Unit,
+    onConfirm: (Set<Int>) -> Unit,
 ) {
-    val checked =
-        BooleanArray(HailData.tags.size) { index ->
-            HailData.tags[index].second in info.tagIdList
-        }
-    // Compose dialog replacement pending; keep MaterialAlertDialogBuilder for now.
-    android.app.AlertDialog
-        .Builder(context)
-        .setTitle(R.string.action_tag_set)
-        .setMultiChoiceItems(
-            HailData.tags.map { it.first }.toTypedArray(),
-            checked,
-        ) { _, index, isChecked -> checked[index] = isChecked }
-        .setPositiveButton(android.R.string.ok) { _, _ ->
-            info.tagIdList.clear()
-            checked.forEachIndexed { index, isChecked ->
-                if (isChecked) {
-                    info.tagIdList.add(HailData.tags[index].second)
+    val tags = remember(info) { HailData.tags.toList() }
+    var selected by remember(info) { mutableStateOf(info.tagIdList.toSet()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.action_tag_set)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                tags.forEach { (name, id) ->
+                    val checked = id in selected
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .toggleable(
+                                    value = checked,
+                                    role = Role.Checkbox,
+                                    onValueChange = { isChecked ->
+                                        selected = if (isChecked) selected + id else selected - id
+                                    },
+                                ).padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = checked, onCheckedChange = null)
+                        Text(text = name, modifier = Modifier.padding(start = 16.dp))
+                    }
                 }
             }
-            if (info.tagIdList.isEmpty()) {
-                viewModel.removeFromChecked(listOf(info.packageName))
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(selected) }) {
+                Text(text = stringResource(android.R.string.ok))
             }
-            HailData.saveApps()
-        }.setNegativeButton(android.R.string.cancel, null)
-        .show()
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(android.R.string.cancel))
+            }
+        },
+    )
+}
+
+private fun applyTagSelection(
+    viewModel: HomeViewModel,
+    info: AppInfo,
+    selectedTagIds: Set<Int>,
+) {
+    info.tagIdList.clear()
+    HailData.tags.forEach { (_, id) ->
+        if (id in selectedTagIds) {
+            info.tagIdList.add(id)
+        }
+    }
+    if (info.tagIdList.isEmpty()) {
+        viewModel.removeFromChecked(listOf(info.packageName))
+    }
+    HailData.saveApps()
 }
 
 private fun createPinShortcut(info: AppInfo) {
@@ -626,39 +709,29 @@ private fun exportToClipboard(apps: List<AppInfo>) {
     )
 }
 
-private fun exportApkTo(
+private suspend fun exportApkTo(
     context: Context,
-    scope: CoroutineScope,
     uri: Uri,
     packageName: String,
 ) {
-    scope.launch {
-        val applicationInfo =
-            withContext(Dispatchers.IO) { HPackages.getApplicationInfoOrNull(packageName) }
-        if (applicationInfo == null) {
-            HUI.showToast(R.string.operation_failed, packageName)
-            return@launch
-        }
-        val dialog =
-            android.app.AlertDialog
-                .Builder(context)
-                .setView(R.layout.dialog_progress)
-                .setCancelable(false)
-                .show()
-        runCatching {
-            withContext(Dispatchers.IO) {
-                FileInputStream(applicationInfo.sourceDir).use { source ->
-                    context.contentResolver.openOutputStream(uri, "rwt").use { target ->
-                        if (target == null) return@withContext
-                        HFiles.copy(source, target)
-                    }
+    val applicationInfo =
+        withContext(Dispatchers.IO) { HPackages.getApplicationInfoOrNull(packageName) }
+    if (applicationInfo == null) {
+        HUI.showToast(R.string.operation_failed, packageName)
+        return
+    }
+    runCatching {
+        withContext(Dispatchers.IO) {
+            FileInputStream(applicationInfo.sourceDir).use { source ->
+                context.contentResolver.openOutputStream(uri, "rwt").use { target ->
+                    if (target == null) return@withContext
+                    HFiles.copy(source, target)
                 }
             }
-        }.onSuccess {
-            HUI.showToast(R.string.msg_extract_apk, uri.toString())
-        }.onFailure {
-            HUI.showToast(R.string.operation_failed, it.localizedMessage ?: "Unknown", true)
         }
-        dialog.dismiss()
+    }.onSuccess {
+        HUI.showToast(R.string.msg_extract_apk, uri.toString())
+    }.onFailure {
+        HUI.showToast(R.string.operation_failed, it.localizedMessage ?: "Unknown", true)
     }
 }

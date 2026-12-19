@@ -7,7 +7,11 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aistra.hail.app.HailData
+import com.aistra.hail.app.HailSettings
 import com.aistra.hail.utils.HTarget
 
 private val lightScheme =
@@ -89,8 +93,18 @@ private val darkScheme =
     )
 
 @Composable
+fun rememberAppDarkTheme(): Boolean {
+    val appTheme by HailSettings.settingsData.collectAsStateWithLifecycle()
+    return when (appTheme.appTheme) {
+        HailData.THEME_LIGHT -> false
+        HailData.THEME_DARK -> true
+        else -> isSystemInDarkTheme()
+    }
+}
+
+@Composable
 fun AppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = rememberAppDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
     content:
