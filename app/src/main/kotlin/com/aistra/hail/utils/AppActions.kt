@@ -6,6 +6,8 @@ import com.aistra.hail.HailApp
 import com.aistra.hail.R
 import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.BatchResult
+import com.aistra.hail.app.FreezeMode
+import com.aistra.hail.app.FreezeProvider
 import com.aistra.hail.app.HailData
 import com.aistra.hail.app.HailSettings
 import kotlinx.coroutines.CancellationException
@@ -37,7 +39,7 @@ object AppActions {
 
     suspend fun getLaunchIntent(packageName: String): Result<Intent> =
         withContext(Dispatchers.IO) {
-            if (HailSettings.workingMode == HailData.MODE_ISLAND_HIDE) {
+            if (HailSettings.freezeConfiguration?.let { it.provider == FreezeProvider.ISLAND && it.mode == FreezeMode.HIDE } == true) {
                 HIsland.ensureLaunchIntentExists(packageName)
             }
             val launchIntent =

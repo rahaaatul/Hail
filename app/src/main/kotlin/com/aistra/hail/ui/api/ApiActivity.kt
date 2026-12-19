@@ -37,6 +37,8 @@ import com.aistra.hail.HailApp.Companion.app
 import com.aistra.hail.R
 import com.aistra.hail.app.AppInfo
 import com.aistra.hail.app.AppManager
+import com.aistra.hail.app.FreezeMode
+import com.aistra.hail.app.FreezeProvider
 import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailData
 import com.aistra.hail.app.HailSettings
@@ -293,7 +295,7 @@ class ApiActivity : ComponentActivity() {
         if (AppManager.isAppFrozen(pkg) && AppManager.setAppFrozen(pkg, false)) {
             app.setAutoFreezeService()
         }
-        if (HailSettings.workingMode == HailData.MODE_ISLAND_HIDE) {
+        if (HailSettings.freezeConfiguration?.let { it.provider == FreezeProvider.ISLAND && it.mode == FreezeMode.HIDE } == true) {
             HIsland.ensureLaunchIntentExists(packageName)
         }
         packageManager.getLaunchIntentForPackage(pkg)?.let {

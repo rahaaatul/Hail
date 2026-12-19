@@ -168,6 +168,76 @@ class SettingsDataStoreTest {
     }
 
     @Test
+    fun `legacy working mode restores as separate provider and freeze mode`() {
+        val data =
+            SettingsBackup
+                .newBuilder()
+                .setWorkingMode(HailData.MODE_ISLAND_SUSPEND)
+                .build()
+                .toSettingsData()
+
+        assertEquals(FreezeProvider.ISLAND, data.freezeConfiguration?.provider)
+        assertEquals(FreezeMode.SUSPEND, data.freezeConfiguration?.mode)
+        assertEquals(HailData.MODE_ISLAND_SUSPEND, data.workingMode)
+    }
+
+    @Test
+    fun `split provider and freeze mode override the legacy value and export its equivalent`() {
+        val data =
+            SettingsBackup
+                .newBuilder()
+                .setWorkingMode(HailData.MODE_SU_DISABLE)
+                .setFreezeProvider(FreezeProvider.ISLAND.id)
+                .setFreezeMode(FreezeMode.HIDE.id)
+                .build()
+                .toSettingsData()
+
+        assertEquals(FreezeProvider.ISLAND, data.freezeConfiguration?.provider)
+        assertEquals(FreezeMode.HIDE, data.freezeConfiguration?.mode)
+        assertEquals(HailData.MODE_ISLAND_HIDE, data.workingMode)
+
+        val backup = data.toSettingsBackup()
+        assertEquals(HailData.MODE_ISLAND_HIDE, backup.workingMode)
+        assertEquals(FreezeProvider.ISLAND.id, backup.freezeProvider)
+        assertEquals(FreezeMode.HIDE.id, backup.freezeMode)
+    }
+
+    @Test
+    fun `invalid split provider and mode do not fall back to the legacy mirror`() {
+        val data =
+            SettingsBackup
+                .newBuilder()
+                .setWorkingMode(HailData.MODE_SU_DISABLE)
+                .setFreezeProvider(FreezeProvider.ISLAND.id)
+                .setFreezeMode(FreezeMode.DISABLE.id)
+                .build()
+                .toSettingsData()
+
+        assertEquals(null, data.freezeConfiguration)
+        assertEquals(HailData.MODE_DEFAULT, data.workingMode)
+    }
+
+    @Test
+    fun `legacy values round-trip through the typed provider and mode model`() {
+        HailData.WORKING_MODE_VALUES
+            .filterNot { it == HailData.MODE_DEFAULT }
+            .forEach { workingMode ->
+                val configuration = FreezeConfiguration.fromLegacy(workingMode)
+
+                assertTrue("Unmapped legacy mode: $workingMode", configuration != null)
+                assertEquals(workingMode, configuration?.legacyValue)
+                assertEquals(
+                    configuration,
+                    FreezeConfiguration.fromIds(configuration?.provider?.id.orEmpty(), configuration?.mode?.id.orEmpty()),
+                )
+            }
+
+        assertEquals(null, FreezeConfiguration.fromLegacy(HailData.MODE_DEFAULT))
+        assertEquals(null, FreezeConfiguration.fromLegacy("unknown_mode"))
+        assertEquals(null, FreezeConfiguration.fromIds(FreezeProvider.ISLAND.id, FreezeMode.DISABLE.id))
+    }
+
+    @Test
     fun `toSettingsBackup sets all fields from SettingsData`() {
         val data =
             SettingsData(
@@ -230,6 +300,10 @@ class SettingsDataStoreTest {
         assertTrue(backup.filterUninstalledApps)
         assertTrue(backup.hasWorkingMode())
         assertEquals(HailData.MODE_SHIZUKU_HIDE, backup.workingMode)
+        assertTrue(backup.hasFreezeProvider())
+        assertEquals(FreezeProvider.SHIZUKU.id, backup.freezeProvider)
+        assertTrue(backup.hasFreezeMode())
+        assertEquals(FreezeMode.HIDE.id, backup.freezeMode)
         assertTrue(backup.hasBiometricLogin())
         assertTrue(backup.biometricLogin)
         assertTrue(backup.hasAppTheme())

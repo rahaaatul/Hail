@@ -240,7 +240,7 @@ class AppsFragment :
                 }
             }
 
-            HailSettings.workingMode == HailData.MODE_DEFAULT -> {
+            HailSettings.freezeConfiguration == null -> {
                 AppManager.uninstallApp(pkg)
             }
 

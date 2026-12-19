@@ -34,6 +34,8 @@ data class SettingsData(
     val filterStoppedApps: Boolean = true,
     val filterUninstalledApps: Boolean = false,
     val workingMode: String = HailData.MODE_DEFAULT,
+    val freezeProvider: String? = null,
+    val freezeMode: String? = null,
     val biometricLogin: Boolean = false,
     val appTheme: String = HailData.FOLLOW_SYSTEM,
     val iconPack: String = HailData.ACTION_NONE,
@@ -51,7 +53,19 @@ data class SettingsData(
     val skipNotifyingApp: Boolean = false,
     val dynamicShortcutAction: String = HailData.ACTION_NONE,
     val settingsMigratedFromSp: Boolean = false,
-)
+) {
+    val freezeConfiguration: FreezeConfiguration?
+        get() =
+            if (freezeProvider != null || freezeMode != null) {
+                if (freezeProvider == null || freezeMode == null) {
+                    null
+                } else {
+                    FreezeConfiguration.fromIds(freezeProvider, freezeMode)
+                }
+            } else {
+                FreezeConfiguration.fromLegacy(workingMode)
+            }
+}
 
 /**
  * Returns [value] when the proto field is present ([hasValue]); otherwise [default].
@@ -68,8 +82,22 @@ private fun <T> valueOrDefault(
 /**
  * Converts [SettingsBackup] (protobuf wire format) to [SettingsData].
  */
-fun SettingsBackup.toSettingsData(): SettingsData =
-    SettingsData(
+fun SettingsBackup.toSettingsData(): SettingsData {
+    val legacyWorkingMode = valueOrDefault(hasWorkingMode(), workingMode, HailData.MODE_DEFAULT)
+    val hasSplitFreezeConfiguration = hasFreezeProvider() || hasFreezeMode()
+    val freezeConfiguration =
+        when {
+            hasFreezeProvider() && hasFreezeMode() -> FreezeConfiguration.fromIds(freezeProvider, freezeMode)
+            hasSplitFreezeConfiguration -> null
+            else -> FreezeConfiguration.fromLegacy(legacyWorkingMode)
+        }
+    val normalizedWorkingMode =
+        when {
+            hasSplitFreezeConfiguration && freezeConfiguration == null -> HailData.MODE_DEFAULT
+            freezeConfiguration != null -> freezeConfiguration.legacyValue ?: legacyWorkingMode
+            else -> legacyWorkingMode
+        }
+    return SettingsData(
         sortBy = valueOrDefault(hasSortBy(), sortBy, HailData.SORT_NAME),
         sortDirections = sortDirectionsMap,
         filterUserApps = valueOrDefault(hasFilterUserApps(), filterUserApps, true),
@@ -80,7 +108,9 @@ fun SettingsBackup.toSettingsData(): SettingsData =
         filterHiddenApps = valueOrDefault(hasFilterHiddenApps(), filterHiddenApps, true),
         filterStoppedApps = valueOrDefault(hasFilterStoppedApps(), filterStoppedApps, true),
         filterUninstalledApps = valueOrDefault(hasFilterUninstalledApps(), filterUninstalledApps, false),
-        workingMode = valueOrDefault(hasWorkingMode(), workingMode, HailData.MODE_DEFAULT),
+        workingMode = normalizedWorkingMode,
+        freezeProvider = freezeConfiguration?.provider?.id,
+        freezeMode = freezeConfiguration?.mode?.id,
         biometricLogin = valueOrDefault(hasBiometricLogin(), biometricLogin, false),
         appTheme = valueOrDefault(hasAppTheme(), appTheme, HailData.FOLLOW_SYSTEM),
         iconPack = valueOrDefault(hasIconPack(), iconPack, HailData.ACTION_NONE),
@@ -99,6 +129,7 @@ fun SettingsBackup.toSettingsData(): SettingsData =
         dynamicShortcutAction = valueOrDefault(hasDynamicShortcutAction(), dynamicShortcutAction, HailData.ACTION_NONE),
         settingsMigratedFromSp = valueOrDefault(hasSettingsMigratedFromSp(), settingsMigratedFromSp, false),
     )
+}
 
 /**
  * Converts [SettingsData] to [SettingsBackup] (protobuf wire format) for backup/restore.
@@ -133,7 +164,12 @@ fun SettingsData.toSettingsBackup(): SettingsBackup =
         .setSkipNotifyingApp(skipNotifyingApp)
         .setHomeFontSize(homeFontSize)
         .setAutoFreezeDelay(autoFreezeDelay)
-        .build()
+        .apply {
+            freezeConfiguration?.let { configuration ->
+                setFreezeProvider(configuration.provider.id)
+                setFreezeMode(configuration.mode.id)
+            }
+        }.build()
 
 /**
  * Protobuf Serializer for Proto DataStore.

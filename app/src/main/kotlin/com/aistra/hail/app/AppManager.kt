@@ -13,35 +13,38 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 object AppManager {
+    private val freezeProvider: FreezeProvider?
+        get() = HailSettings.freezeConfiguration?.provider
+
     val lockScreen: Boolean
         get() =
-            when {
-                HailSettings.workingMode.startsWith(HailData.OWNER) -> HPolicy.lockScreen
-                HailSettings.workingMode.startsWith(HailData.DHIZUKU) -> HDhizuku.lockScreen
-                HailSettings.workingMode.startsWith(HailData.SU) || HailSettings.workingMode.startsWith(HailData.JAILBREAK) -> HShell.lockScreen
-                HailSettings.workingMode.startsWith(HailData.SHIZUKU) -> HShizuku.lockScreen
+            when (freezeProvider) {
+                FreezeProvider.DEVICE_OWNER -> HPolicy.lockScreen
+                FreezeProvider.DHIZUKU -> HDhizuku.lockScreen
+                FreezeProvider.ROOT_SHELL, FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER -> HShell.lockScreen
+                FreezeProvider.SHIZUKU -> HShizuku.lockScreen
                 else -> false
             }
 
     fun isAppFrozen(packageName: String): Boolean =
-        when {
-            HailSettings.workingMode.endsWith(HailData.STOP) -> {
+        when (HailSettings.freezeConfiguration?.mode) {
+            FreezeMode.FORCE_STOP -> {
                 HPackages.isAppStopped(packageName)
             }
 
-            HailSettings.workingMode.endsWith(HailData.DISABLE) -> {
+            FreezeMode.DISABLE -> {
                 HPackages.isAppDisabled(packageName)
             }
 
-            HailSettings.workingMode.endsWith(HailData.HIDE) -> {
+            FreezeMode.HIDE -> {
                 HPackages.isAppHidden(packageName)
             }
 
-            HailSettings.workingMode.endsWith(HailData.SUSPEND) -> {
+            FreezeMode.SUSPEND -> {
                 HPackages.isAppSuspended(packageName)
             }
 
-            else -> {
+            null -> {
                 HPackages.isAppDisabled(packageName) ||
                     HPackages.isAppHidden(packageName) ||
                     HPackages.isAppSuspended(packageName)
@@ -89,24 +92,28 @@ object AppManager {
     // installExistingPackageAsUser and ActivityManager.getRunningAppProcesses directly, so we
     // drop the shell parsing (ps/dumpsys) and get structured results instead of exit codes + text.
     fun uninstallApp(packageName: String): Pair<Boolean, String?> {
-        val workingMode = HailSettings.workingMode
         val result: Pair<Boolean, String?> =
             when {
                 // SU/Shizuku own the uninstall and surface errors; OWNER/DHIZUKU fall back to
                 // the system dialog on failure; other modes always use the system dialog.
-                workingMode.startsWith(HailData.SU) || workingMode.startsWith(HailData.JAILBREAK) -> {
+                freezeProvider?.supports(ProviderCapability.UNINSTALL) != true -> {
+                    HUI.startActivity(Intent.ACTION_DELETE, HPackages.packageUri(packageName))
+                    false to null
+                }
+
+                freezeProvider == FreezeProvider.ROOT_SHELL || freezeProvider == FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER -> {
                     HShell.uninstallApp(packageName)
                 }
 
-                workingMode.startsWith(HailData.SHIZUKU) -> {
+                freezeProvider == FreezeProvider.SHIZUKU -> {
                     HShizuku.uninstallApp(packageName)
                 }
 
-                workingMode.startsWith(HailData.OWNER) && HPolicy.uninstallApp(packageName) -> {
+                freezeProvider == FreezeProvider.DEVICE_OWNER && HPolicy.uninstallApp(packageName) -> {
                     true to null
                 }
 
-                workingMode.startsWith(HailData.DHIZUKU) && HDhizuku.uninstallApp(packageName) -> {
+                freezeProvider == FreezeProvider.DHIZUKU && HDhizuku.uninstallApp(packageName) -> {
                     true to null
                 }
 
@@ -120,48 +127,33 @@ object AppManager {
 
     fun reinstallApp(packageName: String): Pair<Boolean, String?> =
         when {
-            HailSettings.workingMode.startsWith(HailData.SU) || HailSettings.workingMode.startsWith(HailData.JAILBREAK) -> HShell.reinstallApp(packageName)
-            HailSettings.workingMode.startsWith(HailData.SHIZUKU) -> HShizuku.reinstallApp(packageName)
+            freezeProvider?.supports(ProviderCapability.REINSTALL) != true -> false to null
+            freezeProvider == FreezeProvider.ROOT_SHELL || freezeProvider == FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER -> HShell.reinstallApp(packageName)
+            freezeProvider == FreezeProvider.SHIZUKU -> HShizuku.reinstallApp(packageName)
             else -> false to null
         }
 
     val supportsForceStop: Boolean
-        get() =
-            HailSettings.workingMode.let {
-                it.startsWith(HailData.SU) ||
-                    it.startsWith(HailData.JAILBREAK) ||
-                    it.startsWith(HailData.SHIZUKU) ||
-                    it.startsWith(HailData.OWNER) ||
-                    it.startsWith(HailData.DHIZUKU) ||
-                    it.startsWith(HailData.PRIVAPP)
-            }
+        get() = freezeProvider?.supports(ProviderCapability.FORCE_STOP) == true
 
     fun forceStopApp(packageName: String): Boolean {
-        val workingMode = HailSettings.workingMode
-        return when {
-            workingMode.startsWith(HailData.SU) || workingMode.startsWith(HailData.JAILBREAK) -> {
-                HShell.forceStopApp(packageName)
+        val provider = freezeProvider?.takeIf { it.supports(ProviderCapability.FORCE_STOP) }
+        return provider?.let {
+            when (it) {
+                FreezeProvider.ROOT_SHELL, FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER -> HShell.forceStopApp(packageName)
+                FreezeProvider.SHIZUKU -> HShizuku.forceStopApp(packageName)
+                FreezeProvider.DEVICE_OWNER, FreezeProvider.DHIZUKU, FreezeProvider.PRIVILEGED_APP -> HPackages.forceStopApp(packageName)
+                FreezeProvider.ISLAND -> false
             }
-
-            workingMode.startsWith(HailData.SHIZUKU) -> {
-                HShizuku.forceStopApp(packageName)
-            }
-
-            workingMode.startsWith(HailData.OWNER) || workingMode.startsWith(HailData.DHIZUKU) || workingMode.startsWith(HailData.PRIVAPP) -> {
-                HPackages.forceStopApp(packageName)
-            }
-
-            else -> {
-                false
-            }
-        }
+        } ?: false
     }
 
     suspend fun execute(command: String): Pair<Int, String?> =
         withContext(Dispatchers.IO) {
             when {
-                HailSettings.workingMode.startsWith(HailData.SU) || HailSettings.workingMode.startsWith(HailData.JAILBREAK) -> HShell.execute(command, true)
-                HailSettings.workingMode.startsWith(HailData.SHIZUKU) -> HShizuku.execute(command)
+                freezeProvider?.supports(ProviderCapability.SHELL_COMMANDS) != true -> 0 to null
+                freezeProvider == FreezeProvider.ROOT_SHELL || freezeProvider == FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER -> HShell.execute(command, true)
+                freezeProvider == FreezeProvider.SHIZUKU -> HShizuku.execute(command)
                 else -> 0 to null
             }
         }

@@ -3,6 +3,7 @@ package com.aistra.hail.app
 import com.aistra.hail.BuildConfig
 import com.aistra.hail.HailApp
 import com.aistra.hail.utils.HPackages
+import com.aistra.hail.utils.HShell
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -25,6 +26,8 @@ class AppManagerTest {
         HailApp.setAppForTest(mockApp)
         mockkObject(HailSettings)
         mockkObject(HPackages)
+        mockkObject(HShell)
+        every { HailSettings.freezeConfiguration } returns null
     }
 
     @After
@@ -34,14 +37,14 @@ class AppManagerTest {
 
     @Test
     fun `isAppFrozen returns true for STOP mode when app is stopped`() {
-        every { HailSettings.workingMode } returns HailData.MODE_DEFAULT + HailData.STOP
+        every { HailSettings.freezeConfiguration } returns FreezeConfiguration(FreezeProvider.ROOT_SHELL, FreezeMode.FORCE_STOP)
         every { HPackages.isAppStopped("pkg") } returns true
         assertTrue(AppManager.isAppFrozen("pkg"))
     }
 
     @Test
     fun `isAppFrozen returns true for DISABLE mode when app is disabled`() {
-        every { HailSettings.workingMode } returns HailData.MODE_DEFAULT + HailData.DISABLE
+        every { HailSettings.freezeConfiguration } returns FreezeConfiguration(FreezeProvider.ROOT_SHELL, FreezeMode.DISABLE)
         every { HPackages.isAppDisabled("pkg") } returns true
         assertTrue(AppManager.isAppFrozen("pkg"))
     }
@@ -77,6 +80,35 @@ class AppManagerTest {
             val (code, output) = AppManager.execute("some command")
             assertEquals(0, code)
             assertEquals(null, output)
+        }
+
+    @Test
+    fun `root granted provider routes force stop without reading legacy mode`() {
+        every { HailSettings.freezeConfiguration } returns
+            FreezeConfiguration(FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER, FreezeMode.DISABLE)
+        every { HShell.forceStopApp("pkg") } returns true
+
+        assertTrue(AppManager.supportsForceStop)
+        assertTrue(AppManager.forceStopApp("pkg"))
+    }
+
+    @Test
+    fun `root granted provider routes uninstall without reading legacy mode`() {
+        every { HailSettings.freezeConfiguration } returns
+            FreezeConfiguration(FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER, FreezeMode.DISABLE)
+        every { HShell.uninstallApp("pkg") } returns (true to null)
+
+        assertEquals(true to null, AppManager.uninstallApp("pkg"))
+    }
+
+    @Test
+    fun `root granted provider routes shell commands without reading legacy mode`() =
+        runBlocking {
+            every { HailSettings.freezeConfiguration } returns
+                FreezeConfiguration(FreezeProvider.ROOT_GRANTED_PACKAGE_MANAGER, FreezeMode.DISABLE)
+            every { HShell.execute("id", true) } returns (0 to "root")
+
+            assertEquals(0 to "root", AppManager.execute("id"))
         }
 
     @Test
