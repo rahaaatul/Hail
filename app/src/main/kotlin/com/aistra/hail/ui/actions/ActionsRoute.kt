@@ -8,8 +8,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aistra.hail.R
-import com.aistra.hail.ui.main.MainActivity
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.ActionExecutor
 import com.aistra.hail.utils.ActionsRepository
@@ -24,9 +24,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun ActionsRoute() {
     val context = LocalContext.current
-    val ui =
-        (context as? MainActivity)?.actionsUi
-            ?: error("ActionsRoute must be hosted by MainActivity")
+    val viewModel: ActionsViewModel = viewModel()
+    val ui = viewModel.ui
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
 
