@@ -5,7 +5,7 @@
 
 package com.aistra.hail.ui.settings
 
-import android.Manifest.permission.CHANGE_COMPONENT_ENABLED_STATE
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -13,11 +13,11 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -27,15 +27,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -56,14 +53,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aistra.hail.BuildConfig
 import com.aistra.hail.HailApp.Companion.app
 import com.aistra.hail.R
-import com.aistra.hail.app.AppManager
-import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailData
 import com.aistra.hail.app.HailSettings
 import com.aistra.hail.app.SettingsData
@@ -100,24 +94,13 @@ import com.aistra.hail.ui.icons.TextFields
 import com.aistra.hail.ui.main.MainActivity
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.AppIconCache
-import com.aistra.hail.utils.AppMetaCache
-import com.aistra.hail.utils.HDhizuku
-import com.aistra.hail.utils.HIsland
-import com.aistra.hail.utils.HLog
 import com.aistra.hail.utils.HPackages
 import com.aistra.hail.utils.HPolicy
-import com.aistra.hail.utils.HShell
 import com.aistra.hail.utils.HShortcuts
 import com.aistra.hail.utils.HSystem
 import com.aistra.hail.utils.HTarget
-import com.aistra.hail.utils.HUI
-import com.rosan.dhizuku.api.Dhizuku
-import com.rosan.dhizuku.api.DhizukuRequestPermissionListener
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.channels.trySendBlocking
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.compose.preference.ListPreference
@@ -127,7 +110,6 @@ import me.zhanghai.compose.preference.SliderPreference
 import me.zhanghai.compose.preference.SwitchPreference
 import me.zhanghai.compose.preference.preference
 import me.zhanghai.compose.preference.preferenceCategory
-import rikka.shizuku.Shizuku
 
 /**
  * The values a list preference offers, their localized labels and how the list is presented.
@@ -138,6 +120,21 @@ private class ListEntries(
     val type: ListPreferenceType = ListPreferenceType.DROPDOWN_MENU,
 )
 
+private data class SettingsState(
+    val iconPackValuesState: MutableState<List<String>>,
+    val iconPackNamesState: MutableState<Map<String, String>>,
+    val viewModel: BackupRestoreViewModel,
+    val createBackupLauncher: androidx.activity.result.ActivityResultLauncher<String>,
+    val dialogs: SettingsDialogState,
+)
+
+private data class SettingsCallbacks(
+    val onWorkingModeChange: (MutableState<String>, String) -> Boolean,
+    val showTerminalDialog: () -> Unit,
+    val onOwnerRemoveDialog: () -> Unit,
+    val navController: androidx.navigation.NavController?,
+)
+
 @Composable
 fun SettingsRoute() {
     val context = LocalContext.current
@@ -146,54 +143,9 @@ fun SettingsRoute() {
     val scope = rememberCoroutineScope()
     val viewModel: BackupRestoreViewModel = viewModel()
 
-    val iconPackValuesState = remember { mutableStateOf(listOf(HailData.ACTION_NONE)) }
-    val iconPackNamesState = remember { mutableStateOf(mapOf<String, String>()) }
+    val (iconPackValuesState, iconPackNamesState) = rememberIconPackState(scope)
 
-    var showDeviceOwnerDialog by remember { mutableStateOf(false) }
-    var showTerminalDialog by remember { mutableStateOf(false) }
-    var terminalCommand by remember { mutableStateOf("") }
-    var terminalResult by remember { mutableStateOf<Pair<Int, String?>?>(null) }
-    var showRebuildCacheDialog by remember { mutableStateOf(false) }
-    var showPinShortcutDialog by remember { mutableStateOf(false) }
-    var showPinFreezeTagDialog by remember { mutableStateOf(false) }
-    var showPinUnfreezeTagDialog by remember { mutableStateOf(false) }
-
-    // Load icon packs on first composition
-    SideEffect {
-        if (iconPackValuesState.value.size == 1) {
-            scope.launch(Dispatchers.IO) {
-                val values =
-                    mutableListOf(HailData.ACTION_NONE).apply {
-                        addAll(
-                            Intent(Intent.ACTION_MAIN)
-                                .addCategory("com.anddoes.launcher.THEME")
-                                .let {
-                                    if (HTarget.T) {
-                                        app.packageManager.queryIntentActivities(
-                                            it,
-                                            PackageManager.ResolveInfoFlags.of(0),
-                                        )
-                                    } else {
-                                        app.packageManager.queryIntentActivities(it, 0)
-                                    }
-                                }.map { it.activityInfo.packageName },
-                        )
-                    }
-                val names =
-                    values.associateWith { pack ->
-                        if (pack == HailData.ACTION_NONE) {
-                            app.getString(R.string.action_none)
-                        } else {
-                            HPackages.getApplicationInfoOrNull(pack)?.loadLabel(app.packageManager)?.toString() ?: pack
-                        }
-                    }
-                withContext(Dispatchers.Main) {
-                    iconPackValuesState.value = values
-                    iconPackNamesState.value = names
-                }
-            }
-        }
-    }
+    val dialogState = remember { SettingsDialogState() }
 
     val requestPermissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -209,419 +161,41 @@ fun SettingsRoute() {
             }
         }
 
-    fun onWorkingModeChange(
-        rememberState: MutableState<String>,
-        mode: String,
-    ): Boolean {
-        when {
-            mode.startsWith(HailData.OWNER) -> {
-                if (!HPolicy.isDeviceOwnerActive) {
-                    showDeviceOwnerDialog = true
-                    return false
-                }
-            }
-
-            mode.startsWith(HailData.DHIZUKU) -> {
-                return runCatching {
-                    Dhizuku.init(app)
-                    when {
-                        Dhizuku.isPermissionGranted() -> {
-                            true
-                        }
-
-                        else -> {
-                            scope.launch {
-                                val result =
-                                    callbackFlow {
-                                        Dhizuku.requestPermission(
-                                            object : DhizukuRequestPermissionListener() {
-                                                override fun onRequestPermission(grantResult: Int) {
-                                                    trySendBlocking(grantResult == PackageManager.PERMISSION_GRANTED)
-                                                }
-                                            },
-                                        )
-                                        awaitClose()
-                                    }.first()
-                                if (result) {
-                                    rememberState.value = mode
-                                    if (HTarget.O) HDhizuku.setDelegatedScopes()
-                                }
-                            }
-                            false
-                        }
-                    }
-                }.getOrElse {
-                    HLog.e(it)
-                    HUI.showToast(R.string.permission_denied)
-                    false
-                }
-            }
-
-            mode.startsWith(HailData.SU) -> {
-                if (!HShell.checkSU) {
-                    HUI.showToast(R.string.permission_denied)
-                    return false
-                }
-            }
-
-            mode == HailData.MODE_JAILBREAK_DISABLE -> {
-                if (
-                    ContextCompat.checkSelfPermission(
-                        context,
-                        CHANGE_COMPONENT_ENABLED_STATE,
-                    ) == PackageManager.PERMISSION_DENIED &&
-                    !HShell.grantPermission(context.packageName, CHANGE_COMPONENT_ENABLED_STATE)
-                ) {
-                    HUI.showToast(R.string.permission_denied)
-                    return false
-                }
-            }
-
-            mode.startsWith(HailData.SHIZUKU) -> {
-                return runCatching {
-                    when {
-                        Shizuku.isPreV11() -> {
-                            throw IllegalStateException("unsupported shizuku version")
-                        }
-
-                        Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> {
-                            true
-                        }
-
-                        Shizuku.shouldShowRequestPermissionRationale() -> {
-                            HUI.showToast(R.string.permission_denied)
-                            false
-                        }
-
-                        else -> {
-                            scope.launch {
-                                val result =
-                                    callbackFlow {
-                                        val shizukuRequestCode = 0
-                                        val listener =
-                                            Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
-                                                if (requestCode != shizukuRequestCode) return@OnRequestPermissionResultListener
-                                                trySendBlocking(grantResult == PackageManager.PERMISSION_GRANTED)
-                                            }
-                                        Shizuku.addRequestPermissionResultListener(listener)
-                                        Shizuku.requestPermission(shizukuRequestCode)
-                                        awaitClose {
-                                            Shizuku.removeRequestPermissionResultListener(listener)
-                                        }
-                                    }.first()
-                                if (result) rememberState.value = mode
-                            }
-                            false
-                        }
-                    }
-                }.getOrElse {
-                    HLog.e(it)
-                    HUI.showToast(R.string.shizuku_missing)
-                    false
-                }
-            }
-
-            mode.startsWith(HailData.ISLAND) -> {
-                return runCatching {
-                    when {
-                        mode == HailData.MODE_ISLAND_HIDE && HIsland.freezePermissionGranted() -> {
-                            true
-                        }
-
-                        mode == HailData.MODE_ISLAND_SUSPEND && HIsland.suspendPermissionGranted() -> {
-                            true
-                        }
-
-                        else -> {
-                            scope.launch {
-                                requestPermissionLauncher.launch(
-                                    if (mode == HailData.MODE_ISLAND_HIDE) {
-                                        HIsland.PERMISSION_FREEZE_PACKAGE
-                                    } else {
-                                        HIsland.PERMISSION_SUSPEND_PACKAGE
-                                    },
-                                )
-                            }
-                            false
-                        }
-                    }
-                }.getOrElse {
-                    HLog.e(it)
-                    HUI.showToast(R.string.permission_denied)
-                    false
-                }.also {
-                    if (it) {
-                        HIsland.checkOwnerApp()
-                    }
-                }
-            }
-
-            mode.startsWith(HailData.PRIVAPP) -> {
-                if (!HPackages.isPrivilegedApp(app.packageName)) {
-                    HUI.showToast(R.string.permission_denied)
-                    return false
-                }
-            }
-        }
-
-        return true
-    }
-
-    suspend fun onTerminalResult(
-        exitValue: Int,
-        msg: String?,
-    ) = withContext(Dispatchers.Main) {
-        if (exitValue == 0 && msg.isNullOrBlank()) return@withContext
-        terminalResult = Pair(exitValue, msg)
-    }
-
-    fun showTerminalDialog() {
-        terminalCommand = ""
-        showTerminalDialog = true
-    }
+    val onWorkingModeChange =
+        workingModeChangeHandler(context, scope, requestPermissionLauncher, dialogState)
 
     AppTheme {
         ProvidePreferenceTheme {
             SettingsContent(
-                iconPackValuesState = iconPackValuesState,
-                iconPackNamesState = iconPackNamesState,
-                viewModel = viewModel,
-                createBackupLauncher = createBackupLauncher,
-                onWorkingModeChange = ::onWorkingModeChange,
-                showTerminalDialog = ::showTerminalDialog,
-                navController = mainActivity?.navController,
-                onOwnerRemoveDialog = { mainActivity?.ownerRemoveDialog() },
+                state =
+                    SettingsState(
+                        iconPackValuesState = iconPackValuesState,
+                        iconPackNamesState = iconPackNamesState,
+                        viewModel = viewModel,
+                        createBackupLauncher = createBackupLauncher,
+                        dialogs = dialogState,
+                    ),
+                callbacks =
+                    SettingsCallbacks(
+                        onWorkingModeChange = onWorkingModeChange,
+                        showTerminalDialog = dialogState::openTerminal,
+                        onOwnerRemoveDialog = { mainActivity?.ownerRemoveDialog() },
+                        navController = mainActivity?.navController,
+                    ),
             )
         }
-        // Compose dialogs replacing Android MaterialAlertDialogBuilder.
-        if (showDeviceOwnerDialog) {
-            AlertDialog(
-                onDismissRequest = { showDeviceOwnerDialog = false },
-                title = { Text(text = stringResource(R.string.title_set_owner)) },
-                text = { Text(text = context.getString(R.string.msg_set_owner, HPolicy.ADB_COMMAND)) },
-                confirmButton = {
-                    TextButton(onClick = { showDeviceOwnerDialog = false }) {
-                        Text(text = stringResource(android.R.string.ok))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { HUI.copyText(HPolicy.ADB_COMMAND); showDeviceOwnerDialog = false }) {
-                        Text(text = stringResource(android.R.string.copy))
-                    }
-                },
-            )
-        }
-        if (showRebuildCacheDialog) {
-            AlertDialog(
-                onDismissRequest = { showRebuildCacheDialog = false },
-                title = { Text(text = stringResource(R.string.action_rebuild_cache)) },
-                text = { Text(text = stringResource(R.string.msg_confirm_rebuild_cache)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        AppIconCache.clear()
-                        AppMetaCache.clearAndRebuild()
-                        showRebuildCacheDialog = false
-                    }) {
-                        Text(text = stringResource(R.string.action_rebuild_cache))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showRebuildCacheDialog = false }) {
-                        Text(text = stringResource(android.R.string.cancel))
-                    }
-                },
-            )
-        }
-        if (showTerminalDialog) {
-            AlertDialog(
-                onDismissRequest = { showTerminalDialog = false },
-                title = { Text(text = stringResource(R.string.action_terminal)) },
-                text = {
-                    OutlinedTextField(
-                        value = terminalCommand,
-                        onValueChange = { terminalCommand = it },
-                        label = { Text(text = stringResource(R.string.command)) },
-                        singleLine = true,
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        showTerminalDialog = false
-                        scope.launch {
-                            val result = AppManager.execute(terminalCommand)
-                            onTerminalResult(result.first, result.second)
-                        }
-                    }) {
-                        Text(text = stringResource(android.R.string.ok))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showTerminalDialog = false }) {
-                        Text(text = stringResource(android.R.string.cancel))
-                    }
-                },
-            )
-        }
-        terminalResult?.let { (exitValue, msg) ->
-            AlertDialog(
-                onDismissRequest = { terminalResult = null },
-                title = {
-                    if (!msg.isNullOrBlank() && exitValue != 0) {
-                        Text(text = context.getString(R.string.operation_failed, exitValue.toString()))
-                    }
-                },
-                text = {
-                    if (!msg.isNullOrBlank()) {
-                        Text(text = msg)
-                    } else if (exitValue != 0) {
-                        Text(text = context.getString(R.string.operation_failed, exitValue.toString()))
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = { terminalResult = null }) {
-                        Text(text = stringResource(android.R.string.ok))
-                    }
-                },
-                dismissButton = {
-                    if (!msg.isNullOrBlank()) {
-                        TextButton(onClick = { HUI.copyText(msg!!); terminalResult = null }) {
-                            Text(text = stringResource(android.R.string.copy))
-                        }
-                    }
-                },
-            )
-        }
-        if (showPinShortcutDialog) {
-            val entries = context.resources.getStringArray(R.array.pin_shortcut_entries)
-            AlertDialog(
-                onDismissRequest = { showPinShortcutDialog = false },
-                title = { Text(text = stringResource(R.string.action_add_pin_shortcut)) },
-                text = {
-                    Column {
-                        entries.forEachIndexed { index, label ->
-                            TextButton(onClick = {
-                                showPinShortcutDialog = false
-                                when (index) {
-                                    0 -> showPinFreezeTagDialog = true
-                                    1 -> showPinUnfreezeTagDialog = true
-                                    2 -> HShortcuts.addPinShortcut(
-                                        AppCompatResources.getDrawable(context, R.drawable.ic_round_frozen_shortcut)!!,
-                                        HailApi.ACTION_FREEZE_ALL,
-                                        context.getString(R.string.action_freeze_all),
-                                        Intent(HailApi.ACTION_FREEZE_ALL),
-                                    )
-                                    3 -> HShortcuts.addPinShortcut(
-                                        AppCompatResources.getDrawable(context, R.drawable.ic_round_unfrozen_shortcut)!!,
-                                        HailApi.ACTION_UNFREEZE_ALL,
-                                        context.getString(R.string.action_unfreeze_all),
-                                        Intent(HailApi.ACTION_UNFREEZE_ALL),
-                                    )
-                                    4 -> HShortcuts.addPinShortcut(
-                                        AppCompatResources.getDrawable(context, R.drawable.ic_round_frozen_shortcut)!!,
-                                        HailApi.ACTION_FREEZE_NON_WHITELISTED,
-                                        context.getString(R.string.action_freeze_unpinned),
-                                        Intent(HailApi.ACTION_FREEZE_NON_WHITELISTED),
-                                    )
-                                    5 -> HShortcuts.addPinShortcut(
-                                        AppCompatResources.getDrawable(context, R.drawable.ic_outline_lock_shortcut)!!,
-                                        HailApi.ACTION_LOCK,
-                                        context.getString(R.string.action_lock),
-                                        Intent(HailApi.ACTION_LOCK),
-                                    )
-                                    6 -> HShortcuts.addPinShortcut(
-                                        AppCompatResources.getDrawable(context, R.drawable.ic_outline_lock_shortcut)!!,
-                                        HailApi.ACTION_LOCK_FREEZE,
-                                        context.getString(R.string.action_lock_freeze),
-                                        Intent(HailApi.ACTION_LOCK_FREEZE),
-                                    )
-                                }
-                            }) {
-                                Text(text = label)
-                            }
-                        }
-                    }
-                },
-                confirmButton = {},
-                dismissButton = {
-                    TextButton(onClick = { showPinShortcutDialog = false }) {
-                        Text(text = stringResource(android.R.string.cancel))
-                    }
-                },
-            )
-        }
-        if (showPinFreezeTagDialog) {
-            AlertDialog(
-                onDismissRequest = { showPinFreezeTagDialog = false },
-                title = { Text(text = stringResource(R.string.action_freeze_tag)) },
-                text = {
-                    Column {
-                        HailData.tags.forEach { (label, _) ->
-                            TextButton(onClick = {
-                                val tag = label
-                                HShortcuts.addPinShortcut(
-                                    AppCompatResources.getDrawable(context, R.drawable.ic_round_frozen_shortcut)!!,
-                                    HailApi.ACTION_FREEZE_TAG + tag,
-                                    tag,
-                                    HailApi.getIntentForTag(HailApi.ACTION_FREEZE_TAG, tag),
-                                )
-                                showPinFreezeTagDialog = false
-                            }) {
-                                Text(text = label)
-                            }
-                        }
-                    }
-                },
-                confirmButton = {},
-                dismissButton = {
-                    TextButton(onClick = { showPinFreezeTagDialog = false }) {
-                        Text(text = stringResource(android.R.string.cancel))
-                    }
-                },
-            )
-        }
-        if (showPinUnfreezeTagDialog) {
-            AlertDialog(
-                onDismissRequest = { showPinUnfreezeTagDialog = false },
-                title = { Text(text = stringResource(R.string.action_unfreeze_tag)) },
-                text = {
-                    Column {
-                        HailData.tags.forEach { (label, _) ->
-                            TextButton(onClick = {
-                                val tag = label
-                                HShortcuts.addPinShortcut(
-                                    AppCompatResources.getDrawable(context, R.drawable.ic_round_unfrozen_shortcut)!!,
-                                    HailApi.ACTION_UNFREEZE_TAG + tag,
-                                    tag,
-                                    HailApi.getIntentForTag(HailApi.ACTION_UNFREEZE_TAG, tag),
-                                )
-                                showPinUnfreezeTagDialog = false
-                            }) {
-                                Text(text = label)
-                            }
-                        }
-                    }
-                },
-                confirmButton = {},
-                dismissButton = {
-                    TextButton(onClick = { showPinUnfreezeTagDialog = false }) {
-                        Text(text = stringResource(android.R.string.cancel))
-                    }
-                },
-            )
-        }
+        SettingsDialogs(
+            state = dialogState,
+            context = context,
+            scope = scope,
+        )
     }
 }
 
 @Composable
 private fun SettingsContent(
-    iconPackValuesState: MutableState<List<String>>,
-    iconPackNamesState: MutableState<Map<String, String>>,
-    viewModel: BackupRestoreViewModel,
-    createBackupLauncher: androidx.activity.result.ActivityResultLauncher<String>,
-    onWorkingModeChange: (MutableState<String>, String) -> Boolean,
-    showTerminalDialog: () -> Unit,
-    navController: androidx.navigation.NavController?,
-    onOwnerRemoveDialog: () -> Unit,
+    state: SettingsState,
+    callbacks: SettingsCallbacks,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -635,7 +209,7 @@ private fun SettingsContent(
                     Text(text = stringResource(R.string.title_settings))
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController?.popBackStack() }) {
+                    IconButton(onClick = { callbacks.navController?.popBackStack() }) {
                         Icon(
                             imageVector = ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
@@ -644,9 +218,9 @@ private fun SettingsContent(
                 },
                 actions = {
                     SettingsAppBarActions(
-                        showTerminalDialog = showTerminalDialog,
-                        onOwnerRemoveDialog = onOwnerRemoveDialog,
-                        navController = navController,
+                        showTerminalDialog = callbacks.showTerminalDialog,
+                        onOwnerRemoveDialog = callbacks.onOwnerRemoveDialog,
+                        navController = callbacks.navController,
                     )
                 },
                 scrollBehavior = scrollBehavior,
@@ -659,12 +233,8 @@ private fun SettingsContent(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             SettingsScreen(
-                iconPackValuesState = iconPackValuesState,
-                iconPackNamesState = iconPackNamesState,
-                viewModel = viewModel,
-                createBackupLauncher = createBackupLauncher,
-                onWorkingModeChange = onWorkingModeChange,
-                navController = navController,
+                state = state,
+                callbacks = callbacks,
             )
         }
     }
@@ -708,19 +278,15 @@ private fun SettingsAppBarActions(
 
 @Composable
 private fun SettingsScreen(
-    iconPackValuesState: MutableState<List<String>>,
-    iconPackNamesState: MutableState<Map<String, String>>,
-    viewModel: BackupRestoreViewModel,
-    createBackupLauncher: androidx.activity.result.ActivityResultLauncher<String>,
-    onWorkingModeChange: (MutableState<String>, String) -> Boolean,
-    navController: androidx.navigation.NavController?,
+    state: SettingsState,
+    callbacks: SettingsCallbacks,
 ) {
     if (BuildConfig.DEBUG) {
         SideEffect {
             Log.d("SettingsRecompose", "SettingsScreen recomposed")
         }
     }
-    val iconPackValues by iconPackValuesState
+    val iconPackValues by state.iconPackValuesState
     val settingsState = HailSettings.settingsData.collectAsState()
 
     val workingMode = rememberSettingState(settingsState, SettingsData::workingMode) { HailSettings.workingMode = it }
@@ -789,7 +355,7 @@ private fun SettingsScreen(
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         listPreference(
             state = workingMode,
-            onValueChange = onWorkingModeChange,
+            onValueChange = callbacks.onWorkingModeChange,
             entries = options(context, HailData.WORKING_MODE_VALUES, R.array.working_mode_entries, ListPreferenceType.ALERT_DIALOG),
             titleId = R.string.working_mode,
             icon = Adb,
@@ -805,7 +371,7 @@ private fun SettingsScreen(
             summary = { Text(text = stringResource(R.string.summary_data)) },
             icon = { Icon(imageVector = Storage, contentDescription = null) },
             onClick = {
-                navController?.navigate("nav_data")
+                callbacks.navController?.navigate("nav_data")
             },
         )
         horizontalDivider()
@@ -818,7 +384,7 @@ private fun SettingsScreen(
         )
         listPreference(
             state = iconPack,
-            entries = ListEntries(iconPackValues, iconPackValues.associateWith { iconPackName(it, iconPackNamesState.value) }),
+            entries = ListEntries(iconPackValues, iconPackValues.associateWith { iconPackName(it, state.iconPackNamesState.value) }),
             titleId = R.string.icon_pack,
             icon = Palette,
         )
@@ -912,7 +478,7 @@ private fun SettingsScreen(
                         ),
                 )
             },
-            onClick = { showPinShortcutDialog = true },
+            onClick = { state.dialogs.showPinShortcutDialog = true },
         )
         listPreference(
             state = dynamicShortcutAction,
@@ -933,7 +499,7 @@ private fun SettingsScreen(
             title = { Text(text = stringResource(R.string.action_rebuild_cache)) },
             summary = { Text(text = stringResource(R.string.summary_rebuild_cache)) },
             icon = { Icon(imageVector = DeleteSweep, contentDescription = null) },
-            onClick = { showRebuildCacheDialog = true },
+            onClick = { state.dialogs.showRebuildCacheDialog = true },
         )
         preference(
             key = "background_activity",
@@ -957,7 +523,7 @@ private fun SettingsScreen(
                         .versionName
                         ?.substringBefore("-g")
                         ?: "unknown"
-                createBackupLauncher.launch("$appName-$versionName-${System.currentTimeMillis()}.hail")
+                state.createBackupLauncher.launch("$appName-$versionName-${System.currentTimeMillis()}.hail")
             },
         )
     }
@@ -1095,3 +661,66 @@ private fun requestBackgroundActivity(context: android.content.Context) {
         },
     )
 }
+
+@Composable
+private fun rememberIconPackState(scope: CoroutineScope): Pair<MutableState<List<String>>, MutableState<Map<String, String>>> {
+    val iconPackValuesState = remember { mutableStateOf(listOf(HailData.ACTION_NONE)) }
+    val iconPackNamesState = remember { mutableStateOf(mapOf<String, String>()) }
+    // Load icon packs on first composition
+    SideEffect {
+        if (iconPackValuesState.value.size == 1) {
+            scope.launch(Dispatchers.IO) {
+                val values =
+                    mutableListOf(HailData.ACTION_NONE).apply {
+                        addAll(
+                            Intent(Intent.ACTION_MAIN)
+                                .addCategory("com.anddoes.launcher.THEME")
+                                .let {
+                                    if (HTarget.T) {
+                                        app.packageManager.queryIntentActivities(
+                                            it,
+                                            PackageManager.ResolveInfoFlags.of(0),
+                                        )
+                                    } else {
+                                        app.packageManager.queryIntentActivities(it, 0)
+                                    }
+                                }.map { it.activityInfo.packageName },
+                        )
+                    }
+                val names =
+                    values.associateWith { pack ->
+                        if (pack == HailData.ACTION_NONE) {
+                            app.getString(R.string.action_none)
+                        } else {
+                            HPackages.getApplicationInfoOrNull(pack)?.loadLabel(app.packageManager)?.toString() ?: pack
+                        }
+                    }
+                withContext(Dispatchers.Main) {
+                    iconPackValuesState.value = values
+                    iconPackNamesState.value = names
+                }
+            }
+        }
+    }
+    return iconPackValuesState to iconPackNamesState
+}
+
+private fun workingModeChangeHandler(
+    context: Context,
+    scope: CoroutineScope,
+    requestPermissionLauncher: ActivityResultLauncher<String>,
+    dialogState: SettingsDialogState,
+): (MutableState<String>, String) -> Boolean =
+    { rememberState, mode ->
+        handleWorkingModeChange(
+            rememberState = rememberState,
+            mode = mode,
+            ctx =
+                WorkingModeContext(
+                    context = context,
+                    scope = scope,
+                    requestPermissionLauncher = requestPermissionLauncher,
+                    onShowDeviceOwnerDialog = { dialogState.showDeviceOwnerDialog = true },
+                ),
+        )
+    }
