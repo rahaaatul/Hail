@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -39,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavOptions
@@ -68,10 +68,6 @@ import androidx.compose.material3.AlertDialog as ComposeAlertDialog
 import com.aistra.hail.ui.icons.Settings as SettingsIcon
 
 class MainActivity : ComponentActivity() {
-    private var isAuthenticated by mutableStateOf(false)
-    private var isPromptShowing by mutableStateOf(false)
-    private var biometricUnavailableVisible by mutableStateOf(false)
-
     val appsUi = AppsUiState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,13 +82,14 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun AppContent() {
+        val mainViewModel: MainViewModel = viewModel()
         val lifecycleOwner = LocalLifecycleOwner.current
         val launcher =
             rememberAuthenticationLauncher { result ->
-                isPromptShowing = false
+                mainViewModel.isPromptShowing = false
                 when (result) {
                     is AuthenticationResult.Success -> {
-                        isAuthenticated = true
+                        mainViewModel.isAuthenticated = true
                     }
 
                     is AuthenticationResult.Error -> {
@@ -106,9 +103,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
         LaunchedEffect(Unit) {
-            authenticateIfNeeded(launcher)
+            authenticateIfNeeded(launcher, mainViewModel)
         }
-        ObserveResume(lifecycleOwner, launcher)
+        ObserveResume(lifecycleOwner, launcher, mainViewModel)
         val nc = rememberNavController()
         val backStackEntry by nc.currentBackStackEntryAsState()
         val currentRoute = backStackEntry?.destination?.route
@@ -118,7 +115,7 @@ class MainActivity : ComponentActivity() {
         UpdateSystemBarAppearance(darkTheme)
 
         AppTheme(darkTheme = darkTheme) {
-            if (!isAuthenticated && HailSettings.biometricLogin) {
+            if (!mainViewModel.isAuthenticated && HailSettings.biometricLogin) {
                 Box(Modifier.fillMaxSize())
             } else {
                 MainScaffold(
@@ -127,18 +124,18 @@ class MainActivity : ComponentActivity() {
                     navVisible = navVisible,
                 )
                 OwnerRemoveDialog(
-                    visible = ownerRemoveDialogVisible,
-                    onVisibilityChange = { ownerRemoveDialogVisible = it },
+                    visible = mainViewModel.ownerRemoveDialogVisible,
+                    onVisibilityChange = { mainViewModel.ownerRemoveDialogVisible = it },
                 )
             }
             BiometricUnavailableDialog(
-                visible = biometricUnavailableVisible,
+                visible = mainViewModel.biometricUnavailableVisible,
                 onDismiss = {
-                    biometricUnavailableVisible = false
+                    mainViewModel.biometricUnavailableVisible = false
                     finishAndRemoveTask()
                 },
                 onOpenSettings = {
-                    biometricUnavailableVisible = false
+                    mainViewModel.biometricUnavailableVisible = false
                     openBiometricSettings()
                 },
             )
@@ -149,12 +146,13 @@ class MainActivity : ComponentActivity() {
     private fun ObserveResume(
         lifecycleOwner: androidx.lifecycle.LifecycleOwner,
         launcher: androidx.biometric.AuthenticationResultLauncher?,
+        mainViewModel: MainViewModel,
     ) {
         DisposableEffect(lifecycleOwner) {
             val observer =
                 LifecycleEventObserver { _, event ->
                     if (event == Lifecycle.Event.ON_RESUME) {
-                        authenticateIfNeeded(launcher)
+                        authenticateIfNeeded(launcher, mainViewModel)
                     }
                 }
             lifecycleOwner.lifecycle.addObserver(observer)
@@ -242,8 +240,11 @@ class MainActivity : ComponentActivity() {
         super.onResume()
     }
 
-    private fun authenticateIfNeeded(launcher: androidx.biometric.AuthenticationResultLauncher?) {
-        if (isAuthenticated || isPromptShowing || !HailSettings.biometricLogin) return
+    private fun authenticateIfNeeded(
+        launcher: androidx.biometric.AuthenticationResultLauncher?,
+        mainViewModel: MainViewModel,
+    ) {
+        if (mainViewModel.isAuthenticated || mainViewModel.isPromptShowing || !HailSettings.biometricLogin) return
 
         val l = launcher ?: return
 
@@ -252,7 +253,7 @@ class MainActivity : ComponentActivity() {
         val deviceCredentialResult = biometricManager.canAuthenticate(DEVICE_CREDENTIAL)
 
         if (BiometricGate.shouldAuthenticate(HailSettings.biometricLogin, strongResult, deviceCredentialResult)) {
-            isPromptShowing = true
+            mainViewModel.isPromptShowing = true
             val allowedAuthenticators = BiometricGate.allowedAuthenticators(strongResult, deviceCredentialResult)
             val useDeviceCredential = allowedAuthenticators and DEVICE_CREDENTIAL != 0
             val request =
@@ -272,14 +273,14 @@ class MainActivity : ComponentActivity() {
                 }
             l.launch(request)
         } else {
-            showBiometricUnavailableDialog()
+            showBiometricUnavailableDialog(mainViewModel)
         }
     }
 
-    private fun showBiometricUnavailableDialog() {
-        isPromptShowing = false
-        if (biometricUnavailableVisible) return
-        biometricUnavailableVisible = true
+    private fun showBiometricUnavailableDialog(mainViewModel: MainViewModel) {
+        mainViewModel.isPromptShowing = false
+        if (mainViewModel.biometricUnavailableVisible) return
+        mainViewModel.biometricUnavailableVisible = true
     }
 
     private fun openBiometricSettings() {
@@ -295,12 +296,6 @@ class MainActivity : ComponentActivity() {
             HUI.showToast(getString(R.string.msg_biometric_settings_not_found))
             finishAndRemoveTask()
         }
-    }
-
-    var ownerRemoveDialogVisible by mutableStateOf(false)
-
-    fun ownerRemoveDialog() {
-        ownerRemoveDialogVisible = true
     }
 }
 
