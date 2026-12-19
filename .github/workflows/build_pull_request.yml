@@ -42,8 +42,10 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             COUNT=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" -- '.github/workflows/*.yml' '.github/workflows/*.yaml' | wc -l)
-          else
+          elif [ "${{ github.event_name }}" = "push" ]; then
             COUNT=$(git diff --name-only "${{ github.event.before }}" "${{ github.event.after }}" -- '.github/workflows/*.yml' '.github/workflows/*.yaml' | wc -l)
+          else
+            COUNT=0
           fi
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
         shell: bash
