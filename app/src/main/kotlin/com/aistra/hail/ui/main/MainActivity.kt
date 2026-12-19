@@ -21,8 +21,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldState
+import androidx.compose.material3.adaptive.navigationsuite.WindowAdaptiveInfoDefault
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -154,20 +157,22 @@ class MainActivity : ComponentActivity() {
             if (navVisible) state.show() else state.hide()
         }
         NavigationSuiteScaffold(
-            navigationSuiteItems = {
-                item(
+            navigationItems = {
+                NavigationSuiteItem(
                     selected = currentRoute == "nav_home",
                     onClick = { navigateTo(nc, "nav_home") },
                     icon = { Icon(imageVector = AcUnit, contentDescription = null) },
                     label = { Text(stringResource(R.string.title_home)) },
+                    navigationSuiteType = NavigationSuiteScaffoldDefaults.navigationSuiteType(WindowAdaptiveInfoDefault),
                 )
-                item(
+                NavigationSuiteItem(
                     selected = currentRoute == "nav_actions",
                     onClick = { navigateTo(nc, "nav_actions") },
                     icon = { Icon(imageVector = AccountTree, contentDescription = null) },
                     label = { Text(stringResource(R.string.title_actions)) },
+                    navigationSuiteType = NavigationSuiteScaffoldDefaults.navigationSuiteType(WindowAdaptiveInfoDefault),
                 )
-                item(
+                NavigationSuiteItem(
                     selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                     onClick = { navigateTo(nc, "nav_settings") },
                     icon = {
@@ -177,8 +182,10 @@ class MainActivity : ComponentActivity() {
                         )
                     },
                     label = { Text(stringResource(R.string.title_settings)) },
+                    navigationSuiteType = NavigationSuiteScaffoldDefaults.navigationSuiteType(WindowAdaptiveInfoDefault),
                 )
             },
+            navigationSuiteType = NavigationSuiteScaffoldDefaults.navigationSuiteType(WindowAdaptiveInfoDefault),
             state = state,
             content = { AppNavHost(nc) },
         )
