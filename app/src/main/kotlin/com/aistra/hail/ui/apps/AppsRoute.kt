@@ -32,6 +32,8 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aistra.hail.BuildConfig
 import com.aistra.hail.HailApp.Companion.app
@@ -198,6 +200,7 @@ private suspend fun exportApkToUri(
     dialog.dismiss()
 }
 
+@Composable
 private fun rememberAppsActions(
     ui: AppsUiState,
     model: AppsViewModel,
