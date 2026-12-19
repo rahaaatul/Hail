@@ -24,8 +24,8 @@ import kotlinx.coroutines.withContext
  *
  * Combines [AppMetaCache.revision], [SettingsDataStore.settingsFlow] and local user inputs
  * (selection/query/tag) into a single [uiState]. Section bucketing lives in
- * [HomeSectionBuilder]; this class owns state inputs and mutations, delegating to the
- * same APIs the legacy HomeFragment uses (Ruling F): freeze via
+ * [HomeSectionBuilder]; this class owns state inputs and mutations, delegating to
+ * the same APIs as the Home screen (Ruling F): freeze via
  * [AppManager.setListFrozen], pin/tag/remove/import via [HailData].
  */
 class HomeViewModel : ViewModel() {
