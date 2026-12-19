@@ -162,24 +162,33 @@ private fun SideSheet(
                                 .padding(top = 16.dp),
                     ) {
                         if (title != null) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = title,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                IconButton(onClick = onDismissRequest) {
-                                    Icon(imageVector = Close, contentDescription = "Close")
-                                }
-                            }
+                            SideSheetHeader(title = title, onDismissRequest = onDismissRequest)
                         }
                         content()
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SideSheetHeader(
+    title: String,
+    onDismissRequest: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = onDismissRequest) {
+            Icon(imageVector = Close, contentDescription = "Close")
         }
     }
 }
