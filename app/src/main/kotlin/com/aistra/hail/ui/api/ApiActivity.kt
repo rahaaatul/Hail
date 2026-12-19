@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,11 +16,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +36,7 @@ import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailApi
 import com.aistra.hail.app.HailData
 import com.aistra.hail.app.HailSettings
+import com.aistra.hail.ui.components.BottomSheet
 import com.aistra.hail.ui.icons.AcUnit
 import com.aistra.hail.ui.icons.BrightnessLow
 import com.aistra.hail.ui.icons.Launch
@@ -187,37 +184,34 @@ class ApiActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun RedirectBottomSheet(pkg: String) =
-        ModalBottomSheet(
+        BottomSheet(
             onDismissRequest = ::finish,
-            sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
         ) {
-            Column {
-                Text(
-                    text = HPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager)?.toString() ?: pkg,
-                    modifier =
-                        Modifier.padding(
-                            horizontal = dimensionResource(R.dimen.space200),
-                            vertical = dimensionResource(R.dimen.space100),
-                        ),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                ClickableItem(
-                    icon = Launch,
-                    title = R.string.action_launch,
-                    mirrored = true,
-                ) { launchApp(pkg) }
-                ClickableItem(
-                    icon = AcUnit,
-                    title = R.string.action_freeze,
-                ) {
-                    if (!HailData.isChecked(pkg)) HailData.addCheckedApp(pkg)
-                    setAppFrozen(pkg, true)
-                }
-                ClickableItem(
-                    icon = BrightnessLow,
-                    title = R.string.action_unfreeze,
-                ) { setAppFrozen(pkg, false) }
+            Text(
+                text = HPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager)?.toString() ?: pkg,
+                modifier =
+                    Modifier.padding(
+                        horizontal = dimensionResource(R.dimen.space200),
+                        vertical = dimensionResource(R.dimen.space100),
+                    ),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            ClickableItem(
+                icon = Launch,
+                title = R.string.action_launch,
+                mirrored = true,
+            ) { launchApp(pkg) }
+            ClickableItem(
+                icon = AcUnit,
+                title = R.string.action_freeze,
+            ) {
+                if (!HailData.isChecked(pkg)) HailData.addCheckedApp(pkg)
+                setAppFrozen(pkg, true)
             }
+            ClickableItem(
+                icon = BrightnessLow,
+                title = R.string.action_unfreeze,
+            ) { setAppFrozen(pkg, false) }
         }
 
     @Composable
