@@ -72,7 +72,6 @@ android {
         noCompress += "dex"
     }
     buildFeatures {
-        viewBinding = true
         buildConfig = true
         compose = true
     }
@@ -161,20 +160,14 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(platform(libs.androidx.compose.bom))
     debugImplementation("androidx.compose.ui:ui-test-manifest")
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.biometric.compose)
-    implementation(libs.androidx.fragment.compose)
-    implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.preference.ktx)
-    implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.androidx.work.runtime)
     implementation(libs.pinyin4j)
-    implementation(libs.material)
-    implementation(libs.insetter)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
     implementation(libs.dhizuku.api)

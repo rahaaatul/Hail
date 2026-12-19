@@ -8,9 +8,8 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.AuthenticationRequest
 import androidx.biometric.AuthenticationRequest.Companion.biometricRequest
 import androidx.biometric.AuthenticationResult
@@ -18,7 +17,6 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.compose.rememberAuthenticationLauncher
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -68,19 +66,19 @@ import com.aistra.hail.ui.icons.SettingsOutline
 import com.aistra.hail.ui.settings.DataRoute
 import com.aistra.hail.ui.settings.SettingsRoute
 import com.aistra.hail.ui.theme.AppTheme
+import com.aistra.hail.ui.theme.rememberAppDarkTheme
 import com.aistra.hail.utils.HPolicy
 import com.aistra.hail.utils.HUI
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.compose.material3.AlertDialog as ComposeAlertDialog
 import com.aistra.hail.ui.icons.Settings as SettingsIcon
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
     var navController: NavController? = null
     private var authLauncher: androidx.biometric.AuthenticationResultLauncher? = null
 
     private var isAuthenticated by mutableStateOf(false)
     private var isPromptShowing by mutableStateOf(false)
-    private var biometricUnavailableDialog: AlertDialog? = null
+    private var biometricUnavailableVisible by mutableStateOf(false)
 
     val actionsUi = ActionsUiState()
     val appsUi = AppsUiState()
@@ -124,46 +122,58 @@ class MainActivity : AppCompatActivity() {
         val currentRoute = backStackEntry?.destination?.route
         val navVisible = currentRoute != "nav_about"
 
-        val darkTheme = isSystemInDarkTheme()
+        val darkTheme = rememberAppDarkTheme()
         UpdateSystemBarAppearance(darkTheme)
 
-        if (!isAuthenticated && HailSettings.biometricLogin) {
-            AppTheme(darkTheme = darkTheme) {
-                Box(Modifier.fillMaxSize())
-            }
-            return
-        }
         AppTheme(darkTheme = darkTheme) {
-            Scaffold(
-                contentWindowInsets = WindowInsets.safeDrawing,
-                bottomBar = {
-                    if (!isLandscape && navVisible) {
-                        BottomNavigationBar(nc, currentRoute)
-                    }
-                },
-            ) { padding ->
-                Row(Modifier.fillMaxSize().padding(padding)) {
-                    if (isLandscape && navVisible) {
-                        NavRail(nc, currentRoute)
-                    }
-                    AppNavHost(nc)
-                }
+            if (!isAuthenticated && HailSettings.biometricLogin) {
+                Box(Modifier.fillMaxSize())
+            } else {
+                MainScaffold(
+                    nc = nc,
+                    currentRoute = currentRoute,
+                    isLandscape = isLandscape,
+                    navVisible = navVisible,
+                )
+                OwnerRemoveDialog(
+                    visible = ownerRemoveDialogVisible,
+                    onVisibilityChange = { ownerRemoveDialogVisible = it },
+                )
             }
-            OwnerRemoveDialog(
-                visible = ownerRemoveDialogVisible,
-                onVisibilityChange = { ownerRemoveDialogVisible = it },
+            BiometricUnavailableDialog(
+                visible = biometricUnavailableVisible,
+                onDismiss = {
+                    biometricUnavailableVisible = false
+                    finishAndRemoveTask()
+                },
+                onOpenSettings = {
+                    biometricUnavailableVisible = false
+                    openBiometricSettings()
+                },
             )
         }
     }
 
     @Composable
-    private fun UpdateSystemBarAppearance(darkTheme: Boolean) {
-        val view = LocalView.current
-        SideEffect {
-            val window = (view.context as? Activity)?.window
-            if (window != null) {
-                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
-                WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+    private fun MainScaffold(
+        nc: NavHostController,
+        currentRoute: String?,
+        isLandscape: Boolean,
+        navVisible: Boolean,
+    ) {
+        Scaffold(
+            contentWindowInsets = WindowInsets.safeDrawing,
+            bottomBar = {
+                if (!isLandscape && navVisible) {
+                    BottomNavigationBar(nc, currentRoute)
+                }
+            },
+        ) { padding ->
+            Row(Modifier.fillMaxSize().padding(padding)) {
+                if (isLandscape && navVisible) {
+                    NavRail(nc, currentRoute)
+                }
+                AppNavHost(nc)
             }
         }
     }
@@ -298,20 +308,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun showBiometricUnavailableDialog() {
         isPromptShowing = false
-        if (biometricUnavailableDialog?.isShowing == true) return
-        biometricUnavailableDialog =
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.title_biometric_unavailable)
-                .setMessage(R.string.msg_biometric_unavailable)
-                .setPositiveButton(R.string.action_biometric_settings) { _, _ -> openBiometricSettings() }
-                .setNegativeButton(R.string.action_cancel) { _, _ -> finishAndRemoveTask() }
-                .setOnCancelListener { finishAndRemoveTask() }
-                .show()
+        if (biometricUnavailableVisible) return
+        biometricUnavailableVisible = true
     }
 
     private fun openBiometricSettings() {
-        biometricUnavailableDialog?.dismiss()
-        biometricUnavailableDialog = null
         val intent =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 Intent(Settings.ACTION_BIOMETRIC_ENROLL).takeIf { it.resolveActivity(packageManager) != null }
@@ -331,6 +332,42 @@ class MainActivity : AppCompatActivity() {
     fun ownerRemoveDialog() {
         ownerRemoveDialogVisible = true
     }
+}
+
+@Composable
+private fun UpdateSystemBarAppearance(darkTheme: Boolean) {
+    val view = LocalView.current
+    SideEffect {
+        val window = (view.context as? Activity)?.window
+        if (window != null) {
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
+}
+
+@Composable
+private fun BiometricUnavailableDialog(
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    if (!visible) return
+    ComposeAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.title_biometric_unavailable)) },
+        text = { Text(text = stringResource(R.string.msg_biometric_unavailable)) },
+        confirmButton = {
+            TextButton(onClick = onOpenSettings) {
+                Text(text = stringResource(R.string.action_biometric_settings))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.action_cancel))
+            }
+        },
+    )
 }
 
 @Composable

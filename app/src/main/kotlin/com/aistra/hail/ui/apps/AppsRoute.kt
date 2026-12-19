@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -33,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aistra.hail.BuildConfig
 import com.aistra.hail.HailApp.Companion.app
@@ -43,6 +44,7 @@ import com.aistra.hail.app.HailData
 import com.aistra.hail.app.HailSettings
 import com.aistra.hail.extensions.exportFileName
 import com.aistra.hail.ui.components.AppBar
+import com.aistra.hail.ui.components.ProgressDialog
 import com.aistra.hail.ui.icons.Close
 import com.aistra.hail.ui.icons.FilterList
 import com.aistra.hail.ui.icons.SelectAll
@@ -53,7 +55,7 @@ import com.aistra.hail.utils.HFiles
 import com.aistra.hail.utils.HPackages
 import com.aistra.hail.utils.HPolicy
 import com.aistra.hail.utils.HUI
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -69,16 +71,9 @@ fun AppsRoute() {
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    var exportApkPkg by remember { mutableStateOf<String?>(null) }
-    val exportApk =
-        rememberLauncherForActivityResult(CreateDocument("application/vnd.android.package-archive")) { uri ->
-            val pkg = exportApkPkg
-            exportApkPkg = null
-            if (pkg == null || uri == null) return@rememberLauncherForActivityResult
-            scope.launch {
-                exportApkToUri(context, uri, pkg)
-            }
-        }
+    val exportState = remember { ApkExportState() }
+    val exportApk = rememberApkExportLauncher(context, scope, exportState)
+    var uninstallTarget by remember { mutableStateOf<UninstallTarget?>(null) }
 
     // Replicate onResume(): reload app list whenever the screen resumes.
     DisposableEffect(lifecycleOwner) {
@@ -97,11 +92,17 @@ fun AppsRoute() {
     val actions =
         rememberAppsActions(
             ui = ui,
-            model = model,
-            context = context as MainActivity,
-            scope = scope,
+            env =
+                AppsActionEnv(
+                    activity = context as MainActivity,
+                    model = model,
+                    scope = scope,
+                    onShowUninstallDialog = { name, pkg ->
+                        uninstallTarget = UninstallTarget(name, pkg)
+                    },
+                ),
             onLaunchExportApk = { pkg, fileName ->
-                exportApkPkg = pkg
+                exportState.pkg = pkg
                 exportApk.launch(fileName)
             },
         )
@@ -112,6 +113,85 @@ fun AppsRoute() {
             ui = ui,
             actions = actions,
             onToggleSelectAll = { toggleSelectAll(model, ui) },
+        )
+        AppsDialogs(
+            model = model,
+            scope = scope,
+            exportProgress = exportState.progress,
+            uninstallTarget = uninstallTarget,
+            onDismissUninstall = { uninstallTarget = null },
+        )
+    }
+}
+
+private data class UninstallTarget(
+    val name: String,
+    val pkg: String,
+)
+
+private class ApkExportState {
+    var pkg by mutableStateOf<String?>(null)
+    var progress by mutableStateOf(false)
+}
+
+@Composable
+private fun rememberApkExportLauncher(
+    context: android.content.Context,
+    scope: CoroutineScope,
+    state: ApkExportState,
+) = rememberLauncherForActivityResult(CreateDocument("application/vnd.android.package-archive")) { uri ->
+    val pkg = state.pkg
+    state.pkg = null
+    if (pkg != null && uri != null) {
+        scope.launch {
+            state.progress = true
+            try {
+                exportApkToUri(context, uri, pkg)
+            } finally {
+                state.progress = false
+            }
+        }
+    }
+}
+
+private data class AppsActionEnv(
+    val activity: MainActivity,
+    val model: AppsViewModel,
+    val scope: CoroutineScope,
+    val onShowUninstallDialog: (String, String) -> Unit,
+)
+
+@Composable
+private fun AppsDialogs(
+    model: AppsViewModel,
+    scope: CoroutineScope,
+    exportProgress: Boolean,
+    uninstallTarget: UninstallTarget?,
+    onDismissUninstall: () -> Unit,
+) {
+    if (exportProgress) {
+        ProgressDialog()
+    }
+    uninstallTarget?.let { target ->
+        UninstallDialog(
+            target = target,
+            onDismiss = onDismissUninstall,
+            onConfirm = {
+                scope.launch {
+                    val (success, error) =
+                        withContext(Dispatchers.IO) { AppManager.uninstallApp(target.pkg) }
+                    if (success) {
+                        model.updateAppList(true)
+                        HUI.showToast(R.string.msg_uninstalled, target.name)
+                    } else {
+                        HUI.showToast(
+                            R.string.operation_failed,
+                            error?.takeIf { it.isNotBlank() } ?: target.name,
+                        )
+                    }
+                    onDismissUninstall()
+                }
+            },
         )
     }
 }
@@ -182,7 +262,6 @@ private suspend fun exportApkToUri(
                 HUI.showToast(R.string.operation_failed, pkg)
                 return
             }
-    val dialog = MaterialAlertDialogBuilder(context).setView(R.layout.dialog_progress).setCancelable(false).show()
     runCatching {
         withContext(Dispatchers.IO) {
             FileInputStream(applicationInfo.sourceDir).use { source ->
@@ -197,17 +276,14 @@ private suspend fun exportApkToUri(
     }.onFailure {
         HUI.showToast(R.string.operation_failed, it.localizedMessage ?: "Unknown", true)
     }
-    dialog.dismiss()
 }
 
 @Composable
 private fun rememberAppsActions(
     ui: AppsUiState,
-    model: AppsViewModel,
-    context: MainActivity,
-    scope: kotlinx.coroutines.CoroutineScope,
+    env: AppsActionEnv,
     onLaunchExportApk: (String, String) -> Unit,
-) = remember(ui, model, context, scope) {
+) = remember(ui, env.activity, env.model, env.scope) {
     AppsActions(
         onToggleChecked = { pkg, checked ->
             if (checked) {
@@ -217,7 +293,9 @@ private fun rememberAppsActions(
             }
             ui.checkedRevision++
         },
-        onAction = { info, action -> handleAppAction(context, model, scope, info, action) },
+        onAction = { info, action ->
+            handleAppAction(env, info, action)
+        },
         onCopyText = { text ->
             HUI.copyText(text)
             HUI.showToast(R.string.msg_text_copied, text)
@@ -231,9 +309,7 @@ private fun rememberAppsActions(
 }
 
 private fun handleAppAction(
-    context: MainActivity,
-    model: AppsViewModel,
-    scope: kotlinx.coroutines.CoroutineScope,
+    env: AppsActionEnv,
     info: ApplicationInfo,
     action: AppAction,
 ) {
@@ -248,11 +324,11 @@ private fun handleAppAction(
         }
 
         AppAction.UNINSTALL -> {
-            uninstallApp(context, model, name, pkg)
+            uninstallApp(env.activity, name, pkg, env.onShowUninstallDialog)
         }
 
         AppAction.FORCE_STOP -> {
-            scope.launch {
+            env.scope.launch {
                 val success = withContext(Dispatchers.IO) { AppManager.forceStopApp(pkg) }
                 if (success) {
                     HUI.showToast(R.string.msg_force_stopped, name)
@@ -263,10 +339,10 @@ private fun handleAppAction(
         }
 
         AppAction.REINSTALL -> {
-            scope.launch {
+            env.scope.launch {
                 val (success, error) = withContext(Dispatchers.IO) { AppManager.reinstallApp(pkg) }
                 if (success) {
-                    model.updateAppList(true)
+                    env.model.updateAppList(true)
                     HUI.showToast(R.string.msg_reinstalled, name)
                 } else {
                     HUI.showToast(R.string.operation_failed, error?.takeIf { it.isNotBlank() } ?: name)
@@ -295,9 +371,9 @@ private fun toggleSelectAll(
 
 private fun uninstallApp(
     activity: MainActivity,
-    model: AppsViewModel,
-    name: CharSequence,
+    name: String,
     pkg: String,
+    onShowUninstallDialog: (String, String) -> Unit,
 ) {
     when {
         HPackages.isAppUninstalled(pkg) -> {
@@ -309,7 +385,7 @@ private fun uninstallApp(
                 HPolicy.isDeviceOwnerActive -> activity.ownerRemoveDialog()
                 HPolicy.isProfileOwner -> HPolicy.removeProfileOwner()
                 HPolicy.isAdminActive -> HPolicy.removeActiveAdmin()
-                else -> showUninstallDialog(activity, model, name, pkg)
+                else -> onShowUninstallDialog(name, pkg)
             }
         }
 
@@ -318,32 +394,32 @@ private fun uninstallApp(
         }
 
         else -> {
-            showUninstallDialog(activity, model, name, pkg)
+            onShowUninstallDialog(name, pkg)
         }
     }
 }
 
-private fun showUninstallDialog(
-    activity: MainActivity,
-    model: AppsViewModel,
-    name: CharSequence,
-    pkg: String,
+@Composable
+private fun UninstallDialog(
+    target: UninstallTarget,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
 ) {
-    MaterialAlertDialogBuilder(activity)
-        .setTitle(name)
-        .setMessage(R.string.msg_uninstall)
-        .setPositiveButton(android.R.string.ok) { _, _ ->
-            activity.lifecycleScope.launch {
-                val (success, error) = withContext(Dispatchers.IO) { AppManager.uninstallApp(pkg) }
-                if (success) {
-                    model.updateAppList(true)
-                    HUI.showToast(R.string.msg_uninstalled, name)
-                } else {
-                    HUI.showToast(R.string.operation_failed, error?.takeIf { it.isNotBlank() } ?: name)
-                }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = target.name) },
+        text = { Text(text = stringResource(R.string.msg_uninstall)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(text = stringResource(android.R.string.ok))
             }
-        }.setNegativeButton(android.R.string.cancel, null)
-        .show()
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(android.R.string.cancel))
+            }
+        },
+    )
 }
 
 @Composable

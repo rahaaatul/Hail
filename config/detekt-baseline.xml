@@ -7,7 +7,6 @@
     <ID>CyclomaticComplexMethod:HShortcuts.kt$HShortcuts$fun addDynamicShortcutAction(action: String)</ID>
     <ID>LongMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
     <ID>LongMethod:HShizuku.kt$HShizuku$fun setAppSuspended( packageName: String, suspended: Boolean, ): Boolean</ID>
-    <ID>LongParameterList:InsetsExtensions.kt$( isRtl: Boolean, start: Boolean = false, top: Boolean = false, end: Boolean = false, bottom: Boolean = false, horizontal: Boolean = false, vertical: Boolean = false, animated: Boolean = false, )</ID>
     <ID>MagicNumber:AppIconCache.kt$AppIconCache$100</ID>
     <ID>MagicNumber:AppIconCache.kt$AppIconCache$1024</ID>
     <ID>MagicNumber:AppIconCache.kt$AppIconCache$4</ID>
@@ -82,7 +81,6 @@
     <ID>ReturnCount:AppIconCache.kt$AppIconCache$@SuppressLint("NewApi") suspend fun getOrLoadBitmap( context: Context, info: ApplicationInfo, userId: Int, size: Int, ): Bitmap</ID>
     <ID>ReturnCount:AutoFreezeWorker.kt$AutoFreezeWorker$override fun doWork(): Result</ID>
     <ID>ReturnCount:FuzzySearch.kt$FuzzySearch$fun search( raw: String?, query: String?, ): Boolean</ID>
-    <ID>ReturnCount:HRecyclerView.kt$HRecyclerView$override fun showContextMenuForChild(originalView: View?): Boolean</ID>
     <ID>ReturnCount:HShizuku.kt$HShizuku$fun setAppSuspended( packageName: String, suspended: Boolean, ): Boolean</ID>
     <ID>ReturnCount:PinyinSearch.kt$PinyinSearch$fun searchPinyinAll( raw: String?, query: String?, ): Boolean</ID>
     <ID>ReturnCount:PinyinSearch.kt$PinyinSearch$private fun searchAllSpell( raw: String, pinyinAll: String, ): Boolean</ID>
