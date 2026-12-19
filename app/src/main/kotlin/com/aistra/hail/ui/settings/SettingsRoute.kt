@@ -310,12 +310,12 @@ private class SettingsPreferenceStates {
     lateinit var hideSectionHeaders: MutableState<Boolean>
     lateinit var compactIcon: MutableState<Boolean>
     lateinit var synthesizeAdaptiveIcons: MutableState<Boolean>
-    lateinit var homeFontSize: MutableState<Int>
+    lateinit var homeFontSize: MutableState<Float>
     lateinit var fuzzySearch: MutableState<Boolean>
     lateinit var nineKeySearch: MutableState<Boolean>
     lateinit var tileAction: MutableState<String>
     lateinit var autoFreezeAfterLock: MutableState<Boolean>
-    lateinit var autoFreezeDelay: MutableState<Int>
+    lateinit var autoFreezeDelay: MutableState<Float>
     lateinit var skipWhileCharging: MutableState<Boolean>
     lateinit var skipForegroundApp: MutableState<Boolean>
     lateinit var skipNotifyingApp: MutableState<Boolean>
