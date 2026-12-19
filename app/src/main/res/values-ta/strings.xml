@@ -7,8 +7,6 @@
     <string name="msg_biometric_prompt">தொடர உங்கள் பயோமெட்ரிக் அல்லது சாதன நற்சான்றிதழைப் பயன்படுத்தவும்</string>
     <string name="msg_biometric_settings_not_found">அமைப்புகளைத் திறக்க முடியவில்லை</string>
     <string name="action_pin">முள்</string>
-    <string name="action_whitelist">அனுமதிப்பட்டியலில் சேர்க்கவும்</string>
-    <string name="action_remove_whitelist">அனுமதிப்பட்டியிலிருந்து அகற்று</string>
     <string name="nothing_here">இங்கே எதுவும் இல்லை</string>
     <string name="action_import_frozen">உறைந்த பயன்பாட்டை இறக்குமதி செய்யுங்கள்</string>
     <string name="action_import_app">பயன்பாட்டை இறக்குமதி செய்யுங்கள்</string>
@@ -41,7 +39,6 @@
     <string name="app_name">ஹெயில்</string>
     <string name="action_launch">ஏவுதல்</string>
     <string name="action_freeze">முடக்கம்</string>
-    <string name="action_deferred_task">ஒத்திவைக்கப்பட்ட பணி</string>
     <string name="app_slogan">உறைபனி!</string>
     <string name="title_home">முகப்பு</string>
     <string name="title_apps">பயன்பாடுகள்</string>
@@ -59,7 +56,7 @@
     <string name="action_freeze_all">அனைத்தையும் உறைய வைக்கவும்</string>
     <string name="action_unfreeze_all">அனைத்தையும் முடக்கவும்</string>
     <string name="action_freeze_current">முடக்கம் தெரியும்</string>
-    <string name="action_freeze_non_whitelisted">அங்கீகரிக்கப்படாதவற்றை முடக்கு</string>
+    <string name="action_freeze_unpinned">அங்கீகரிக்கப்படாதவற்றை முடக்கு</string>
     <string name="action_lock">பூட்டு</string>
     <string name="action_lock_freeze">பூட்டு மற்றும் முடக்கம்</string>
     <string name="action_tag_add">குறிச்சொல்லைச் சேர்க்கவும்</string>
@@ -122,15 +119,7 @@
     <string name="msg_text_copied">நகலெடுக்கப்பட்டது: %s</string>
     <string name="msg_extract_apk">பிரித்தெடுக்கப்பட்டது: %s</string>
     <string name="msg_freeze">உறைந்த: %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d நிமிடம்</item>
-        <item quantity="other">%d நிமிடங்கள்</item>
-    </plurals>
     <string name="msg_unfreeze">உறைநீக்கம் செய்யப்பட்டது: %s</string>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%1$d நிமிடத்திற்குப் பிறகு %2$s: %3$s</item>
-        <item quantity="other">%1$d நிமிடங்களுக்குப் பிறகு %2$s: %3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">அனைத்து மாறும் குறுக்குவழிகளையும் அழிக்கவும்</string>
     <string name="tile_action">விரைவு அமைப்பு டைல் செயல்பாடு</string>
     <string name="auto_freeze">ஆட்டோ முடக்கம்</string>

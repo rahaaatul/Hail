@@ -12,13 +12,12 @@
     <string name="action_freeze_all">Mind lefagyasztása</string>
     <string name="action_freeze_current">Láthatóak fagyasztása</string>
     <string name="action_unfreeze_current">Láthatóak felolvasztása</string>
-    <string name="action_freeze_non_whitelisted">Nem fehérlistásak fagyasztása</string>
+    <string name="action_freeze_unpinned">Nem fehérlistásak fagyasztása</string>
     <string name="action_lock">Zárolás</string>
     <string name="action_lock_freeze">Zárolás &amp; Fagyasztás</string>
     <string name="action_launch">Indítás</string>
     <string name="action_freeze">Fagyasztás</string>
     <string name="action_unfreeze">Felolvasztás</string>
-    <string name="action_deferred_task">Halasztott feladat</string>
     <string name="action_tag_add">Címke hozzáadás</string>
     <string name="action_tag_remove">Címke eltávolítás</string>
     <string name="action_tag_set">Címke beállítás</string>
@@ -59,14 +58,6 @@
     <string name="msg_extract_apk">Kinyerve: %s</string>
     <string name="msg_freeze">Fagyasztott: %s</string>
     <string name="msg_unfreeze">Kiolvasztott: %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d perc</item>
-        <item quantity="other">%d perc</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s, %1$d perc után: %3$s</item>
-        <item quantity="other">%2$s, %1$d perc után: %3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">Törölje az összes dinamikus parancsikont</string>
     <string name="tile_action">Gyorskapcsoló művelet</string>
     <string name="auto_freeze_after_lock">A képernyő lezárása után</string>
@@ -76,8 +67,6 @@
     <string name="action_biometric">Biometrikus azonosítás</string>
     <string name="action_pin">Kitűz</string>
     <string name="action_unpin">Kitűzést töröl</string>
-    <string name="action_whitelist">Fehérlistához adás</string>
-    <string name="action_remove_whitelist">Fehérlistából törlés</string>
     <string name="nothing_here">Semmi sincs itt</string>
     <string name="action_import_frozen">Fagyasztott alkalmazás importálása</string>
     <string name="action_import_app">Alkalmazás importálása</string>

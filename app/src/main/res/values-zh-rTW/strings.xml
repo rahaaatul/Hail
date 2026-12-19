@@ -24,7 +24,6 @@
     <string name="action_launch">啟動</string>
     <string name="action_freeze">凍結</string>
     <string name="action_unfreeze">解凍</string>
-    <string name="action_deferred_task">延期工作</string>
     <string name="action_tag_add">新增標籤</string>
     <string name="action_tag_remove">移除標籤</string>
     <string name="action_tag_set">標籤分組</string>
@@ -77,12 +76,6 @@
     <string name="msg_extract_apk">已擷取至：%s</string>
     <string name="msg_freeze">已凍結：%s</string>
     <string name="msg_unfreeze">已解凍：%s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="other">%d 分鐘</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="other">%1$d 分鐘後 %2$s：%3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">清除所有動態捷徑</string>
     <string name="tile_action">快速設定圖塊動作</string>
     <string name="auto_freeze">自動凍結</string>
@@ -102,8 +95,6 @@
     <string name="msg_biometric_settings_not_found">無法開啟設定</string>
     <string name="action_pin">釘選</string>
     <string name="action_unpin">取消釘選</string>
-    <string name="action_whitelist">新增至白名單</string>
-    <string name="action_remove_whitelist">從白名單移除</string>
     <string name="nothing_here">什麼都沒有哦</string>
     <string name="action_import_frozen">匯入已凍結的應用程式</string>
     <string name="action_import_app">匯入應用程式</string>
@@ -116,7 +107,7 @@
     <string name="mode_su_suspend">Root - 暫停</string>
     <string name="mode_shizuku_suspend">Shizuku - 暫停</string>
     <string name="action_unfreeze_remove_home">解凍並從首頁中移除</string>
-    <string name="action_freeze_non_whitelisted">凍結非白名單</string>
+    <string name="action_freeze_unpinned">凍結非白名單</string>
     <string name="title_shortcuts">捷徑</string>
     <string name="msg_guide">在凍結應用程式前，請先在設定中選取一個工作模式。</string>
     <string name="dynamic_shortcut_action">動態捷徑動作</string>

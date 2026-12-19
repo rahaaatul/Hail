@@ -7,7 +7,6 @@
     <string name="action_continue">Continuă</string>
     <string name="action_create_action">Creează acțiune</string>
     <string name="action_create_shortcut">Creează scurtătură</string>
-    <string name="action_deferred_task">Sarcină amânată</string>
     <string name="action_delete">Șterge</string>
     <string name="action_deselect">Deselectează</string>
     <string name="action_details">Informații aplicație</string>
@@ -21,7 +20,7 @@
     <string name="action_freeze">Îngheață</string>
     <string name="action_freeze_all">Îngheață toate</string>
     <string name="action_freeze_current">Îngheață vizibilele</string>
-    <string name="action_freeze_non_whitelisted">Îngheață aplicațiile neincluse în lista albă</string>
+    <string name="action_freeze_unpinned">Îngheață aplicațiile neincluse în lista albă</string>
     <string name="action_freeze_tag">Îngheață eticheta</string>
     <string name="action_github">GitHub</string>
     <string name="action_help">Ajutor</string>
@@ -39,7 +38,6 @@
     <string name="action_rebuild_cache">Șterge și reconstruiește cache-ul</string>
     <string name="action_reinstall">Reinstalează</string>
     <string name="action_remove_home">Elimină de pe ecranul principal</string>
-    <string name="action_remove_whitelist">Elimină din lista albă</string>
     <string name="action_required_unfreeze">Selectează cel puțin o aplicație de dezghețat</string>
     <string name="action_search">Caută</string>
     <string name="action_search_apps">Caută aplicații</string>
@@ -63,7 +61,6 @@
     <string name="action_unfreeze_tag">Dezgheață eticheta</string>
     <string name="action_uninstall">Dezinstalează</string>
     <string name="action_unpin">Anulează fixarea</string>
-    <string name="action_whitelist">Adaugă în lista albă</string>
     <string name="activity_not_found">Activitatea de lansare nu a fost găsită</string>
     <string name="allow_background_activity">Permite activitate în fundal</string>
     <string name="app_name">Hail</string>
@@ -175,14 +172,6 @@
     <string name="working_mode">Mod de funcționare</string>
     <string name="working_mode_tag">Modul de funcționare al aplicațiilor asociate</string>
     <string name="xposed_description">Permite aplicațiilor cu domeniu să lanseze aplicații suspendate</string>
-<plurals name="deferred_task_entry">
-        <item quantity="one">%d sarcină amânată</item>
-        <item quantity="other">%d sarcini amânate</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s după %1$d minut: %3$s</item>
-        <item quantity="other">%2$s după %1$d minute: %3$s</item>
-    </plurals>
     <string name="mode_jailbreak_disable">Jailbreak - Dezactivare</string>
     <string name="title_backup">Copie de siguranță / Restaurare</string>
     <string name="title_backup_restore">Copie de siguranță / Restaurare</string>

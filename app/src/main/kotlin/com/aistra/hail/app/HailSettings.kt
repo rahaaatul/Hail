@@ -84,6 +84,12 @@ object HailSettings {
             updateOptimistically({ copy(grayscaleIcon = value) }, { setGrayscaleIcon(value) })
         }
 
+    var hideSectionHeaders: Boolean
+        get() = settingsData.value.hideSectionHeaders
+        set(value) {
+            updateOptimistically({ copy(hideSectionHeaders = value) }, { setHideSectionHeaders(value) })
+        }
+
     var compactIcon: Boolean
         get() = settingsData.value.compactIcon
         set(value) {

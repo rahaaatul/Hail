@@ -19,7 +19,7 @@
     <string name="action_unfreeze_all">सभी को अनफ़्रीज़ करें</string>
     <string name="action_freeze_current">दिखने वालों को फ्रीज़ करें</string>
     <string name="action_unfreeze_current">दिखने वालों को अनफ़्रीज़ करें</string>
-    <string name="action_freeze_non_whitelisted">गैर- श्वेत सूची वालों को फ्रीज़ करें</string>
+    <string name="action_freeze_unpinned">गैर- श्वेत सूची वालों को फ्रीज़ करें</string>
     <string name="action_lock">इसे लॉक करें</string>
     <string name="action_freeze_failed">फ्रीज़ नहीं किया जा सका: %s</string>
     <string name="action_add_pin_shortcut">होम स्क्रीन में जोड़ें</string>
@@ -29,7 +29,6 @@
     <string name="action_continue">जारी रखें</string>
     <string name="action_create_action">क्रिया बनाएँ</string>
     <string name="action_create_shortcut">शॉर्टकट बनाएँ</string>
-    <string name="action_deferred_task">स्थगित कार्य</string>
     <string name="action_delete">हटाएँ</string>
     <string name="action_deselect">चयन हटाएँ</string>
     <string name="action_details">ऐप जानकारी</string>
@@ -53,7 +52,6 @@
     <string name="action_rebuild_cache">कैश साफ़ और पुनर्निर्माण करें</string>
     <string name="action_reinstall">पुनः इंस्टॉल करें</string>
     <string name="action_remove_home">होम से हटाएँ</string>
-    <string name="action_remove_whitelist">श्वेत सूची से हटाएँ</string>
     <string name="action_required_unfreeze">अनफ़्रीज़ करने के लिए कम से कम एक ऐप चुनें</string>
     <string name="action_search">खोजें</string>
     <string name="action_search_apps">ऐप्स खोजें</string>
@@ -73,7 +71,6 @@
     <string name="action_unfreeze_tag">टैग अनफ़्रीज़ करें</string>
     <string name="action_uninstall">अनइंस्टॉल करें</string>
     <string name="action_unpin">अनपिन करें</string>
-    <string name="action_whitelist">श्वेत सूची में जोड़ें</string>
     <string name="activity_not_found">लॉन्च एक्टिविटी नहीं मिली</string>
     <string name="allow_background_activity">बैकग्राउंड गतिविधि अनुमति दें</string>
     <string name="app_not_installed">ऐप इंस्टॉल नहीं है</string>

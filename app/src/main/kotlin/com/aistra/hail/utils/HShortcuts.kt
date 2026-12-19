@@ -4,7 +4,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
-import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -165,7 +165,7 @@ object HShortcuts : CoroutineScope {
         val label =
             when (action) {
                 HailData.ACTION_FREEZE_ALL -> R.string.action_freeze_all
-                HailData.ACTION_FREEZE_NON_WHITELISTED -> R.string.action_freeze_non_whitelisted
+                HailData.ACTION_FREEZE_NON_WHITELISTED -> R.string.action_freeze_unpinned
                 HailData.ACTION_LOCK -> R.string.action_lock
                 HailData.ACTION_LOCK_FREEZE -> R.string.action_lock_freeze
                 else -> R.string.action_unfreeze_all
@@ -176,7 +176,7 @@ object HShortcuts : CoroutineScope {
                     .Builder(app, id)
                     .setIcon(
                         getDrawableIcon(
-                            AppCompatResources.getDrawable(
+                            ContextCompat.getDrawable(
                                 app,
                                 icon,
                             )!!,

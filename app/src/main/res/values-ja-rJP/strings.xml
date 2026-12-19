@@ -24,7 +24,6 @@
     <string name="action_launch">開く</string>
     <string name="action_freeze">凍結</string>
     <string name="action_unfreeze">凍結解除</string>
-    <string name="action_deferred_task">延期中のタスク</string>
     <string name="action_tag_add">タグを追加</string>
     <string name="action_tag_remove">タグを削除</string>
     <string name="action_tag_set">タグを設定</string>
@@ -76,12 +75,6 @@
     <string name="msg_extract_apk">抽出しました：%s</string>
     <string name="msg_freeze">凍結しました：%s</string>
     <string name="msg_unfreeze">凍結解除しました：%s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="other">%d 分</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="other">%1$d 分あと%2$s：%3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">全ての動的ショートカットを削除</string>
     <string name="tile_action">タイルアクション</string>
     <string name="auto_freeze">自動凍結</string>
@@ -109,13 +102,11 @@
     <string name="action_export_all">すべてエクスポート</string>
     <string name="skip_notifying_app">通知を表示中のアプリをスキップする</string>
     <string name="auto_freeze_delay">凍結遅延時間（分）</string>
-    <string name="action_whitelist">ホワイトリストへ追加</string>
-    <string name="action_remove_whitelist">ホワイトリストから削除</string>
     <string name="mode_owner_suspend">デバイス所有者 - サスペンド</string>
     <string name="mode_su_suspend">Root - サスペンド</string>
     <string name="mode_shizuku_suspend">Shizuku - サスペンド</string>
     <string name="action_unfreeze_remove_home">凍結を解除し、Hailのホームから削除する</string>
-    <string name="action_freeze_non_whitelisted">ホワイトリスト以外を凍結</string>
+    <string name="action_freeze_unpinned">ホワイトリスト以外を凍結</string>
     <string name="title_shortcuts">ショートカット</string>
     <string name="msg_guide">アプリを凍結する前に、設定から動作モードを選択してください。</string>
     <string name="dynamic_shortcut_action">動的ショートカット動作</string>

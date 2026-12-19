@@ -19,13 +19,12 @@
     <string name="action_unfreeze_all">Hamısını dondurmaqdan çıxar</string>
     <string name="action_freeze_current">Görünənləri dondur</string>
     <string name="action_unfreeze_current">Görünənləri dondurmadan çıxar</string>
-    <string name="action_freeze_non_whitelisted">Ağ siyahıda olmayanları dondur</string>
+    <string name="action_freeze_unpinned">Ağ siyahıda olmayanları dondur</string>
     <string name="action_lock">Kilidlə</string>
     <string name="action_lock_freeze">Kilidlə və dondur</string>
     <string name="action_launch">Başlat</string>
     <string name="action_freeze">Dondur</string>
     <string name="action_unfreeze">Dondurmadan çıxar</string>
-    <string name="action_deferred_task">Gecikdirilən tapşırıq</string>
     <string name="action_tag_add">Etiket əlavə et</string>
     <string name="action_tag_remove">Etiketi sil</string>
     <string name="action_tag_set">Etiketi təyin et</string>
@@ -57,7 +56,6 @@
     <string name="action_rebuild_cache">Keşi təmizlə və yenidən qur</string>
     <string name="action_reinstall">Yenidən qur</string>
     <string name="action_remove_home">Əsas ekrandan sil</string>
-    <string name="action_remove_whitelist">Ağ siyahıdan sil</string>
     <string name="action_required_unfreeze">Dondurmadan çıxarmaq üçün ən azı bir tətbiq seç</string>
     <string name="action_search">Axtar</string>
     <string name="action_search_apps">Tətbiqlərdə axtar</string>
@@ -73,7 +71,6 @@
     <string name="action_unfreeze_tag">Etiketi dondurmadan çıxar</string>
     <string name="action_uninstall">Quraşdırmanı ləğv et</string>
     <string name="action_unpin">Sabitləməni ləğv et</string>
-    <string name="action_whitelist">Ağ siyahıya əlavə et</string>
     <string name="activity_not_found">Başlatma fəaliyyəti tapılmadı</string>
     <string name="allow_background_activity">Fon fəaliyyətinə icazə ver</string>
     <string name="app_not_installed">Tətbiq quraşdırılmayıb</string>

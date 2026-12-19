@@ -11,7 +11,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.StrictMode
 import android.os.UserHandle
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import com.aistra.hail.app.AppManager
@@ -82,7 +81,6 @@ class HailApp : Application() {
             }
         }
 
-        if (!HTarget.S) setAppTheme(HailSettings.appTheme)
         if (HailSettings.workingMode.startsWith(HailData.DHIZUKU)) HDhizuku.init()
     }
 
@@ -99,7 +97,7 @@ class HailApp : Application() {
         val start =
             autoFreezeAfterLock &&
                 HailData.checkedList.any {
-                    it.packageName != packageName && it.isInstalled && !AppManager.isAppFrozen(it.packageName) && !it.whitelisted
+                    it.packageName != packageName && it.isInstalled && !AppManager.isAppFrozen(it.packageName) && !it.pinned
                 }
         val intent = Intent(app, AutoFreezeService::class.java)
         if (start) {
@@ -187,14 +185,6 @@ class HailApp : Application() {
                     HailData.THEME_LIGHT -> UiModeManager.MODE_NIGHT_NO
                     HailData.THEME_DARK -> UiModeManager.MODE_NIGHT_YES
                     else -> UiModeManager.MODE_NIGHT_AUTO
-                },
-            )
-        } else {
-            AppCompatDelegate.setDefaultNightMode(
-                when (theme) {
-                    HailData.THEME_LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-                    HailData.THEME_DARK -> AppCompatDelegate.MODE_NIGHT_YES
-                    else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
                 },
             )
         }

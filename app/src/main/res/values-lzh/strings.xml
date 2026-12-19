@@ -8,13 +8,6 @@
     <string name="action_continue">繼續</string>
     <string name="action_create_action">創建動作</string>
     <string name="action_create_shortcut">創建捷徑</string>
-    <string name="action_deferred_task">延期之務</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="other">%d 分鐘</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="other">%2$s 後 %1$d 分鐘：%3$s</item>
-    </plurals>
     <string name="action_delete">刪除</string>
     <string name="action_deselect">取消選取</string>
     <string name="action_details">應用資訊</string>
@@ -28,7 +21,7 @@
     <string name="action_freeze">凍結</string>
     <string name="action_freeze_all">全部凍結</string>
     <string name="action_freeze_current">凍結可見</string>
-    <string name="action_freeze_non_whitelisted">凍結非白名單</string>
+    <string name="action_freeze_unpinned">凍結非白名單</string>
     <string name="action_freeze_tag">標籤凍結</string>
     <string name="action_github">GitHub</string>
     <string name="action_help">幫助</string>
@@ -46,7 +39,6 @@
     <string name="action_rebuild_cache">清並重建快取</string>
     <string name="action_reinstall">重裝</string>
     <string name="action_remove_home">從主屏移除</string>
-    <string name="action_remove_whitelist">移除自白名單</string>
     <string name="action_required_unfreeze">請至少選取一個應用以解凍</string>
     <string name="action_search">搜尋</string>
     <string name="action_search_apps">搜尋應用</string>
@@ -70,7 +62,6 @@
     <string name="action_unfreeze_tag">標籤解凍</string>
     <string name="action_uninstall">解除安裝</string>
     <string name="action_unpin">取消釘選</string>
-    <string name="action_whitelist">加入白名單</string>
     <string name="activity_not_found">找不到可啟動活動</string>
     <string name="allow_background_activity">允許背景活動</string>
     <string name="app_name">Hail</string>

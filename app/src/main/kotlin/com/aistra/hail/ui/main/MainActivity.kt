@@ -1,68 +1,224 @@
 package com.aistra.hail.ui.main
 
-import android.Manifest
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Menu
-import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.biometric.AuthenticationRequest
+import androidx.biometric.AuthenticationRequest.Companion.biometricRequest
+import androidx.biometric.AuthenticationResult
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
-import androidx.core.view.MenuCompat
+import androidx.biometric.compose.rememberAuthenticationLauncher
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldState
+import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
-import androidx.core.view.isVisible
 import androidx.navigation.NavController
-import androidx.navigation.NavDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.NavOptions
-import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.AppBarConfiguration
-import androidx.navigation.ui.setupActionBarWithNavController
-import androidx.navigation.ui.setupWithNavController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.aistra.hail.HailApp
 import com.aistra.hail.R
 import com.aistra.hail.app.BiometricGate
 import com.aistra.hail.app.HailSettings
-import com.aistra.hail.databinding.ActivityMainBinding
-import com.aistra.hail.extensions.applyDefaultInsetter
-import com.aistra.hail.extensions.isLandscape
-import com.aistra.hail.extensions.isRtl
-import com.aistra.hail.extensions.marginRelative
-import com.aistra.hail.extensions.paddingRelative
-import com.aistra.hail.ui.actions.ActionsUiState
+import com.aistra.hail.ui.about.AboutRoute
+import com.aistra.hail.ui.actions.ActionsRoute
+import com.aistra.hail.ui.apps.AppsRoute
+import com.aistra.hail.ui.apps.AppsUiState
+import com.aistra.hail.ui.home.HomeRoute
+import com.aistra.hail.ui.icons.AcUnit
+import com.aistra.hail.ui.icons.AccountTree
+import com.aistra.hail.ui.icons.SettingsOutline
+import com.aistra.hail.ui.settings.DataRoute
+import com.aistra.hail.ui.settings.SettingsRoute
+import com.aistra.hail.ui.theme.AppTheme
+import com.aistra.hail.ui.theme.rememberAppDarkTheme
 import com.aistra.hail.utils.HPolicy
 import com.aistra.hail.utils.HUI
-import com.google.android.material.appbar.AppBarLayout
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import androidx.compose.material3.AlertDialog as ComposeAlertDialog
+import com.aistra.hail.ui.icons.Settings as SettingsIcon
 
-class MainActivity :
-    AppCompatActivity(),
-    NavController.OnDestinationChangedListener {
-    lateinit var fab: ExtendedFloatingActionButton
-    lateinit var appbar: AppBarLayout
-    private lateinit var binding: ActivityMainBinding
-    private lateinit var navController: NavController
-    private lateinit var appBarConfiguration: AppBarConfiguration
+class MainActivity : ComponentActivity() {
+    var navController: NavController? = null
+    private var authLauncher: androidx.biometric.AuthenticationResultLauncher? = null
 
-    private var isAuthenticated = false
-    private var isPromptShowing = false
-    private var biometricUnavailableDialog: AlertDialog? = null
+    private var isAuthenticated by mutableStateOf(false)
+    private var isPromptShowing by mutableStateOf(false)
+    private var biometricUnavailableVisible by mutableStateOf(false)
 
-    val actionsUi = ActionsUiState()
+    val appsUi = AppsUiState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        binding = initView()
+        WindowCompat.enableEdgeToEdge(window)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+        setContent { AppContent() }
         HailApp.app.syncRootShell()
-        authenticateIfNeeded()
+    }
+
+    @Composable
+    private fun AppContent() {
+        val launcher =
+            rememberAuthenticationLauncher { result ->
+                isPromptShowing = false
+                when (result) {
+                    is AuthenticationResult.Success -> {
+                        isAuthenticated = true
+                    }
+
+                    is AuthenticationResult.Error -> {
+                        HUI.showToast(result.errString)
+                        finishAndRemoveTask()
+                    }
+
+                    is AuthenticationResult.CustomFallbackSelected -> {
+                        finishAndRemoveTask()
+                    }
+                }
+            }
+        authLauncher = launcher
+        LaunchedEffect(Unit) {
+            authenticateIfNeeded()
+        }
+        val nc = rememberNavController()
+        SideEffect { navController = nc }
+        val backStackEntry by nc.currentBackStackEntryAsState()
+        val currentRoute = backStackEntry?.destination?.route
+        val navVisible = currentRoute != "nav_about"
+
+        val darkTheme = rememberAppDarkTheme()
+        UpdateSystemBarAppearance(darkTheme)
+
+        AppTheme(darkTheme = darkTheme) {
+            if (!isAuthenticated && HailSettings.biometricLogin) {
+                Box(Modifier.fillMaxSize())
+            } else {
+                MainScaffold(
+                    nc = nc,
+                    currentRoute = currentRoute,
+                    navVisible = navVisible,
+                )
+                OwnerRemoveDialog(
+                    visible = ownerRemoveDialogVisible,
+                    onVisibilityChange = { ownerRemoveDialogVisible = it },
+                )
+            }
+            BiometricUnavailableDialog(
+                visible = biometricUnavailableVisible,
+                onDismiss = {
+                    biometricUnavailableVisible = false
+                    finishAndRemoveTask()
+                },
+                onOpenSettings = {
+                    biometricUnavailableVisible = false
+                    openBiometricSettings()
+                },
+            )
+        }
+    }
+
+    @Composable
+    private fun MainScaffold(
+        nc: NavHostController,
+        currentRoute: String?,
+        navVisible: Boolean,
+    ) {
+        val state = rememberNavigationSuiteScaffoldState()
+        LaunchedEffect(navVisible) {
+            if (navVisible) state.show() else state.hide()
+        }
+        NavigationSuiteScaffold(
+            navigationItems = {
+                NavigationSuiteItem(
+                    selected = currentRoute == "nav_home",
+                    onClick = { navigateTo(nc, "nav_home") },
+                    icon = { Icon(imageVector = AcUnit, contentDescription = null) },
+                    label = { Text(stringResource(R.string.title_home)) },
+                )
+                NavigationSuiteItem(
+                    selected = currentRoute == "nav_actions",
+                    onClick = { navigateTo(nc, "nav_actions") },
+                    icon = { Icon(imageVector = AccountTree, contentDescription = null) },
+                    label = { Text(stringResource(R.string.title_actions)) },
+                )
+                NavigationSuiteItem(
+                    selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
+                    onClick = { navigateTo(nc, "nav_settings") },
+                    icon = {
+                        Icon(
+                            imageVector = if (currentRoute == "nav_settings" || currentRoute == "nav_data") SettingsIcon else SettingsOutline,
+                            contentDescription = null,
+                        )
+                    },
+                    label = { Text(stringResource(R.string.title_settings)) },
+                )
+            },
+            state = state,
+            content = { AppNavHost(nc) },
+        )
+    }
+
+    @Composable
+    private fun AppNavHost(nc: NavHostController) {
+        Box(Modifier.fillMaxSize()) {
+            NavHost(navController = nc, startDestination = "nav_home") {
+                composable("nav_home") { HomeRoute(navController = nc) }
+                composable("nav_actions") { ActionsRoute() }
+                composable("nav_apps") { AppsRoute() }
+                composable("nav_settings") { SettingsRoute() }
+                composable("nav_data") { DataRoute() }
+                composable("nav_about") { AboutRoute() }
+            }
+        }
+    }
+
+    private fun navigateTo(
+        nc: NavController,
+        route: String,
+    ) {
+        if (route == "nav_settings") {
+            nc.navigate(
+                route,
+                NavOptions
+                    .Builder()
+                    .setPopUpTo("nav_settings", true)
+                    .setLaunchSingleTop(true)
+                    .build(),
+            )
+        } else {
+            nc.navigate(
+                route,
+                NavOptions.Builder().setLaunchSingleTop(true).build(),
+            )
+        }
     }
 
     override fun onResume() {
@@ -70,11 +226,10 @@ class MainActivity :
         authenticateIfNeeded()
     }
 
-    // TODO: biometric-compose (rememberAuthenticationLauncher) is not applicable here; MainActivity is AppCompat/Fragments.
-    // Re-entering the activity (for example, coming back from the biometric settings) re-runs the
-    // check so the content never stays hidden behind a dismissed prompt or dialog.
     private fun authenticateIfNeeded() {
         if (isAuthenticated || isPromptShowing || !HailSettings.biometricLogin) return
+
+        val launcher = authLauncher ?: return
 
         val biometricManager = BiometricManager.from(this)
         val strongResult = biometricManager.canAuthenticate(BIOMETRIC_STRONG)
@@ -82,95 +237,36 @@ class MainActivity :
 
         if (BiometricGate.shouldAuthenticate(HailSettings.biometricLogin, strongResult, deviceCredentialResult)) {
             isPromptShowing = true
-            binding.root.isVisible = false
-            startBiometricPrompt(BiometricGate.allowedAuthenticators(strongResult, deviceCredentialResult))
+            val allowedAuthenticators = BiometricGate.allowedAuthenticators(strongResult, deviceCredentialResult)
+            val useDeviceCredential = allowedAuthenticators and DEVICE_CREDENTIAL != 0
+            val request =
+                if (useDeviceCredential) {
+                    biometricRequest(
+                        title = getString(R.string.action_biometric),
+                        AuthenticationRequest.Biometric.Fallback.DeviceCredential,
+                    ) {
+                        setSubtitle(getString(R.string.msg_biometric))
+                    }
+                } else {
+                    biometricRequest(
+                        title = getString(R.string.action_biometric),
+                    ) {
+                        setSubtitle(getString(R.string.msg_biometric))
+                    }
+                }
+            launcher.launch(request)
         } else {
             showBiometricUnavailableDialog()
         }
     }
 
-    // TODO: setInvalidatedByBiometricEnrollment is a Keystore-only property; it requires a biometric-only CryptoObject path and is incompatible with the device-credential fallback.
-    private fun startBiometricPrompt(allowedAuthenticators: Int) {
-        val canUseAdvanced =
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.SET_BIOMETRIC_DIALOG_ADVANCED,
-            ) == PackageManager.PERMISSION_GRANTED
-
-        try {
-            launchBiometricPrompt(allowedAuthenticators, canUseAdvanced)
-        } catch (_: SecurityException) {
-            if (!canUseAdvanced) {
-                showBiometricUnavailableDialog()
-                return
-            }
-            try {
-                launchBiometricPrompt(allowedAuthenticators, canUseAdvanced = false)
-            } catch (_: SecurityException) {
-                showBiometricUnavailableDialog()
-            }
-        }
-    }
-
-    private fun launchBiometricPrompt(
-        allowedAuthenticators: Int,
-        canUseAdvanced: Boolean,
-    ) {
-        val biometricPrompt =
-            BiometricPrompt(
-                this,
-                ContextCompat.getMainExecutor(this),
-                object : BiometricPrompt.AuthenticationCallback() {
-                    override fun onAuthenticationError(
-                        errorCode: Int,
-                        errString: CharSequence,
-                    ) {
-                        super.onAuthenticationError(errorCode, errString)
-                        isPromptShowing = false
-                        HUI.showToast(errString)
-                        finishAndRemoveTask()
-                    }
-
-                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        super.onAuthenticationSucceeded(result)
-                        isPromptShowing = false
-                        isAuthenticated = true
-                        binding.root.isVisible = true
-                    }
-                },
-            )
-        val promptInfo =
-            BiometricGate.buildPromptInfo(
-                BiometricGate.PromptInfoSpec(
-                    allowedAuthenticators = allowedAuthenticators,
-                    title = getString(R.string.action_biometric),
-                    subtitle = getString(R.string.msg_biometric),
-                    description = getString(R.string.msg_biometric_prompt),
-                    negativeButtonText = getString(R.string.action_cancel),
-                    logoRes = R.mipmap.ic_launcher,
-                    canUseAdvanced = canUseAdvanced,
-                ),
-            )
-        biometricPrompt.authenticate(promptInfo)
-    }
-
     private fun showBiometricUnavailableDialog() {
         isPromptShowing = false
-        binding.root.isVisible = false
-        if (biometricUnavailableDialog?.isShowing == true) return
-        biometricUnavailableDialog =
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.title_biometric_unavailable)
-                .setMessage(R.string.msg_biometric_unavailable)
-                .setPositiveButton(R.string.action_biometric_settings) { _, _ -> openBiometricSettings() }
-                .setNegativeButton(R.string.action_cancel) { _, _ -> finishAndRemoveTask() }
-                .setOnCancelListener { finishAndRemoveTask() }
-                .show()
+        if (biometricUnavailableVisible) return
+        biometricUnavailableVisible = true
     }
 
     private fun openBiometricSettings() {
-        biometricUnavailableDialog?.dismiss()
-        biometricUnavailableDialog = null
         val intent =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 Intent(Settings.ACTION_BIOMETRIC_ENROLL).takeIf { it.resolveActivity(packageManager) != null }
@@ -185,129 +281,72 @@ class MainActivity :
         }
     }
 
-    private fun initView() =
-        ActivityMainBinding.inflate(layoutInflater).apply {
-            binding = this
-            setContentView(root)
-            setSupportActionBar(appBarMain.toolbar)
-            fab = appBarMain.fab
-            appbar = appBarMain.appBarLayout
-
-            val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-            navController = navHostFragment.navController
-            navController.addOnDestinationChangedListener(this@MainActivity)
-            appBarConfiguration =
-                AppBarConfiguration
-                    .Builder(
-                        R.id.nav_home,
-                        R.id.nav_actions,
-                        R.id.nav_settings,
-                    ).build()
-            setupActionBarWithNavController(navController, appBarConfiguration)
-            bottomNav?.setupWithNavController(navController)
-            navRail?.setupWithNavController(navController)
-
-            // Always navigate to the existing Settings page instead of pushing a
-            // duplicate SettingsFragment on top of whatever is current.
-            // popUpTo(R.id.nav_settings, inclusive = true) pops down to and
-            // including Settings if it's already on the back stack (e.g. we're
-            // on the Data page inside Settings), then re-pushes Settings.
-            // If Settings isn't on the stack, there's nothing to pop and it just
-            // pushes Settings on top — either way we end up on a single Settings
-            // page, never a duplicate/loop.
-            val navigateToSettings = {
-                navController.navigate(
-                    R.id.nav_settings,
-                    null,
-                    NavOptions
-                        .Builder()
-                        .setPopUpTo(R.id.nav_settings, true)
-                        .build(),
-                    null,
-                )
-            }
-            bottomNav?.setOnItemSelectedListener { item ->
-                when (item.itemId) {
-                    R.id.nav_settings -> navigateToSettings()
-                    else -> navController.navigate(item.itemId)
-                }
-                true
-            }
-            navRail?.setOnItemSelectedListener { item ->
-                when (item.itemId) {
-                    R.id.nav_settings -> navigateToSettings()
-                    else -> navController.navigate(item.itemId)
-                }
-                true
-            }
-
-            val isRtl = isRtl
-            val isLandscape = isLandscape
-            appBarMain.appBarLayout.applyDefaultInsetter {
-                paddingRelative(isRtl, start = !isLandscape, end = true, top = true)
-            }
-            bottomNav?.applyDefaultInsetter { paddingRelative(isRtl, start = true, end = true, bottom = true) }
-            navRail?.applyDefaultInsetter { paddingRelative(isRtl, start = true, top = true, bottom = true) }
-            fab.applyDefaultInsetter { marginRelative(isRtl, end = true, bottom = isLandscape) }
-        }
-
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menu?.let { MenuCompat.setGroupDividerEnabled(it, true) }
-        return super.onCreateOptionsMenu(menu)
-    }
+    var ownerRemoveDialogVisible by mutableStateOf(false)
 
     fun ownerRemoveDialog() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.title_remove_owner)
-            .setMessage(R.string.msg_remove_owner)
-            .setPositiveButton(R.string.action_continue) { _, _ ->
+        ownerRemoveDialogVisible = true
+    }
+}
+
+@Composable
+private fun UpdateSystemBarAppearance(darkTheme: Boolean) {
+    val view = LocalView.current
+    SideEffect {
+        val window = (view.context as? Activity)?.window
+        if (window != null) {
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
+}
+
+@Composable
+private fun BiometricUnavailableDialog(
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    if (!visible) return
+    ComposeAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.title_biometric_unavailable)) },
+        text = { Text(text = stringResource(R.string.msg_biometric_unavailable)) },
+        confirmButton = {
+            TextButton(onClick = onOpenSettings) {
+                Text(text = stringResource(R.string.action_biometric_settings))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun OwnerRemoveDialog(
+    visible: Boolean,
+    onVisibilityChange: (Boolean) -> Unit,
+) {
+    if (!visible) return
+    ComposeAlertDialog(
+        onDismissRequest = { onVisibilityChange(false) },
+        title = { Text(text = stringResource(R.string.title_remove_owner)) },
+        text = { Text(text = stringResource(R.string.msg_remove_owner)) },
+        confirmButton = {
+            TextButton(onClick = {
                 HPolicy.setOrganizationName()
                 HPolicy.removeDeviceOwner()
-            }.setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    /* override fun onStop() {
-        super.onStop()
-        if (HailSettings.biometricLogin) finishAndRemoveTask()
-    } */
-
-    override fun onSupportNavigateUp(): Boolean = navController.navigateUp() || super.onSupportNavigateUp()
-
-    override fun onDestinationChanged(
-        controller: NavController,
-        destination: NavDestination,
-        arguments: Bundle?,
-    ) {
-        fab.setOnClickListener(null)
-        fab.tag = destination.id == R.id.nav_home || destination.id == R.id.nav_actions
-        when (destination.id) {
-            R.id.nav_home -> {
-                fab.setIconResource(R.drawable.ic_round_add)
-                fab.contentDescription = getString(R.string.title_apps)
-                fab.setOnClickListener { controller.navigate(R.id.nav_apps) }
-                fab.show()
+                onVisibilityChange(false)
+            }) {
+                Text(text = stringResource(R.string.action_continue))
             }
-
-            R.id.nav_actions -> {
-                fab.setIconResource(R.drawable.ic_round_add)
-                fab.contentDescription = getString(R.string.action_create_action)
-                fab.setOnClickListener {
-                    (supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment)
-                        ?.childFragmentManager
-                        ?.primaryNavigationFragment
-                        ?.let { fragment ->
-                            (fragment as? com.aistra.hail.ui.actions.ActionsFragment)?.showEditor(null)
-                        }
-                }
-                fab.show()
+        },
+        dismissButton = {
+            TextButton(onClick = { onVisibilityChange(false) }) {
+                Text(text = stringResource(android.R.string.cancel))
             }
-
-            else -> {
-                fab.hide()
-            }
-        }
-        binding.bottomNav?.isVisible = destination.id != R.id.nav_about
-        binding.navRail?.isVisible = destination.id != R.id.nav_about
-    }
+        },
+    )
 }

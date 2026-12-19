@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nothing_here">یہاں کچھ بھی نہیں ہے</string>
-    <string name="action_remove_whitelist">وائٹ لسٹ سے ہٹا دیں</string>
     <string name="action_import_app">ایپ درآمد کریں</string>
     <string name="app_name">ہیل</string>
     <string name="app_slogan">فریزڈم!</string>
@@ -17,7 +16,6 @@
     <string name="action_donate">عطیہ کریں</string>
     <string name="action_freeze">منجمد</string>
     <string name="action_unfreeze">غیر منجمد کریں</string>
-    <string name="action_deferred_task">موخر کام</string>
     <string name="action_tag_add">ٹیگ شامل کریں</string>
     <string name="action_tag_set">ٹیگ سیٹ کریں</string>
     <string name="action_import_clipboard">کلپ بورڈ سے درآمد کریں</string>
@@ -54,14 +52,6 @@
     <string name="donate_paypal">PayPal</string>
     <string name="permission_denied">اجازت نہیں دی گئی</string>
     <string name="activity_not_found">لانچ کی سرگرمی نہیں ملی</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d منٹ</item>
-        <item quantity="other">%d منٹس</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s کے بعد %1$d منٹ: %3$s</item>
-        <item quantity="other">%2$s کے بعد %1$d منٹس: %3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">‏تمام متحرک شارٹ کٹس کو صاف کریں</string>
     <string name="tile_action">ٹائل ایکشن</string>
     <string name="auto_freeze">آٹو منجمد</string>
@@ -86,7 +76,6 @@
     <string name="action_terminal">ٹرمینل</string>
     <string name="mode_dhizuku_hide">دھیزوکو - چھپائیں</string>
     <string name="mode_dhizuku_suspend">دھیزوکو - معطل کرنا</string>
-    <string name="action_whitelist">وائٹ لسٹ میں شامل کریں</string>
     <string name="action_freeze_current">کرنٹ کو منجمد کریں</string>
     <string name="action_licenses">لائسنس</string>
     <string name="action_lock">تالا</string>
@@ -94,7 +83,7 @@
     <string name="action_github">گٹ ہب</string>
     <string name="action_freeze_all">سب کو منجمد کریں</string>
     <string name="action_unfreeze_all">سب کو انجماد کریں</string>
-    <string name="action_freeze_non_whitelisted">وائٹ لسٹ میں نہ ہونے والوں کو منجمد کریں</string>
+    <string name="action_freeze_unpinned">وائٹ لسٹ میں نہ ہونے والوں کو منجمد کریں</string>
     <string name="action_translate">ترجمہ کریں</string>
     <string name="action_unfreeze_current">کرنٹ کو غیر منجمد کریں</string>
     <string name="action_lock_freeze">لاک اور منجمد کریں</string>

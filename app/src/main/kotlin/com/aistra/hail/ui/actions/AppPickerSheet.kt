@@ -7,9 +7,7 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.unit.dp
-import com.aistra.hail.ui.components.HailBottomSheet
+import com.aistra.hail.ui.components.BottomSheet
 import com.aistra.hail.ui.components.SheetOptions
 import com.aistra.hail.ui.components.animateHide
 import kotlinx.coroutines.launch
@@ -25,7 +23,7 @@ internal fun AppPickerSheet(ui: ActionsUiState) {
         )
     LaunchedEffect(Unit) { pickerSheetState.show() }
     val scope = rememberCoroutineScope()
-    HailBottomSheet(
+    BottomSheet(
         onDismissRequest = { handleAppPickerDismiss(ui) },
         options =
             SheetOptions(

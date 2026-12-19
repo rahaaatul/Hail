@@ -15,7 +15,6 @@
     <string name="action_freeze_current">Jäädytä näkyvät</string>
     <string name="action_lock">Lukitse</string>
     <string name="action_unfreeze">Sulata</string>
-    <string name="action_deferred_task">Lykätty tehtävä</string>
     <string name="action_tag_set">Aseta tunniste</string>
     <string name="action_export_clipboard">Vie Leikepöydälle</string>
     <string name="action_unfreeze_remove_home">Sulata ja Poista aloitusnäytöltä</string>
@@ -43,8 +42,6 @@
     <string name="title_customize">Mukauta</string>
     <string name="compact_icon">Kompakti kuvake</string>
     <string name="action_biometric">Biometrinen kirjautuminen</string>
-    <string name="action_whitelist">Lisää Valkolistalle</string>
-    <string name="action_remove_whitelist">Poista Valkoisesta Listasta</string>
     <string name="nothing_here">Täällä ei ole mitään</string>
     <string name="title_shortcuts">Pikanäppäimet</string>
     <string name="action_none">Ei mitään</string>
@@ -91,10 +88,6 @@
     <string name="donate_wechat_scan">Skannaa</string>
     <string name="donate_paypal">PayPal</string>
     <string name="operation_failed">Toiminto epäonnistui: %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d minuutti</item>
-        <item quantity="other">%d minuuttia</item>
-    </plurals>
     <string name="donate_liberapay">Liberapay</string>
     <string name="app_not_installed">Sovellusta ei ole asennettu</string>
     <string name="msg_selected">Valittu: %s</string>
@@ -134,15 +127,11 @@
     <string name="action_export_all">Vie kaikki</string>
     <string name="auto_freeze_delay">Jäädytysviive (minuutteja)</string>
     <string name="freeze_system_app">Järjestelmäsovellusten jäädyttäminen tai asennuksen poistaminen voi aiheuttaa laitteen käynnistyssilmukan. Varmista, että tiedät mitä olet tekemässä ja varmuuskopioi tiedot etukäteen tai käytä palautusta, joka tukee tiedostonhallintaa.</string>
-    <string name="action_freeze_non_whitelisted">Jäädytä ei-valkolistatut</string>
+    <string name="action_freeze_unpinned">Jäädytä ei-valkolistatut</string>
     <string name="action_deselect">Peruuta valinta</string>
     <string name="mode_default">Tyhjäkäynti</string>
     <string name="filter_unfrozen_apps">Ei jäädytetty</string>
     <string name="sort_by">Lajitteluperuste</string>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s %1$d minuutin kuluttua: %3$s</item>
-        <item quantity="other">%2$s %1$d minuutin kuluttua: %3$s</item>
-    </plurals>
     <string name="action_export_current">Vie näkyvä</string>
     <string name="action_freeze_tag">Jäädytä tunnus</string>
     <string name="action_unfreeze_tag">Poista jäädytys tunnuksesta</string>

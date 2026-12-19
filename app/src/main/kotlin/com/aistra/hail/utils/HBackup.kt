@@ -11,17 +11,13 @@ import com.aistra.hail.backup.BackupOptions
 import com.aistra.hail.backup.RestoreOptions
 import com.aistra.hail.backup.RestorePlan
 import com.aistra.hail.backup.SettingsBackup
-import com.aistra.hail.utils.ActionsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -352,22 +348,22 @@ private suspend fun applyApps(apps: List<JSONObject>) {
             } ?: mutableListOf(0)
         if (existing != null) {
             // Update the app in place; don't drop tracked apps absent from the archive.
-            existing.pinned = app.optBoolean(KEY_PINNED, false)
-            existing.whitelisted = app.optBoolean(KEY_WHITELISTED, false)
+            // Whitelisted is merged into pinned so an old archive's whitelisted flag still pins.
+            existing.pinned = app.optBoolean(KEY_PINNED, false) || app.optBoolean(KEY_WHITELISTED, false)
             existing.tagIdList.clear()
             existing.tagIdList.addAll(tagIdList)
         } else {
             HailData.checkedList.add(
                 AppInfo(
                     packageName = packageName,
-                    pinned = app.optBoolean(KEY_PINNED, false),
-                    whitelisted = app.optBoolean(KEY_WHITELISTED, false),
+                    pinned = app.optBoolean(KEY_PINNED, false) || app.optBoolean(KEY_WHITELISTED, false),
                     tagIdList = tagIdList,
                 ),
             )
         }
     }
     HailData.saveApps()
+    HailData.syncCheckedPackagesState()
 }
 
 private suspend fun applyTags(tags: List<JSONObject>) {
@@ -417,6 +413,7 @@ private suspend fun applySettings(settings: SettingsBackup?) {
                 settings.hasFilterUninstalledApps() to { setFilterUninstalledApps(settings.filterUninstalledApps) },
                 settings.hasBiometricLogin() to { setBiometricLogin(settings.biometricLogin) },
                 settings.hasGrayscaleIcon() to { setGrayscaleIcon(settings.grayscaleIcon) },
+                settings.hasHideSectionHeaders() to { setHideSectionHeaders(settings.hideSectionHeaders) },
                 settings.hasCompactIcon() to { setCompactIcon(settings.compactIcon) },
                 settings.hasSynthesizeAdaptiveIcons() to { setSynthesizeAdaptiveIcons(settings.synthesizeAdaptiveIcons) },
                 settings.hasFuzzySearch() to { setFuzzySearch(settings.fuzzySearch) },
