@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -18,20 +17,13 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.compose.rememberAuthenticationLauncher
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.WideNavigationRail
-import androidx.compose.material3.WideNavigationRailItem
-import androidx.compose.material3.rememberWideNavigationRailState
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldState
+import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -40,7 +32,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
@@ -115,8 +106,6 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(Unit) {
             authenticateIfNeeded()
         }
-        val isLandscape =
-            LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         val nc = rememberNavController()
         SideEffect { navController = nc }
         val backStackEntry by nc.currentBackStackEntryAsState()
@@ -133,7 +122,6 @@ class MainActivity : ComponentActivity() {
                 MainScaffold(
                     nc = nc,
                     currentRoute = currentRoute,
-                    isLandscape = isLandscape,
                     navVisible = navVisible,
                 )
                 OwnerRemoveDialog(
@@ -159,24 +147,41 @@ class MainActivity : ComponentActivity() {
     private fun MainScaffold(
         nc: NavHostController,
         currentRoute: String?,
-        isLandscape: Boolean,
         navVisible: Boolean,
     ) {
-        Scaffold(
-            contentWindowInsets = WindowInsets.safeDrawing,
-            bottomBar = {
-                if (!isLandscape && navVisible) {
-                    BottomNavigationBar(nc, currentRoute)
-                }
-            },
-        ) { padding ->
-            Row(Modifier.fillMaxSize().padding(padding)) {
-                if (isLandscape && navVisible) {
-                    NavRail(nc, currentRoute)
-                }
-                AppNavHost(nc)
-            }
+        val state = rememberNavigationSuiteScaffoldState()
+        LaunchedEffect(navVisible) {
+            if (navVisible) state.show() else state.hide()
         }
+        NavigationSuiteScaffold(
+            navigationSuiteItems = {
+                item(
+                    selected = currentRoute == "nav_home",
+                    onClick = { navigateTo(nc, "nav_home") },
+                    icon = { Icon(imageVector = AcUnit, contentDescription = null) },
+                    label = { Text(stringResource(R.string.title_home)) },
+                )
+                item(
+                    selected = currentRoute == "nav_actions",
+                    onClick = { navigateTo(nc, "nav_actions") },
+                    icon = { Icon(imageVector = AccountTree, contentDescription = null) },
+                    label = { Text(stringResource(R.string.title_actions)) },
+                )
+                item(
+                    selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
+                    onClick = { navigateTo(nc, "nav_settings") },
+                    icon = {
+                        Icon(
+                            imageVector = if (currentRoute == "nav_settings" || currentRoute == "nav_data") SettingsIcon else SettingsOutline,
+                            contentDescription = null,
+                        )
+                    },
+                    label = { Text(stringResource(R.string.title_settings)) },
+                )
+            },
+            state = state,
+            content = { AppNavHost(nc) },
+        )
     }
 
     @Composable
@@ -190,63 +195,6 @@ class MainActivity : ComponentActivity() {
                 composable("nav_data") { DataRoute() }
                 composable("nav_about") { AboutRoute() }
             }
-        }
-    }
-
-    @Composable
-    private fun BottomNavigationBar(
-        nc: NavController,
-        currentRoute: String?,
-    ) {
-        ShortNavigationBar {
-            ShortNavigationBarItem(
-                selected = currentRoute == "nav_home",
-                onClick = { navigateTo(nc, "nav_home") },
-                icon = { Icon(imageVector = AcUnit, contentDescription = null) },
-                label = { Text(stringResource(R.string.title_home)) },
-            )
-            ShortNavigationBarItem(
-                selected = currentRoute == "nav_actions",
-                onClick = { navigateTo(nc, "nav_actions") },
-                icon = { Icon(imageVector = AccountTree, contentDescription = null) },
-                label = { Text(stringResource(R.string.title_actions)) },
-            )
-            ShortNavigationBarItem(
-                selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
-                onClick = { navigateTo(nc, "nav_settings") },
-                icon = { Icon(imageVector = if (currentRoute == "nav_settings" || currentRoute == "nav_data") SettingsIcon else SettingsOutline, contentDescription = null) },
-                label = { Text(stringResource(R.string.title_settings)) },
-            )
-        }
-    }
-
-    @Composable
-    private fun NavRail(
-        nc: NavController,
-        currentRoute: String?,
-    ) {
-        WideNavigationRail(state = rememberWideNavigationRailState()) {
-            WideNavigationRailItem(
-                selected = currentRoute == "nav_home",
-                onClick = { navigateTo(nc, "nav_home") },
-                icon = { Icon(imageVector = AcUnit, contentDescription = null) },
-                label = { Text(stringResource(R.string.title_home)) },
-                railExpanded = false,
-            )
-            WideNavigationRailItem(
-                selected = currentRoute == "nav_actions",
-                onClick = { navigateTo(nc, "nav_actions") },
-                icon = { Icon(imageVector = AccountTree, contentDescription = null) },
-                label = { Text(stringResource(R.string.title_actions)) },
-                railExpanded = false,
-            )
-            WideNavigationRailItem(
-                selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
-                onClick = { navigateTo(nc, "nav_settings") },
-                icon = { Icon(imageVector = if (currentRoute == "nav_settings" || currentRoute == "nav_data") SettingsIcon else SettingsOutline, contentDescription = null) },
-                label = { Text(stringResource(R.string.title_settings)) },
-                railExpanded = false,
-            )
         }
     }
 
