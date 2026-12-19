@@ -24,13 +24,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailItem
+import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -197,20 +198,20 @@ class MainActivity : ComponentActivity() {
         nc: NavController,
         currentRoute: String?,
     ) {
-        NavigationBar {
-            NavigationBarItem(
+        ShortNavigationBar {
+            ShortNavigationBarItem(
                 selected = currentRoute == "nav_home",
                 onClick = { navigateTo(nc, "nav_home") },
                 icon = { Icon(imageVector = AcUnit, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_home)) },
             )
-            NavigationBarItem(
+            ShortNavigationBarItem(
                 selected = currentRoute == "nav_actions",
                 onClick = { navigateTo(nc, "nav_actions") },
                 icon = { Icon(imageVector = AccountTree, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_actions)) },
             )
-            NavigationBarItem(
+            ShortNavigationBarItem(
                 selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                 onClick = { navigateTo(nc, "nav_settings") },
                 icon = { Icon(imageVector = if (currentRoute == "nav_settings" || currentRoute == "nav_data") SettingsIcon else SettingsOutline, contentDescription = null) },
@@ -224,24 +225,27 @@ class MainActivity : ComponentActivity() {
         nc: NavController,
         currentRoute: String?,
     ) {
-        NavigationRail {
-            NavigationRailItem(
+        WideNavigationRail(state = rememberWideNavigationRailState()) {
+            WideNavigationRailItem(
                 selected = currentRoute == "nav_home",
                 onClick = { navigateTo(nc, "nav_home") },
                 icon = { Icon(imageVector = AcUnit, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_home)) },
+                railExpanded = false,
             )
-            NavigationRailItem(
+            WideNavigationRailItem(
                 selected = currentRoute == "nav_actions",
                 onClick = { navigateTo(nc, "nav_actions") },
                 icon = { Icon(imageVector = AccountTree, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_actions)) },
+                railExpanded = false,
             )
-            NavigationRailItem(
+            WideNavigationRailItem(
                 selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
                 onClick = { navigateTo(nc, "nav_settings") },
                 icon = { Icon(imageVector = if (currentRoute == "nav_settings" || currentRoute == "nav_data") SettingsIcon else SettingsOutline, contentDescription = null) },
                 label = { Text(stringResource(R.string.title_settings)) },
+                railExpanded = false,
             )
         }
     }

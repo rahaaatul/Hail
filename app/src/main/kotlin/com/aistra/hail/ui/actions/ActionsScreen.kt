@@ -14,14 +14,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
@@ -50,8 +52,12 @@ fun ActionsScreen(
         modifier = Modifier.fillMaxSize(),
         topBar = { AppBar(title = { Text(text = stringResource(R.string.title_actions)) }) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { callbacks.onEdit(null) }) {
-                Icon(imageVector = Add, contentDescription = stringResource(R.string.title_actions))
+            MediumFloatingActionButton(onClick = { callbacks.onEdit(null) }) {
+                Icon(
+                    imageVector = Add,
+                    contentDescription = stringResource(R.string.title_actions),
+                    modifier = Modifier.size(FloatingActionButtonDefaults.MediumIconSize),
+                )
             }
         },
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),

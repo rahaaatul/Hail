@@ -19,20 +19,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MultiChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonColors
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +44,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.aistra.hail.R
 import com.aistra.hail.app.HailData
 import com.aistra.hail.app.HailSettings
@@ -61,7 +56,7 @@ import kotlinx.coroutines.withContext
 /**
  * Filter bottom sheet content, rendered inside a Material 3 [ModalBottomSheet].
  *
- * Type section uses shared-edge segment buttons (System|User, multi-select, at least one
+ * Type section uses a connected toggle button group (System|User, multi-select, at least one
  * selected). Status section uses multi-select filter chips (Running|Disabled|Suspended|
  * Hidden|Stopped); the last selected filter in each section cannot be unselected.
  * Tapping any filter re-filters the already-loaded app list immediately; the caller
@@ -233,43 +228,35 @@ private fun TypeSection(onFilterChanged: () -> Unit) {
 
     SectionTitle(text = stringResource(R.string.filter_apps_type), icon = Widgets)
 
-    MultiChoiceSegmentedButtonRow(
+    Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = dimensionResource(R.dimen.space300), vertical = dimensionResource(R.dimen.space50)),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        SegmentedButton(
+        ToggleButton(
             checked = filters[HailData.FILTER_SYSTEM_APPS] ?: false,
             onCheckedChange = {
                 toggleFilter(filters, HailData.FILTER_SYSTEM_APPS, onFilterChanged)
             },
-            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-            icon = {},
-            label = { Text(text = stringResource(R.string.filter_system_apps)) },
-            colors = segmentedColors(),
-        )
-        SegmentedButton(
+            shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(text = stringResource(R.string.filter_system_apps))
+        }
+        ToggleButton(
             checked = filters[HailData.FILTER_USER_APPS] ?: false,
             onCheckedChange = {
                 toggleFilter(filters, HailData.FILTER_USER_APPS, onFilterChanged)
             },
-            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-            icon = {},
-            label = { Text(text = stringResource(R.string.filter_user_apps)) },
-            colors = segmentedColors(),
-        )
+            shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(text = stringResource(R.string.filter_user_apps))
+        }
     }
 }
-
-@Composable
-private fun segmentedColors(): SegmentedButtonColors =
-    SegmentedButtonDefaults.colors(
-        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-        inactiveContentColor = MaterialTheme.colorScheme.onSurface,
-    )
 
 @Composable
 private fun StatusSection(onFilterChanged: () -> Unit) {
@@ -287,19 +274,17 @@ private fun StatusSection(onFilterChanged: () -> Unit) {
 
     SectionTitle(text = stringResource(R.string.filter_freeze_state), icon = CheckCircle)
 
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.space300), vertical = dimensionResource(R.dimen.space50)),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space100)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space100)),
-        ) {
-            StatusFilters.forEach { (labelRes, filter) ->
-                StatusChip(
-                    label = stringResource(labelRes),
-                    selected = filters[filter] ?: false,
-                    onClick = { toggleFilter(filters, filter, onFilterChanged) },
-                )
-            }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimensionResource(R.dimen.space300), vertical = dimensionResource(R.dimen.space50)),
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space100)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space100)),
+    ) {
+        StatusFilters.forEach { (labelRes, filter) ->
+            StatusChip(
+                label = stringResource(labelRes),
+                selected = filters[filter] ?: false,
+                onClick = { toggleFilter(filters, filter, onFilterChanged) },
+            )
         }
     }
 }
@@ -380,6 +365,7 @@ private fun StatusChip(
         selected = selected,
         onClick = onClick,
         label = { Text(text = label) },
+        shapes = FilterChipDefaults.shapes(),
         colors =
             FilterChipDefaults.filterChipColors(
                 containerColor = Color.Transparent,
