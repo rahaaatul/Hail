@@ -382,10 +382,24 @@ private fun uninstallApp(
 
         pkg == app.packageName -> {
             when {
-                HPolicy.isDeviceOwnerActive -> activity.ownerRemoveDialog()
-                HPolicy.isProfileOwner -> HPolicy.removeProfileOwner()
-                HPolicy.isAdminActive -> HPolicy.removeActiveAdmin()
-                else -> onShowUninstallDialog(name, pkg)
+                HPolicy.isDeviceOwnerActive -> {
+                    androidx.lifecycle
+                        .ViewModelProvider(activity)
+                        .get(com.aistra.hail.ui.main.MainViewModel::class.java)
+                        .ownerRemoveDialog()
+                }
+
+                HPolicy.isProfileOwner -> {
+                    HPolicy.removeProfileOwner()
+                }
+
+                HPolicy.isAdminActive -> {
+                    HPolicy.removeActiveAdmin()
+                }
+
+                else -> {
+                    onShowUninstallDialog(name, pkg)
+                }
             }
         }
 
