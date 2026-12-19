@@ -33,9 +33,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavOptions
@@ -65,9 +68,6 @@ import androidx.compose.material3.AlertDialog as ComposeAlertDialog
 import com.aistra.hail.ui.icons.Settings as SettingsIcon
 
 class MainActivity : ComponentActivity() {
-    var navController: NavController? = null
-    private var authLauncher: androidx.biometric.AuthenticationResultLauncher? = null
-
     private var isAuthenticated by mutableStateOf(false)
     private var isPromptShowing by mutableStateOf(false)
     private var biometricUnavailableVisible by mutableStateOf(false)
@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun AppContent() {
+        val lifecycleOwner = LocalLifecycleOwner.current
         val launcher =
             rememberAuthenticationLauncher { result ->
                 isPromptShowing = false
@@ -104,12 +105,11 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-        authLauncher = launcher
         LaunchedEffect(Unit) {
-            authenticateIfNeeded()
+            authenticateIfNeeded(launcher)
         }
+        ObserveResume(lifecycleOwner, launcher)
         val nc = rememberNavController()
-        SideEffect { navController = nc }
         val backStackEntry by nc.currentBackStackEntryAsState()
         val currentRoute = backStackEntry?.destination?.route
         val navVisible = currentRoute != "nav_about"
@@ -142,6 +142,23 @@ class MainActivity : ComponentActivity() {
                     openBiometricSettings()
                 },
             )
+        }
+    }
+
+    @Composable
+    private fun ObserveResume(
+        lifecycleOwner: androidx.lifecycle.LifecycleOwner,
+        launcher: androidx.biometric.AuthenticationResultLauncher?,
+    ) {
+        DisposableEffect(lifecycleOwner) {
+            val observer =
+                LifecycleEventObserver { _, event ->
+                    if (event == Lifecycle.Event.ON_RESUME) {
+                        authenticateIfNeeded(launcher)
+                    }
+                }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
         }
     }
 
@@ -193,7 +210,7 @@ class MainActivity : ComponentActivity() {
                 composable("nav_home") { HomeRoute(navController = nc) }
                 composable("nav_actions") { ActionsRoute() }
                 composable("nav_apps") { AppsRoute() }
-                composable("nav_settings") { SettingsRoute() }
+                composable("nav_settings") { SettingsRoute(nc) }
                 composable("nav_data") { DataRoute() }
                 composable("nav_about") { AboutRoute() }
             }
@@ -223,13 +240,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        authenticateIfNeeded()
     }
 
-    private fun authenticateIfNeeded() {
+    private fun authenticateIfNeeded(launcher: androidx.biometric.AuthenticationResultLauncher?) {
         if (isAuthenticated || isPromptShowing || !HailSettings.biometricLogin) return
 
-        val launcher = authLauncher ?: return
+        val l = launcher ?: return
 
         val biometricManager = BiometricManager.from(this)
         val strongResult = biometricManager.canAuthenticate(BIOMETRIC_STRONG)
@@ -254,7 +270,7 @@ class MainActivity : ComponentActivity() {
                         setSubtitle(getString(R.string.msg_biometric))
                     }
                 }
-            launcher.launch(request)
+            l.launch(request)
         } else {
             showBiometricUnavailableDialog()
         }

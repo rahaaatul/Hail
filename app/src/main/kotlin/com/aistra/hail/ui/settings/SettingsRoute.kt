@@ -137,7 +137,7 @@ private data class SettingsCallbacks(
 )
 
 @Composable
-fun SettingsRoute() {
+fun SettingsRoute(navController: androidx.navigation.NavController? = null) {
     val context = LocalContext.current
     val mainActivity = context as? MainActivity
 
@@ -181,7 +181,7 @@ fun SettingsRoute() {
                         onWorkingModeChange = onWorkingModeChange,
                         showTerminalDialog = dialogState::openTerminal,
                         onOwnerRemoveDialog = { mainActivity?.ownerRemoveDialog() },
-                        navController = mainActivity?.navController,
+                        navController = navController,
                     ),
             )
         }
