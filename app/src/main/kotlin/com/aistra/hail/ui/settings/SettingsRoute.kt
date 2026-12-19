@@ -37,6 +37,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -286,43 +287,98 @@ private fun SettingsScreen(
             Log.d("SettingsRecompose", "SettingsScreen recomposed")
         }
     }
-    val iconPackValues by state.iconPackValuesState
+    val context = LocalContext.current
     val settingsState = HailSettings.settingsData.collectAsState()
+    val prefs = rememberSettingsPreferenceStates(settingsState, context)
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        generalSettings(callbacks, prefs, context)
+        appearanceSettings(state, prefs, context)
+        searchAndShortcutSettings(prefs, context)
+        autoFreezeSettings(prefs)
+        shortcutSettings(state, prefs, context)
+        cacheSettings(state, context)
+    }
+    SettingsBackupDialogs(state, context)
+}
 
-    val workingMode = rememberSettingState(settingsState, SettingsData::workingMode) { HailSettings.workingMode = it }
-    val biometricLogin =
+private class SettingsPreferenceStates {
+    lateinit var workingMode: MutableState<String>
+    lateinit var biometricLogin: MutableState<Boolean>
+    lateinit var appTheme: MutableState<String>
+    lateinit var iconPack: MutableState<String>
+    lateinit var grayscaleIcon: MutableState<Boolean>
+    lateinit var hideSectionHeaders: MutableState<Boolean>
+    lateinit var compactIcon: MutableState<Boolean>
+    lateinit var synthesizeAdaptiveIcons: MutableState<Boolean>
+    lateinit var homeFontSize: MutableState<Int>
+    lateinit var fuzzySearch: MutableState<Boolean>
+    lateinit var nineKeySearch: MutableState<Boolean>
+    lateinit var tileAction: MutableState<String>
+    lateinit var autoFreezeAfterLock: MutableState<Boolean>
+    lateinit var autoFreezeDelay: MutableState<Int>
+    lateinit var skipWhileCharging: MutableState<Boolean>
+    lateinit var skipForegroundApp: MutableState<Boolean>
+    lateinit var skipNotifyingApp: MutableState<Boolean>
+    lateinit var dynamicShortcutAction: MutableState<String>
+}
+
+@Composable
+private fun rememberSettingsPreferenceStates(
+    settingsState: State<SettingsData>,
+    context: Context,
+): SettingsPreferenceStates {
+    val prefs = remember { SettingsPreferenceStates() }
+    rememberGeneralPreferenceStates(prefs, settingsState)
+    rememberAutoFreezePreferenceStates(prefs, settingsState, context)
+    return prefs
+}
+
+@Composable
+private fun rememberGeneralPreferenceStates(
+    prefs: SettingsPreferenceStates,
+    settingsState: State<SettingsData>,
+) {
+    prefs.workingMode = rememberSettingState(settingsState, SettingsData::workingMode) { HailSettings.workingMode = it }
+    prefs.biometricLogin =
         rememberSettingState(settingsState, SettingsData::biometricLogin) { value ->
             HailSettings.biometricLogin = value
             if (value) resetDynamicShortcuts()
         }
-    val appTheme =
+    prefs.appTheme =
         rememberSettingState(settingsState, SettingsData::appTheme) { value ->
             HailSettings.appTheme = value
             app.setAppTheme(value)
         }
-    val iconPack =
+    prefs.iconPack =
         rememberSettingState(settingsState, SettingsData::iconPack) { value ->
             HailSettings.iconPack = value
             AppIconCache.clear()
         }
-    val grayscaleIcon = rememberSettingState(settingsState, SettingsData::grayscaleIcon) { HailSettings.grayscaleIcon = it }
-    val hideSectionHeaders = rememberSettingState(settingsState, SettingsData::hideSectionHeaders) { HailSettings.hideSectionHeaders = it }
-    val compactIcon = rememberSettingState(settingsState, SettingsData::compactIcon) { HailSettings.compactIcon = it }
-    val synthesizeAdaptiveIcons =
+    prefs.grayscaleIcon = rememberSettingState(settingsState, SettingsData::grayscaleIcon) { HailSettings.grayscaleIcon = it }
+    prefs.hideSectionHeaders = rememberSettingState(settingsState, SettingsData::hideSectionHeaders) { HailSettings.hideSectionHeaders = it }
+    prefs.compactIcon = rememberSettingState(settingsState, SettingsData::compactIcon) { HailSettings.compactIcon = it }
+    prefs.synthesizeAdaptiveIcons =
         rememberSettingState(settingsState, SettingsData::synthesizeAdaptiveIcons) { HailSettings.synthesizeAdaptiveIcons = it }
-    val homeFontSize = rememberSettingState(settingsState, SettingsData::homeFontSize) { HailSettings.homeFontSize = it }
-    val fuzzySearch = rememberSettingState(settingsState, SettingsData::fuzzySearch) { HailSettings.fuzzySearch = it }
-    val nineKeySearch = rememberSettingState(settingsState, SettingsData::nineKeySearch) { HailSettings.nineKeySearch = it }
-    val tileAction = rememberSettingState(settingsState, SettingsData::tileAction) { HailSettings.tileAction = it }
-    val autoFreezeAfterLock =
+    prefs.homeFontSize = rememberSettingState(settingsState, SettingsData::homeFontSize) { HailSettings.homeFontSize = it }
+    prefs.fuzzySearch = rememberSettingState(settingsState, SettingsData::fuzzySearch) { HailSettings.fuzzySearch = it }
+    prefs.nineKeySearch = rememberSettingState(settingsState, SettingsData::nineKeySearch) { HailSettings.nineKeySearch = it }
+    prefs.tileAction = rememberSettingState(settingsState, SettingsData::tileAction) { HailSettings.tileAction = it }
+}
+
+@Composable
+private fun rememberAutoFreezePreferenceStates(
+    prefs: SettingsPreferenceStates,
+    settingsState: State<SettingsData>,
+    context: Context,
+) {
+    prefs.autoFreezeAfterLock =
         rememberSettingState(settingsState, SettingsData::autoFreezeAfterLock) { value ->
             HailSettings.autoFreezeAfterLock = value
             app.setAutoFreezeService(value)
         }
-    val autoFreezeDelay = rememberSettingState(settingsState, SettingsData::autoFreezeDelay) { HailSettings.autoFreezeDelay = it }
-    val skipWhileCharging = rememberSettingState(settingsState, SettingsData::skipWhileCharging) { HailSettings.skipWhileCharging = it }
-    val context = LocalContext.current
-    val skipForegroundApp =
+    prefs.autoFreezeDelay = rememberSettingState(settingsState, SettingsData::autoFreezeDelay) { HailSettings.autoFreezeDelay = it }
+    prefs.skipWhileCharging = rememberSettingState(settingsState, SettingsData::skipWhileCharging) { HailSettings.skipWhileCharging = it }
+    prefs.skipForegroundApp =
         rememberSettingState(settingsState, SettingsData::skipForegroundApp) { value ->
             if (value && !HSystem.checkOpUsageStats(context)) {
                 context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -330,7 +386,7 @@ private fun SettingsScreen(
                 HailSettings.skipForegroundApp = value
             }
         }
-    val skipNotifyingApp =
+    prefs.skipNotifyingApp =
         rememberSettingState(settingsState, SettingsData::skipNotifyingApp) { value ->
             val isGranted =
                 NotificationManagerCompat
@@ -343,176 +399,25 @@ private fun SettingsScreen(
                 HailSettings.skipNotifyingApp = value
             }
         }
-    val dynamicShortcutAction =
+    prefs.dynamicShortcutAction =
         rememberSettingState(settingsState, SettingsData::dynamicShortcutAction) { value ->
             HailSettings.dynamicShortcutAction = value
             HShortcuts.removeAllDynamicShortcuts()
             HShortcuts.addDynamicShortcutAction(value)
         }
+}
 
+@Composable
+private fun SettingsBackupDialogs(
+    state: SettingsState,
+    context: Context,
+) {
     var showBackupDialog by remember { mutableStateOf(false) }
-    val restoreState by viewModel.restoreState.collectAsStateWithLifecycle()
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        listPreference(
-            state = workingMode,
-            onValueChange = callbacks.onWorkingModeChange,
-            entries = options(context, HailData.WORKING_MODE_VALUES, R.array.working_mode_entries, ListPreferenceType.ALERT_DIALOG),
-            titleId = R.string.working_mode,
-            icon = Adb,
-        )
-        switchPreference(
-            state = biometricLogin,
-            titleId = R.string.action_biometric,
-            icon = Fingerprint,
-        )
-        preference(
-            key = "data",
-            title = { Text(text = stringResource(R.string.action_data)) },
-            summary = { Text(text = stringResource(R.string.summary_data)) },
-            icon = { Icon(imageVector = Storage, contentDescription = null) },
-            onClick = {
-                callbacks.navController?.navigate("nav_data")
-            },
-        )
-        horizontalDivider()
-        preferenceCategory(key = "customize", title = { Text(text = stringResource(R.string.title_customize)) })
-        listPreference(
-            state = appTheme,
-            entries = options(context, HailData.APP_THEME_VALUES, R.array.app_theme_entries),
-            titleId = R.string.app_theme,
-            icon = DarkMode,
-        )
-        listPreference(
-            state = iconPack,
-            entries = ListEntries(iconPackValues, iconPackValues.associateWith { iconPackName(it, state.iconPackNamesState.value) }),
-            titleId = R.string.icon_pack,
-            icon = Palette,
-        )
-        switchPreference(
-            state = grayscaleIcon,
-            titleId = R.string.grayscale_icon,
-            icon = FilterBAndW,
-        )
-        switchPreference(
-            state = hideSectionHeaders,
-            titleId = R.string.hide_section_headers,
-            icon = DashboardCustomize,
-        )
-        switchPreference(
-            state = compactIcon,
-            titleId = R.string.compact_icon,
-            icon = Apps,
-        )
-        switchPreference(
-            state = synthesizeAdaptiveIcons,
-            titleId = R.string.synthesize_adaptive_icons,
-            icon = Layers,
-        )
-        sliderPreference(
-            state = homeFontSize,
-            titleId = R.string.home_font_size,
-            range = 11..16,
-            icon = TextFields,
-        )
-        switchPreference(
-            state = fuzzySearch,
-            titleId = R.string.fuzzy_search,
-            icon = ManageSearch,
-        )
-        switchPreference(
-            state = nineKeySearch,
-            titleId = R.string.nine_key,
-            icon = Dialpad,
-        )
-        listPreference(
-            state = tileAction,
-            entries = options(context, HailData.TILE_ACTION_VALUES, R.array.tile_action_entries),
-            titleId = R.string.tile_action,
-            icon = DashboardCustomize,
-        )
-        horizontalDivider()
-        preferenceCategory(key = "auto_freeze", title = { Text(text = stringResource(R.string.auto_freeze)) })
-        switchPreference(
-            state = autoFreezeAfterLock,
-            titleId = R.string.auto_freeze_after_lock,
-            icon = ScreenLockPortrait,
-        )
-        sliderPreference(
-            state = autoFreezeDelay,
-            titleId = R.string.auto_freeze_delay,
-            range = 0..30,
-            enabled = autoFreezeAfterLock.value,
-            icon = LockClock,
-        )
-        switchPreference(
-            state = skipWhileCharging,
-            titleId = R.string.skip_while_charging,
-            enabled = autoFreezeAfterLock.value,
-            icon = BatteryChargingFull,
-        )
-        switchPreference(
-            state = skipForegroundApp,
-            titleId = R.string.skip_foreground_app,
-            enabled = autoFreezeAfterLock.value,
-            icon = Android,
-        )
-        switchPreference(
-            state = skipNotifyingApp,
-            titleId = R.string.skip_notifying_app,
-            enabled = autoFreezeAfterLock.value,
-            icon = NotificationsActive,
-        )
-        horizontalDivider()
-        preferenceCategory(key = "shortcuts", title = { Text(text = stringResource(R.string.title_shortcuts)) })
-        preference(
-            key = "add_pin_shortcut",
-            title = { Text(text = stringResource(R.string.action_add_pin_shortcut)) },
-            icon = {
-                Icon(
-                    imageVector = Shortcut,
-                    contentDescription = null,
-                    modifier =
-                        Modifier.scale(
-                            scaleX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f,
-                            scaleY = 1f,
-                        ),
-                )
-            },
-            onClick = { state.dialogs.showPinShortcutDialog = true },
-        )
-        listPreference(
-            state = dynamicShortcutAction,
-            entries = options(context, HailData.DYNAMIC_SHORTCUT_ACTIONS, R.array.dynamic_shortcut_entries),
-            titleId = R.string.dynamic_shortcut_action,
-            icon = AppShortcut,
-        )
-        preference(
-            key = "clear_dynamic_shortcuts",
-            title = { Text(text = stringResource(R.string.action_clear_dynamic_shortcuts)) },
-            icon = { Icon(imageVector = CleaningServices, contentDescription = null) },
-            onClick = ::resetDynamicShortcuts,
-        )
-        horizontalDivider()
-        preferenceCategory(key = "cache", title = { Text(text = stringResource(R.string.title_cache)) })
-        preference(
-            key = "rebuild_cache",
-            title = { Text(text = stringResource(R.string.action_rebuild_cache)) },
-            summary = { Text(text = stringResource(R.string.summary_rebuild_cache)) },
-            icon = { Icon(imageVector = DeleteSweep, contentDescription = null) },
-            onClick = { state.dialogs.showRebuildCacheDialog = true },
-        )
-        preference(
-            key = "background_activity",
-            title = { Text(text = stringResource(R.string.allow_background_activity)) },
-            summary = { Text(text = stringResource(R.string.summary_background_activity)) },
-            icon = { Icon(imageVector = BatterySaver, contentDescription = null) },
-            onClick = { requestBackgroundActivity(context) },
-        )
-    }
+    val restoreState by state.viewModel.restoreState.collectAsStateWithLifecycle()
     if (showBackupDialog) {
         BackupDialog(
             onDismissRequest = { showBackupDialog = false },
-            viewModel = viewModel,
+            viewModel = state.viewModel,
             onCreateBackupClick = {
                 showBackupDialog = false
                 val appName = app.getString(R.string.app_name).lowercase()
@@ -529,11 +434,201 @@ private fun SettingsScreen(
     }
     if (restoreState.fileName != null) {
         RestoreDialog(
-            onDismissRequest = viewModel::clearStagedArchive,
-            viewModel = viewModel,
-            onRestoreConfirmed = viewModel::onRestoreConfirmed,
+            onDismissRequest = state.viewModel::clearStagedArchive,
+            viewModel = state.viewModel,
+            onRestoreConfirmed = state.viewModel::onRestoreConfirmed,
         )
     }
+}
+
+private fun LazyListScope.generalSettings(
+    callbacks: SettingsCallbacks,
+    prefs: SettingsPreferenceStates,
+    context: Context,
+) {
+    listPreference(
+        state = prefs.workingMode,
+        onValueChange = callbacks.onWorkingModeChange,
+        entries = options(context, HailData.WORKING_MODE_VALUES, R.array.working_mode_entries, ListPreferenceType.ALERT_DIALOG),
+        titleId = R.string.working_mode,
+        icon = Adb,
+    )
+    switchPreference(
+        state = prefs.biometricLogin,
+        titleId = R.string.action_biometric,
+        icon = Fingerprint,
+    )
+    preference(
+        key = "data",
+        title = { Text(text = stringResource(R.string.action_data)) },
+        summary = { Text(text = stringResource(R.string.summary_data)) },
+        icon = { Icon(imageVector = Storage, contentDescription = null) },
+        onClick = { callbacks.navController?.navigate("nav_data") },
+    )
+}
+
+private fun LazyListScope.appearanceSettings(
+    state: SettingsState,
+    prefs: SettingsPreferenceStates,
+    context: Context,
+) {
+    val iconPackValues by state.iconPackValuesState
+    horizontalDivider()
+    preferenceCategory(key = "customize", title = { Text(text = stringResource(R.string.title_customize)) })
+    listPreference(
+        state = prefs.appTheme,
+        entries = options(context, HailData.APP_THEME_VALUES, R.array.app_theme_entries),
+        titleId = R.string.app_theme,
+        icon = DarkMode,
+    )
+    listPreference(
+        state = prefs.iconPack,
+        entries = ListEntries(iconPackValues, iconPackValues.associateWith { iconPackName(it, state.iconPackNamesState.value) }),
+        titleId = R.string.icon_pack,
+        icon = Palette,
+    )
+    switchPreference(
+        state = prefs.grayscaleIcon,
+        titleId = R.string.grayscale_icon,
+        icon = FilterBAndW,
+    )
+    switchPreference(
+        state = prefs.hideSectionHeaders,
+        titleId = R.string.hide_section_headers,
+        icon = DashboardCustomize,
+    )
+    switchPreference(
+        state = prefs.compactIcon,
+        titleId = R.string.compact_icon,
+        icon = Apps,
+    )
+    switchPreference(
+        state = prefs.synthesizeAdaptiveIcons,
+        titleId = R.string.synthesize_adaptive_icons,
+        icon = Layers,
+    )
+    sliderPreference(
+        state = prefs.homeFontSize,
+        titleId = R.string.home_font_size,
+        range = 11..16,
+        icon = TextFields,
+    )
+}
+
+private fun LazyListScope.searchAndShortcutSettings(
+    prefs: SettingsPreferenceStates,
+    context: Context,
+) {
+    switchPreference(
+        state = prefs.fuzzySearch,
+        titleId = R.string.fuzzy_search,
+        icon = ManageSearch,
+    )
+    switchPreference(
+        state = prefs.nineKeySearch,
+        titleId = R.string.nine_key,
+        icon = Dialpad,
+    )
+    listPreference(
+        state = prefs.tileAction,
+        entries = options(context, HailData.TILE_ACTION_VALUES, R.array.tile_action_entries),
+        titleId = R.string.tile_action,
+        icon = DashboardCustomize,
+    )
+}
+
+private fun LazyListScope.autoFreezeSettings(prefs: SettingsPreferenceStates) {
+    horizontalDivider()
+    preferenceCategory(key = "auto_freeze", title = { Text(text = stringResource(R.string.auto_freeze)) })
+    switchPreference(
+        state = prefs.autoFreezeAfterLock,
+        titleId = R.string.auto_freeze_after_lock,
+        icon = ScreenLockPortrait,
+    )
+    sliderPreference(
+        state = prefs.autoFreezeDelay,
+        titleId = R.string.auto_freeze_delay,
+        range = 0..30,
+        enabled = prefs.autoFreezeAfterLock.value,
+        icon = LockClock,
+    )
+    switchPreference(
+        state = prefs.skipWhileCharging,
+        titleId = R.string.skip_while_charging,
+        enabled = prefs.autoFreezeAfterLock.value,
+        icon = BatteryChargingFull,
+    )
+    switchPreference(
+        state = prefs.skipForegroundApp,
+        titleId = R.string.skip_foreground_app,
+        enabled = prefs.autoFreezeAfterLock.value,
+        icon = Android,
+    )
+    switchPreference(
+        state = prefs.skipNotifyingApp,
+        titleId = R.string.skip_notifying_app,
+        enabled = prefs.autoFreezeAfterLock.value,
+        icon = NotificationsActive,
+    )
+}
+
+private fun LazyListScope.shortcutSettings(
+    state: SettingsState,
+    prefs: SettingsPreferenceStates,
+    context: Context,
+) {
+    horizontalDivider()
+    preferenceCategory(key = "shortcuts", title = { Text(text = stringResource(R.string.title_shortcuts)) })
+    preference(
+        key = "add_pin_shortcut",
+        title = { Text(text = stringResource(R.string.action_add_pin_shortcut)) },
+        icon = {
+            Icon(
+                imageVector = Shortcut,
+                contentDescription = null,
+                modifier =
+                    Modifier.scale(
+                        scaleX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f,
+                        scaleY = 1f,
+                    ),
+            )
+        },
+        onClick = { state.dialogs.showPinShortcutDialog = true },
+    )
+    listPreference(
+        state = prefs.dynamicShortcutAction,
+        entries = options(context, HailData.DYNAMIC_SHORTCUT_ACTIONS, R.array.dynamic_shortcut_entries),
+        titleId = R.string.dynamic_shortcut_action,
+        icon = AppShortcut,
+    )
+    preference(
+        key = "clear_dynamic_shortcuts",
+        title = { Text(text = stringResource(R.string.action_clear_dynamic_shortcuts)) },
+        icon = { Icon(imageVector = CleaningServices, contentDescription = null) },
+        onClick = ::resetDynamicShortcuts,
+    )
+}
+
+private fun LazyListScope.cacheSettings(
+    state: SettingsState,
+    context: Context,
+) {
+    horizontalDivider()
+    preferenceCategory(key = "cache", title = { Text(text = stringResource(R.string.title_cache)) })
+    preference(
+        key = "rebuild_cache",
+        title = { Text(text = stringResource(R.string.action_rebuild_cache)) },
+        summary = { Text(text = stringResource(R.string.summary_rebuild_cache)) },
+        icon = { Icon(imageVector = DeleteSweep, contentDescription = null) },
+        onClick = { state.dialogs.showRebuildCacheDialog = true },
+    )
+    preference(
+        key = "background_activity",
+        title = { Text(text = stringResource(R.string.allow_background_activity)) },
+        summary = { Text(text = stringResource(R.string.summary_background_activity)) },
+        icon = { Icon(imageVector = BatterySaver, contentDescription = null) },
+        onClick = { requestBackgroundActivity(context) },
+    )
 }
 
 private fun LazyListScope.horizontalDivider() = item { HorizontalDivider() }

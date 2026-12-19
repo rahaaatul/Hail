@@ -8,7 +8,6 @@
     <ID>LongMethod:AboutFragment.kt$AboutFragment$@Composable private fun AboutScreen(installTime: Long)</ID>
     <ID>LongMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
     <ID>LongMethod:HShizuku.kt$HShizuku$fun setAppSuspended( packageName: String, suspended: Boolean, ): Boolean</ID>
-    <ID>LongMethod:SettingsRoute.kt$@Composable private fun SettingsScreen( state: SettingsState, callbacks: SettingsCallbacks, )</ID>
     <ID>LongParameterList:InsetsExtensions.kt$( isRtl: Boolean, start: Boolean = false, top: Boolean = false, end: Boolean = false, bottom: Boolean = false, horizontal: Boolean = false, vertical: Boolean = false, animated: Boolean = false, )</ID>
     <ID>MagicNumber:AboutFragment.kt$AboutFragment$3</ID>
     <ID>MagicNumber:AboutFragment.kt$AboutFragment$4</ID>
