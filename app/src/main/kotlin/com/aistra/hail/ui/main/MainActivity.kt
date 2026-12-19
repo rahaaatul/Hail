@@ -45,7 +45,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
-import androidx.fragment.compose.AndroidFragment
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavOptions
@@ -57,7 +56,7 @@ import com.aistra.hail.HailApp
 import com.aistra.hail.R
 import com.aistra.hail.app.BiometricGate
 import com.aistra.hail.app.HailSettings
-import com.aistra.hail.ui.about.AboutFragment
+import com.aistra.hail.ui.about.AboutRoute
 import com.aistra.hail.ui.actions.ActionsRoute
 import com.aistra.hail.ui.actions.ActionsUiState
 import com.aistra.hail.ui.apps.AppsRoute
@@ -178,7 +177,7 @@ class MainActivity : AppCompatActivity() {
                 composable("nav_apps") { AppsRoute() }
                 composable("nav_settings") { SettingsRoute() }
                 composable("nav_data") { DataRoute() }
-                composable("nav_about") { AndroidFragment<AboutFragment>() }
+                composable("nav_about") { AboutRoute() }
             }
         }
     }
