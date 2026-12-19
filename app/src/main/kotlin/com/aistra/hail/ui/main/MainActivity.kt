@@ -49,7 +49,6 @@ import com.aistra.hail.app.BiometricGate
 import com.aistra.hail.app.HailSettings
 import com.aistra.hail.ui.about.AboutRoute
 import com.aistra.hail.ui.actions.ActionsRoute
-import com.aistra.hail.ui.actions.ActionsUiState
 import com.aistra.hail.ui.apps.AppsRoute
 import com.aistra.hail.ui.apps.AppsUiState
 import com.aistra.hail.ui.home.HomeRoute
@@ -73,7 +72,6 @@ class MainActivity : ComponentActivity() {
     private var isPromptShowing by mutableStateOf(false)
     private var biometricUnavailableVisible by mutableStateOf(false)
 
-    val actionsUi = ActionsUiState()
     val appsUi = AppsUiState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
