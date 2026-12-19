@@ -66,7 +66,7 @@ import com.aistra.hail.ui.home.HomeRoute
 import com.aistra.hail.ui.icons.AcUnit
 import com.aistra.hail.ui.icons.AccountTree
 import com.aistra.hail.ui.icons.SettingsOutline
-import com.aistra.hail.ui.settings.DataFragment
+import com.aistra.hail.ui.settings.DataRoute
 import com.aistra.hail.ui.settings.SettingsRoute
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.HPolicy
@@ -177,7 +177,7 @@ class MainActivity : AppCompatActivity() {
                 composable("nav_actions") { ActionsRoute() }
                 composable("nav_apps") { AppsRoute() }
                 composable("nav_settings") { SettingsRoute() }
-                composable("nav_data") { AndroidFragment<DataFragment>() }
+                composable("nav_data") { DataRoute() }
                 composable("nav_about") { AndroidFragment<AboutFragment>() }
             }
         }
