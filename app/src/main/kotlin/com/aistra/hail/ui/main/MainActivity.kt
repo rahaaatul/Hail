@@ -25,15 +25,15 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialog as ComposeAlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -150,27 +150,10 @@ class MainActivity : AppCompatActivity() {
                     AppNavHost(nc)
                 }
             }
-            if (ownerRemoveDialogVisible) {
-                androidx.compose.material3.AlertDialog(
-                    onDismissRequest = { ownerRemoveDialogVisible = false },
-                    title = { Text(text = stringResource(R.string.title_remove_owner)) },
-                    text = { Text(text = stringResource(R.string.msg_remove_owner)) },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            HPolicy.setOrganizationName()
-                            HPolicy.removeDeviceOwner()
-                            ownerRemoveDialogVisible = false
-                        }) {
-                            Text(text = stringResource(R.string.action_continue))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { ownerRemoveDialogVisible = false }) {
-                            Text(text = stringResource(android.R.string.cancel))
-                        }
-                    },
-                )
-            }
+            OwnerRemoveDialog(
+                visible = ownerRemoveDialogVisible,
+                onVisibilityChange = { ownerRemoveDialogVisible = it },
+            )
         }
     }
 
@@ -349,4 +332,31 @@ class MainActivity : AppCompatActivity() {
     fun ownerRemoveDialog() {
         ownerRemoveDialogVisible = true
     }
+}
+
+@Composable
+private fun OwnerRemoveDialog(
+    visible: Boolean,
+    onVisibilityChange: (Boolean) -> Unit,
+) {
+    if (!visible) return
+    ComposeAlertDialog(
+        onDismissRequest = { onVisibilityChange(false) },
+        title = { Text(text = stringResource(R.string.title_remove_owner)) },
+        text = { Text(text = stringResource(R.string.msg_remove_owner)) },
+        confirmButton = {
+            TextButton(onClick = {
+                HPolicy.setOrganizationName()
+                HPolicy.removeDeviceOwner()
+                onVisibilityChange(false)
+            }) {
+                Text(text = stringResource(R.string.action_continue))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onVisibilityChange(false) }) {
+                Text(text = stringResource(android.R.string.cancel))
+            }
+        },
+    )
 }
