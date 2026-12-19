@@ -25,6 +25,7 @@ internal fun AppPickerSheet(ui: ActionsUiState) {
     val scope = rememberCoroutineScope()
     BottomSheet(
         onDismissRequest = { handleAppPickerDismiss(ui) },
+        title = "Pick apps",
         options =
             SheetOptions(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

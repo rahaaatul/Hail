@@ -186,6 +186,7 @@ class ApiActivity : ComponentActivity() {
     private fun RedirectBottomSheet(pkg: String) =
         BottomSheet(
             onDismissRequest = ::finish,
+            title = HPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager)?.toString() ?: pkg,
         ) {
             Text(
                 text = HPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager)?.toString() ?: pkg,

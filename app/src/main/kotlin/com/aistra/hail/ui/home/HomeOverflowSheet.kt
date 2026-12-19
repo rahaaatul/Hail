@@ -79,6 +79,7 @@ fun HomeOverflowSheet(
 
     BottomSheet(
         onDismissRequest = ::dismiss,
+        title = "More options",
         options =
             SheetOptions(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

@@ -74,6 +74,7 @@ fun AppActionsSheet(
     }
     BottomSheet(
         onDismissRequest = ::dismiss,
+        title = name,
         options =
             SheetOptions(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

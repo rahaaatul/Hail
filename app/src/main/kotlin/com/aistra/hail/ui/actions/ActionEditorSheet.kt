@@ -41,6 +41,7 @@ internal fun ActionEditorSheet(
                 ui.editorTarget = null
             }
         },
+        title = if (target.existing == null) "New action" else "Edit action",
         options =
             SheetOptions(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

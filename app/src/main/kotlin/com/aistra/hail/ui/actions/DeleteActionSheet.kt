@@ -56,6 +56,7 @@ internal fun DeleteActionSheet(
     val scope = rememberCoroutineScope()
     BottomSheet(
         onDismissRequest = { ui.deleteTarget = null },
+        title = "Delete action",
         options =
             SheetOptions(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

@@ -7,10 +7,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -18,12 +20,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scrim
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberBottomSheetState
@@ -44,11 +49,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.window.core.layout.WindowSizeClass
+import com.aistra.hail.ui.icons.Close
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun BottomSheet(
     onDismissRequest: () -> Unit,
+    title: String? = null,
     options: SheetOptions =
         SheetOptions(
             containerColor = BottomSheetDefaults.ContainerColor,
@@ -61,7 +68,7 @@ fun BottomSheet(
     val isSideSheet =
         adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
     if (isSideSheet) {
-        SideSheet(onDismissRequest = onDismissRequest, content = content)
+        SideSheet(onDismissRequest = onDismissRequest, title = title, content = content)
     } else {
         BottomSheetImpl(onDismissRequest = onDismissRequest, options = options, content = content)
     }
@@ -106,6 +113,7 @@ private fun BottomSheetImpl(
 @Composable
 private fun SideSheet(
     onDismissRequest: () -> Unit,
+    title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var visible by remember { mutableStateOf(false) }
@@ -150,8 +158,24 @@ private fun SideSheet(
                         modifier =
                             Modifier
                                 .fillMaxHeight()
-                                .padding(horizontal = 24.dp),
+                                .padding(horizontal = 24.dp)
+                                .padding(top = 16.dp),
                     ) {
+                        if (title != null) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                IconButton(onClick = onDismissRequest) {
+                                    Icon(imageVector = Close, contentDescription = "Close")
+                                }
+                            }
+                        }
                         content()
                     }
                 }
