@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -120,10 +122,13 @@ private fun SideSheet(
             ) {
                 Surface(
                     color = options.containerColor,
+                    shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
+                    shadowElevation = 2.dp,
                     modifier =
                         Modifier
                             .fillMaxHeight()
-                            .widthIn(max = 400.dp),
+                            .widthIn(max = 400.dp)
+                            .padding(16.dp),
                 ) {
                     Column(Modifier.fillMaxHeight()) {
                         content()
