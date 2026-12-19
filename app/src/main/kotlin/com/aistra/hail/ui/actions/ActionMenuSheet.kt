@@ -39,6 +39,7 @@ internal fun ActionMenuSheet(
     val scope = rememberCoroutineScope()
     BottomSheet(
         onDismissRequest = { ui.menuTarget = null },
+        title = "Action",
         options = SheetOptions(containerColor = BottomSheetDefaults.ContainerColor, fillMaxHeight = false, sheetState = sheetState),
     ) {
         ActionMenuItems(ui, callbacks, target, sheetState, scope)

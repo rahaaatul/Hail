@@ -171,6 +171,7 @@ private fun FilterBottomSheet(
     }
     BottomSheet(
         onDismissRequest = ::dismiss,
+        title = "Filter",
         options =
             SheetOptions(
                 containerColor = BottomSheetDefaults.ContainerColor,

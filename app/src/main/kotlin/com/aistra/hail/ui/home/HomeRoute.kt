@@ -484,6 +484,7 @@ private fun HomeFilterSheet(
     }
     BottomSheet(
         onDismissRequest = ::dismiss,
+        title = "Filter",
         options =
             SheetOptions(
                 containerColor = BottomSheetDefaults.ContainerColor,
