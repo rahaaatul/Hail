@@ -15,7 +15,7 @@ import rgx.yuki.BuildConfig
 import rgx.yuki.YukiApp
 import rgx.yuki.utils.Packages
 
-class AppManagerTest {
+class YukiAppManagerTest {
     private lateinit var mockApp: YukiApp
 
     @Before
@@ -36,52 +36,52 @@ class AppManagerTest {
     fun `isAppFrozen returns true for STOP mode when app is stopped`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_DEFAULT + YukiData.STOP
         every { Packages.isAppStopped("pkg") } returns true
-        assertTrue(AppManager.isAppFrozen("pkg"))
+        assertTrue(YukiAppManager.isAppFrozen("pkg"))
     }
 
     @Test
     fun `isAppFrozen returns true for DISABLE mode when app is disabled`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_DEFAULT + YukiData.DISABLE
         every { Packages.isAppDisabled("pkg") } returns true
-        assertTrue(AppManager.isAppFrozen("pkg"))
+        assertTrue(YukiAppManager.isAppFrozen("pkg"))
     }
 
     @Test
     fun `setAppFrozen returns false for own package`() {
-        assertFalse(AppManager.setAppFrozen("rgx.yuki", true))
+        assertFalse(YukiAppManager.setAppFrozen("rgx.yuki", true))
     }
 
     @Test
     fun `setAppFrozen returns false when mode unknown`() {
         every { YukiSettings.workingMode } returns "unknown_mode"
-        assertFalse(AppManager.setAppFrozen("other.pkg", true))
+        assertFalse(YukiAppManager.setAppFrozen("other.pkg", true))
     }
 
     @Test
     fun `uninstallApp returns false and starts delete intent when no handler matches`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_DEFAULT
-        val result = AppManager.uninstallApp("com.example.pkg")
+        val result = YukiAppManager.uninstallApp("com.example.pkg")
         assertFalse(result.first)
     }
 
     @Test
     fun `reinstallApp returns false when mode not SU or SHIZUKU`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_DEFAULT
-        assertFalse(AppManager.reinstallApp("com.example.pkg").first)
+        assertFalse(YukiAppManager.reinstallApp("com.example.pkg").first)
     }
 
     @Test
     fun `execute returns 0 to null when mode not SU or SHIZUKU`() =
         runBlocking {
             every { YukiSettings.workingMode } returns YukiData.MODE_DEFAULT
-            val (code, output) = AppManager.execute("some command")
+            val (code, output) = YukiAppManager.execute("some command")
             assertEquals(0, code)
             assertEquals(null, output)
         }
 
     @Test
     fun `batchFreeze counts all successes`() {
-        val result = AppManager.batchFreeze(true, listOf("a", "b")) { _, _ -> true }
+        val result = YukiAppManager.batchFreeze(true, listOf("a", "b")) { _, _ -> true }
 
         assertEquals(2, result.total)
         assertEquals(2, result.succeeded)
@@ -91,7 +91,7 @@ class AppManagerTest {
 
     @Test
     fun `batchFreeze collects failed packages`() {
-        val result = AppManager.batchFreeze(false, listOf("a", "b", "c")) { pkg, _ -> pkg != "b" }
+        val result = YukiAppManager.batchFreeze(false, listOf("a", "b", "c")) { pkg, _ -> pkg != "b" }
 
         assertEquals(3, result.total)
         assertEquals(2, result.succeeded)
@@ -101,7 +101,7 @@ class AppManagerTest {
 
     @Test
     fun `batchFreeze reports total failure`() {
-        val result = AppManager.batchFreeze(true, listOf("a")) { _, _ -> false }
+        val result = YukiAppManager.batchFreeze(true, listOf("a")) { _, _ -> false }
 
         assertEquals(0, result.succeeded)
         assertEquals(listOf("a"), result.failed)
@@ -111,7 +111,7 @@ class AppManagerTest {
     fun `setListFrozen excludes own package from the batch`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_DEFAULT
 
-        val result = AppManager.setListFrozen(true, listOf(BuildConfig.APPLICATION_ID, "com.example.pkg"))
+        val result = YukiAppManager.setListFrozen(true, listOf(BuildConfig.APPLICATION_ID, "com.example.pkg"))
 
         assertEquals(1, result.total)
         assertEquals(0, result.succeeded)

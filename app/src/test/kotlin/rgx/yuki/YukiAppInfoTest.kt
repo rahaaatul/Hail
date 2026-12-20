@@ -14,7 +14,7 @@ import rgx.yuki.YukiApp
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.Packages
 
-class AppInfoTest {
+class YukiAppInfoTest {
     @Before
     fun setUp() {
         val mockApp = mockk<YukiApp>(relaxed = true)
@@ -32,7 +32,7 @@ class AppInfoTest {
 
     private fun entry(
         installed: Boolean,
-        state: AppInfo.State,
+        state: YukiAppInfo.State,
     ) = AppMetaCache.Entry(
         packageName = "pkg",
         name = "pkg",
@@ -51,35 +51,35 @@ class AppInfoTest {
         val mockApp = mockk<YukiApp>(relaxed = true)
         every { mockApp.packageManager } returns mockk(relaxed = true)
         YukiApp.setAppForTest(mockApp)
-        val info = AppInfo("com.example.pkg")
+        val info = YukiAppInfo("com.example.pkg")
         assertEquals("com.example.pkg", info.name)
     }
 
     @Test
     fun `equals compares by packageName`() {
-        assertTrue(AppInfo("pkg") == AppInfo("pkg"))
-        assertFalse(AppInfo("pkg.a") == AppInfo("pkg.b"))
+        assertTrue(YukiAppInfo("pkg") == YukiAppInfo("pkg"))
+        assertFalse(YukiAppInfo("pkg.a") == YukiAppInfo("pkg.b"))
     }
 
     @Test
     fun `hashCode is based on packageName`() {
-        assertEquals(AppInfo("pkg").hashCode(), AppInfo("pkg").hashCode())
+        assertEquals(YukiAppInfo("pkg").hashCode(), YukiAppInfo("pkg").hashCode())
     }
 
     @Test
     fun `tagIdList defaults to list with single 0`() {
-        assertEquals(listOf(0), AppInfo("pkg").tagIdList)
+        assertEquals(listOf(0), YukiAppInfo("pkg").tagIdList)
     }
 
     @Test
     fun `default pinned is false`() {
-        assertFalse(AppInfo("pkg").pinned)
+        assertFalse(YukiAppInfo("pkg").pinned)
     }
 
     @Test
     fun `whitelisted is derived from pinned`() {
-        assertFalse(AppInfo("pkg").whitelisted)
-        assertTrue(AppInfo("pkg", pinned = true).whitelisted)
+        assertFalse(YukiAppInfo("pkg").whitelisted)
+        assertTrue(YukiAppInfo("pkg", pinned = true).whitelisted)
     }
 
     @Test
@@ -87,7 +87,7 @@ class AppInfoTest {
         val mockApp = mockk<YukiApp>(relaxed = true)
         every { mockApp.packageManager } returns null
         YukiApp.setAppForTest(mockApp)
-        val info = AppInfo("com.example.notinstalled")
+        val info = YukiAppInfo("com.example.notinstalled")
         assertEquals(null, info.applicationInfo)
     }
 
@@ -95,15 +95,15 @@ class AppInfoTest {
     fun `state is UNKNOWN when cache miss`() {
         every { AppMetaCache.get("pkg") } returns null
 
-        assertEquals(AppInfo.State.UNKNOWN, AppInfo("pkg").state)
+        assertEquals(YukiAppInfo.State.UNKNOWN, YukiAppInfo("pkg").state)
     }
 
     @Test
     fun `isInstalled trusts the live predicate over a stale cache entry`() {
-        every { AppMetaCache.get("pkg") } returns entry(installed = true, state = AppInfo.State.ENABLED)
+        every { AppMetaCache.get("pkg") } returns entry(installed = true, state = YukiAppInfo.State.ENABLED)
         every { Packages.isInstalled("pkg") } returns false
 
-        assertFalse(AppInfo("pkg").isInstalled)
+        assertFalse(YukiAppInfo("pkg").isInstalled)
     }
 
     @Test
@@ -111,14 +111,14 @@ class AppInfoTest {
         every { AppMetaCache.get("pkg") } returns null
         every { Packages.isInstalled("pkg") } returns true
 
-        assertTrue(AppInfo("pkg").isInstalled)
+        assertTrue(YukiAppInfo("pkg").isInstalled)
     }
 
     @Test
     fun `isInstalled is false when the cache entry is not installed`() {
-        every { AppMetaCache.get("pkg") } returns entry(installed = false, state = AppInfo.State.NOT_FOUND)
+        every { AppMetaCache.get("pkg") } returns entry(installed = false, state = YukiAppInfo.State.NOT_FOUND)
         every { Packages.isInstalled("pkg") } returns false
 
-        assertFalse(AppInfo("pkg").isInstalled)
+        assertFalse(YukiAppInfo("pkg").isInstalled)
     }
 }

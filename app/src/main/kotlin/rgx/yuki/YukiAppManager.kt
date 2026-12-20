@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import rgx.yuki.BuildConfig
 import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.BatchResult
 import rgx.yuki.utils.Dhizuku
 import rgx.yuki.utils.Packages
 import rgx.yuki.utils.Policy
@@ -12,7 +13,7 @@ import rgx.yuki.utils.Shell
 import rgx.yuki.utils.Shizuku
 import rgx.yuki.utils.UI
 
-object AppManager {
+object YukiAppManager {
     val lockScreen: Boolean
         get() =
             when {
@@ -82,7 +83,7 @@ object AppManager {
     private fun setAppFrozenInternal(
         packageName: String,
         frozen: Boolean,
-    ): Boolean = AppFrozenDispatch.setAppFrozen(packageName, frozen)
+    ): Boolean = YukiFrozenDispatch.setAppFrozen(packageName, frozen)
 
 // TODO: replace the pm/cmd shell calls below with a libsu RootService (root) and a
     // ShizukuBinderWrapper (Shizuku) that call IPackageManager.deletePackageAsUser /

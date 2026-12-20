@@ -11,10 +11,10 @@ import rgx.yuki.utils.Shizuku
 /**
  * Applies the freeze/unfreeze mode selected in [YukiSettings.workingMode] to a single package.
  *
- * Kept out of [AppManager] so the mode dispatch stays a small, exhaustive mapping per working mode
+ * Kept out of [YukiAppManager] so the mode dispatch stays a small, exhaustive mapping per working mode
  * family instead of one wide `when` over every mode.
  */
-internal object AppFrozenDispatch {
+internal object YukiFrozenDispatch {
     fun setAppFrozen(
         packageName: String,
         frozen: Boolean,
@@ -72,7 +72,7 @@ internal object AppFrozenDispatch {
         workingMode: String,
     ): Boolean =
         when (workingMode) {
-            YukiData.MODE_PRIVAPP_STOP -> !frozen || AppManager.forceStopApp(packageName)
+            YukiData.MODE_PRIVAPP_STOP -> !frozen || YukiAppManager.forceStopApp(packageName)
             YukiData.MODE_PRIVAPP_DISABLE -> Packages.setAppDisabled(packageName, frozen)
             else -> false
         }
@@ -83,7 +83,7 @@ internal object AppFrozenDispatch {
         workingMode: String,
     ): Boolean =
         when (workingMode) {
-            YukiData.MODE_SU_STOP -> !frozen || AppManager.forceStopApp(packageName)
+            YukiData.MODE_SU_STOP -> !frozen || YukiAppManager.forceStopApp(packageName)
             YukiData.MODE_SU_DISABLE -> Shell.setAppDisabled(packageName, frozen)
             YukiData.MODE_SU_HIDE -> Shell.setAppHidden(packageName, frozen)
             YukiData.MODE_SU_SUSPEND -> Shell.setAppSuspended(packageName, frozen)
@@ -96,7 +96,7 @@ internal object AppFrozenDispatch {
         workingMode: String,
     ): Boolean =
         when (workingMode) {
-            YukiData.MODE_SHIZUKU_STOP -> !frozen || AppManager.forceStopApp(packageName)
+            YukiData.MODE_SHIZUKU_STOP -> !frozen || YukiAppManager.forceStopApp(packageName)
             YukiData.MODE_SHIZUKU_DISABLE -> Shizuku.setAppDisabled(packageName, frozen)
             YukiData.MODE_SHIZUKU_HIDE -> Shizuku.setAppHidden(packageName, frozen)
             YukiData.MODE_SHIZUKU_SUSPEND -> Shizuku.setAppSuspended(packageName, frozen)

@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 import rgx.yuki.YukiApp
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.AppMetadataDatabase
+import rgx.yuki.utils.SettingsDataStore
 import java.util.concurrent.CopyOnWriteArrayList
 
 @RunWith(RobolectricTestRunner::class)
@@ -126,7 +127,7 @@ class YukiDataTest {
         }
 
     @Test
-    fun `hails own package is never checked`() =
+    fun `yuki's own package is never checked`() =
         runBlocking {
             val own = rgx.yuki.BuildConfig.APPLICATION_ID
             YukiData.addCheckedApp(own)
@@ -209,7 +210,7 @@ class YukiDataTest {
             assertTrue(YukiData.tags is CopyOnWriteArrayList<*>)
 
             // The UI keeps mutating the live lists; add/remove must still work and persist.
-            YukiData.checkedList.add(AppInfo("com.example.extra"))
+            YukiData.checkedList.add(YukiAppInfo("com.example.extra"))
             YukiData.removeCheckedApp("com.example.pkg")
             YukiData.flush()
 

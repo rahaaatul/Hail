@@ -40,10 +40,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import rgx.yuki.AppManager
 import rgx.yuki.BuildConfig
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
+import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.extensions.exportFileName
@@ -179,7 +179,7 @@ private fun AppsDialogs(
             onConfirm = {
                 scope.launch {
                     val (success, error) =
-                        withContext(Dispatchers.IO) { AppManager.uninstallApp(target.pkg) }
+                        withContext(Dispatchers.IO) { YukiAppManager.uninstallApp(target.pkg) }
                     if (success) {
                         model.updateAppList(true)
                         UI.showToast(R.string.msg_uninstalled, target.name)
@@ -329,7 +329,7 @@ private fun handleAppAction(
 
         AppAction.FORCE_STOP -> {
             env.scope.launch {
-                val success = withContext(Dispatchers.IO) { AppManager.forceStopApp(pkg) }
+                val success = withContext(Dispatchers.IO) { YukiAppManager.forceStopApp(pkg) }
                 if (success) {
                     UI.showToast(R.string.msg_force_stopped, name)
                 } else {
@@ -340,7 +340,7 @@ private fun handleAppAction(
 
         AppAction.REINSTALL -> {
             env.scope.launch {
-                val (success, error) = withContext(Dispatchers.IO) { AppManager.reinstallApp(pkg) }
+                val (success, error) = withContext(Dispatchers.IO) { YukiAppManager.reinstallApp(pkg) }
                 if (success) {
                     env.model.updateAppList(true)
                     UI.showToast(R.string.msg_reinstalled, name)
@@ -401,7 +401,7 @@ private fun uninstallApp(
         }
 
         YukiSettings.workingMode == YukiData.MODE_DEFAULT -> {
-            AppManager.uninstallApp(pkg)
+            YukiAppManager.uninstallApp(pkg)
         }
 
         else -> {

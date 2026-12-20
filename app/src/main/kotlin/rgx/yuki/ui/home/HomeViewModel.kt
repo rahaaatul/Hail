@@ -11,13 +11,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import rgx.yuki.AppManager
 import rgx.yuki.SettingsData
-import rgx.yuki.SettingsDataStore
+import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.Packages
+import rgx.yuki.utils.SettingsDataStore
 
 /**
  * ViewModel for the Home screen (T4, plan decisions D1/D5, C9).
@@ -26,7 +26,7 @@ import rgx.yuki.utils.Packages
  * (selection/query/tag) into a single [uiState]. Section bucketing lives in
  * [HomeSectionBuilder]; this class owns state inputs and mutations, delegating to
  * the same APIs as the Home screen (Ruling F): freeze via
- * [AppManager.setListFrozen], pin/tag/remove/import via [YukiData].
+ * [YukiAppManager.setListFrozen], pin/tag/remove/import via [YukiData].
  */
 class HomeViewModel : ViewModel() {
     private companion object {
@@ -154,11 +154,11 @@ class HomeViewModel : ViewModel() {
         val targets =
             YukiData.checkedList
                 .map { it.packageName }
-                .filter { it in nameSet && AppManager.isAppFrozen(it) != frozen }
+                .filter { it in nameSet && YukiAppManager.isAppFrozen(it) != frozen }
         if (targets.isEmpty()) return
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                AppManager.setListFrozen(frozen, targets)
+                YukiAppManager.setListFrozen(frozen, targets)
             }
         }
     }

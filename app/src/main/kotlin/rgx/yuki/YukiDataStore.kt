@@ -58,14 +58,14 @@ internal object YukiDataStore {
      * while [writeSnapshot] walks them on a background write without a concurrent modification.
      */
     private class Snapshot(
-        val apps: MutableList<AppInfo> = CopyOnWriteArrayList(),
+        val apps: MutableList<YukiAppInfo> = CopyOnWriteArrayList(),
         val tags: MutableList<Pair<String, Int>> = CopyOnWriteArrayList(),
     )
 
     @Volatile
     private var snapshot: Snapshot? = null
 
-    val checkedList: MutableList<AppInfo> get() = snapshot().apps
+    val checkedList: MutableList<YukiAppInfo> get() = snapshot().apps
 
     val tags: MutableList<Pair<String, Int>> get() = snapshot().tags
 
@@ -110,7 +110,7 @@ internal object YukiDataStore {
                     importFromJsonOnce()
                     val db = AppMetaCache.database()
                     Snapshot(
-                        apps = CopyOnWriteArrayList(db.checkedAppDao().loadAll().map { it.toAppInfo() }),
+                        apps = CopyOnWriteArrayList(db.checkedAppDao().loadAll().map { it.toYukiAppInfo() }),
                         tags = CopyOnWriteArrayList(db.tagDao().loadAll().map { it.name to it.id }),
                     )
                 }
@@ -187,14 +187,14 @@ private fun JSONObject.toCheckedAppEntity() =
             } ?: optInt(YukiData.KEY_TAG).toString(),
     )
 
-private fun CheckedAppEntity.toAppInfo() =
-    AppInfo(
+private fun CheckedAppEntity.toYukiAppInfo() =
+    YukiAppInfo(
         packageName = packageName,
         pinned = pinned,
         tagIdList = tagIds.split(",").mapNotNull { it.toIntOrNull() }.toMutableList(),
     )
 
-private fun AppInfo.toEntity() =
+private fun YukiAppInfo.toEntity() =
     CheckedAppEntity(
         packageName = packageName,
         pinned = pinned,

@@ -5,7 +5,7 @@ data class HomeAppSheetCallbacks(
     val onTag: () -> Unit,
     val onRemove: () -> Unit,
     val onCreateShortcut: () -> Unit,
-    val onAppInfo: () -> Unit,
+    val onYukiAppInfo: () -> Unit,
     val onExportClipboard: () -> Unit,
     val onExportApk: () -> Unit,
 )

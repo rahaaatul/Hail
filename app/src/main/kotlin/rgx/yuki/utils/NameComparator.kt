@@ -1,8 +1,8 @@
 package rgx.yuki.utils
 
 import android.content.pm.ApplicationInfo
-import rgx.yuki.AppInfo
 import rgx.yuki.YukiApp.Companion.app
+import rgx.yuki.YukiAppInfo
 import java.text.Collator
 
 object NameComparator : Comparator<Any> {
@@ -20,7 +20,7 @@ object NameComparator : Comparator<Any> {
                 )
             }
 
-            a is AppInfo && b is AppInfo -> {
+            a is YukiAppInfo && b is YukiAppInfo -> {
                 when {
                     a.pinned && !b.pinned -> -1
                     b.pinned && !a.pinned -> 1

@@ -1,4 +1,4 @@
-package rgx.yuki
+package rgx.yuki.utils
 
 data class BatchResult(
     val total: Int,

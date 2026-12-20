@@ -43,9 +43,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import rgx.yuki.AppInfo
 import rgx.yuki.BuildConfig
 import rgx.yuki.R
+import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiData
 import rgx.yuki.ui.components.AppIcon
 import rgx.yuki.ui.components.AppTexts
@@ -196,9 +196,9 @@ private fun AppItem(
     LaunchedEffect(pkg) {
         if (AppMetaCache.get(pkg) == null) AppMetaCache.ensureLoaded(pkg)
     }
-    val state = metadata?.state ?: AppInfo.State.UNKNOWN
+    val state = metadata?.state ?: YukiAppInfo.State.UNKNOWN
     val disabled = state.isFrozen
-    val uninstalled = state == AppInfo.State.UNINSTALLED
+    val uninstalled = state == YukiAppInfo.State.UNINSTALLED
     val grayscale = YukiData.grayscaleIcon
     val name = AppMetaCache.displayName(pkg)
     val isSelf = pkg == BuildConfig.APPLICATION_ID

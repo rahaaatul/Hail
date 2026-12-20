@@ -179,7 +179,7 @@ object YukiData {
         _checkedPackages.value = checkedList.map { it.packageName }.toSet()
     }
 
-    val checkedList: MutableList<AppInfo> get() = YukiDataStore.checkedList
+    val checkedList: MutableList<YukiAppInfo> get() = YukiDataStore.checkedList
 
     fun isChecked(packageName: String): Boolean {
         if (packageName == BuildConfig.APPLICATION_ID) return false
@@ -194,7 +194,7 @@ object YukiData {
         saveApps: Boolean = true,
     ) {
         if (packageName == BuildConfig.APPLICATION_ID) return
-        checkedList.add(AppInfo(packageName, tagIdList = mutableListOf(tagId)))
+        checkedList.add(YukiAppInfo(packageName, tagIdList = mutableListOf(tagId)))
         _checkedPackages.value = checkedList.map { it.packageName }.toSet()
         if (saveApps) saveApps()
     }

@@ -14,9 +14,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import rgx.yuki.AppInfo
-import rgx.yuki.SettingsDataStore
 import rgx.yuki.YukiApp
+import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiData
 import rgx.yuki.YukiDataStore
 import rgx.yuki.backup.BackupOptions
@@ -24,6 +23,7 @@ import rgx.yuki.backup.RestoreOptions
 import rgx.yuki.backup.SettingsBackup
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.AppMetadataDatabase
+import rgx.yuki.utils.SettingsDataStore
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -71,9 +71,9 @@ class BackupRoundtripTest {
     @Test
     fun `backup and restore roundtrip preserves apps and tags`() =
         runTest {
-            YukiData.checkedList.add(AppInfo("com.example.one", tagIdList = mutableListOf(1)))
+            YukiData.checkedList.add(YukiAppInfo("com.example.one", tagIdList = mutableListOf(1)))
             YukiData.checkedList.add(
-                AppInfo(
+                YukiAppInfo(
                     packageName = "com.example.two",
                     pinned = true,
                     tagIdList = mutableListOf(3),
@@ -118,9 +118,9 @@ class BackupRoundtripTest {
     @Test
     fun `restore writes pinned whitelisted and tag ids to room`() =
         runTest {
-            YukiData.checkedList.add(AppInfo("com.example.one", tagIdList = mutableListOf(1, 3)))
+            YukiData.checkedList.add(YukiAppInfo("com.example.one", tagIdList = mutableListOf(1, 3)))
             YukiData.checkedList.add(
-                AppInfo(
+                YukiAppInfo(
                     packageName = "com.example.two",
                     pinned = true,
                     tagIdList = mutableListOf(3),
@@ -167,7 +167,7 @@ class BackupRoundtripTest {
     @Test
     fun `restore persists checked apps and tags across a snapshot reload`() =
         runTest {
-            YukiData.checkedList.add(AppInfo("com.example.one", tagIdList = mutableListOf(1)))
+            YukiData.checkedList.add(YukiAppInfo("com.example.one", tagIdList = mutableListOf(1)))
             YukiData.tags.add("Work" to 1)
             YukiData.flush()
 
@@ -205,7 +205,7 @@ class BackupRoundtripTest {
     @Test
     fun `restore fails on archive referencing an unknown tag id`() {
         runBlocking {
-            YukiData.checkedList.add(AppInfo("com.example.one", tagIdList = mutableListOf(99)))
+            YukiData.checkedList.add(YukiAppInfo("com.example.one", tagIdList = mutableListOf(99)))
             YukiData.tags.add("Work" to 1)
 
             val outputFile = File(context.cacheDir, "badtags-${System.currentTimeMillis()}.yuki")

@@ -10,12 +10,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import rgx.yuki.AppManager
+import rgx.yuki.YukiAppManager
 
 class ActionExecutorTest {
     @Before
     fun setup() {
-        mockkObject(Packages, AppManager)
+        mockkObject(Packages, YukiAppManager)
     }
 
     @After
@@ -48,7 +48,7 @@ class ActionExecutorTest {
                     unfreezePackages = listOf("com.example.dep"),
                 )
             every { Packages.getApplicationInfoOrNull("com.example.dep") } returns mockk()
-            every { AppManager.isAppFrozen("com.example.dep") } returns false
+            every { YukiAppManager.isAppFrozen("com.example.dep") } returns false
 
             every { Packages.getApplicationInfoOrNull("com.example.target") } returns mockk()
 
@@ -66,8 +66,8 @@ class ActionExecutorTest {
                     unfreezePackages = listOf("com.example.dep"),
                 )
             every { Packages.getApplicationInfoOrNull("com.example.dep") } returns mockk()
-            every { AppManager.isAppFrozen("com.example.dep") } returns true
-            every { AppManager.setAppFrozen("com.example.dep", false) } returns false
+            every { YukiAppManager.isAppFrozen("com.example.dep") } returns true
+            every { YukiAppManager.setAppFrozen("com.example.dep", false) } returns false
 
             val result = ActionExecutor.prepare(action)
             assertTrue(result.isFailure)
@@ -83,9 +83,9 @@ class ActionExecutorTest {
                     unfreezePackages = listOf("com.example.dep"),
                 )
             every { Packages.getApplicationInfoOrNull("com.example.dep") } returns mockk()
-            every { AppManager.isAppFrozen("com.example.dep") } returns true
-            every { AppManager.setAppFrozen("com.example.dep", false) } returns true
-            every { AppManager.isAppFrozen("com.example.dep") } returns true
+            every { YukiAppManager.isAppFrozen("com.example.dep") } returns true
+            every { YukiAppManager.setAppFrozen("com.example.dep", false) } returns true
+            every { YukiAppManager.isAppFrozen("com.example.dep") } returns true
 
             val result = ActionExecutor.prepare(action)
             assertTrue(result.isFailure)
@@ -102,11 +102,11 @@ class ActionExecutorTest {
                     unfreezePackages = listOf("com.example.dep1", "com.example.dep2"),
                 )
             every { Packages.getApplicationInfoOrNull(any()) } returns mockk()
-            every { AppManager.isAppFrozen(any()) } answers {
+            every { YukiAppManager.isAppFrozen(any()) } answers {
                 callOrder.add("check-${firstArg<String>()}")
                 true
             }
-            every { AppManager.setAppFrozen(any(), false) } answers {
+            every { YukiAppManager.setAppFrozen(any(), false) } answers {
                 callOrder.add("unfreeze-${firstArg<String>()}")
                 true
             }

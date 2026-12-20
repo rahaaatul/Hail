@@ -18,8 +18,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import rgx.yuki.AppInfo
 import rgx.yuki.YukiApp
+import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiData
 import rgx.yuki.backup.BackupCategory
 import rgx.yuki.backup.BackupOptions
@@ -35,7 +35,7 @@ class BackupRestoreViewModelTest {
     fun setUp() {
         mockApplication = mockk(relaxed = true)
         mockkObject(YukiData)
-        every { YukiData.checkedList } returns mutableListOf<AppInfo>()
+        every { YukiData.checkedList } returns mutableListOf<YukiAppInfo>()
         every { YukiData.tags } returns mutableListOf<Pair<String, Int>>()
     }
 

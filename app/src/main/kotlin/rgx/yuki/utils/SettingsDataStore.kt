@@ -1,4 +1,4 @@
-package rgx.yuki
+package rgx.yuki.utils
 
 import android.content.Context
 import androidx.datastore.core.CorruptionException

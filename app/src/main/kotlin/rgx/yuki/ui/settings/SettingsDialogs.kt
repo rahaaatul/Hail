@@ -17,9 +17,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import rgx.yuki.AppManager
 import rgx.yuki.R
 import rgx.yuki.YukiApi
+import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.utils.AppIconCache
 import rgx.yuki.utils.AppMetaCache
@@ -78,7 +78,7 @@ private fun TerminalDialogs(
                 state.showTerminalDialog = false
                 val command = state.terminalCommand
                 scope.launch {
-                    val (exitValue, msg) = AppManager.execute(command)
+                    val (exitValue, msg) = YukiAppManager.execute(command)
                     if (exitValue != 0 || !msg.isNullOrBlank()) {
                         withContext(Dispatchers.Main) {
                             state.terminalResult = Pair(exitValue, msg)

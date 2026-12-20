@@ -7,7 +7,7 @@ import org.junit.Test
 import java.io.File
 
 class FilesTest {
-    private val tempDir = File(java.lang.System.getProperty("java.io.tmpdir"), "hailtest_${System.currentTimeMillis()}")
+    private val tempDir = File(java.lang.System.getProperty("java.io.tmpdir"), "yukitest_${System.currentTimeMillis()}")
 
     @Test
     fun `exists returns false for missing file`() {

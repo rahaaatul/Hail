@@ -13,10 +13,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.appiconloader.AppIconLoader
-import rgx.yuki.AppInfo
 import rgx.yuki.R
 import rgx.yuki.YukiApi
 import rgx.yuki.YukiApp.Companion.app
+import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import kotlin.coroutines.CoroutineContext
@@ -44,7 +44,7 @@ object Shortcuts : CoroutineScope {
     }
 
     fun addPinShortcut(
-        appInfo: AppInfo,
+        appInfo: YukiAppInfo,
         id: String,
         label: CharSequence,
         intent: Intent,
@@ -65,10 +65,10 @@ object Shortcuts : CoroutineScope {
     }
 
     fun addActionShortcut(action: LaunchAction) {
-        val label = AppInfo(action.launchPackage).name
+        val label = YukiAppInfo(action.launchPackage).name
         launch {
             addPinShortcut(
-                AppInfo(action.launchPackage),
+                YukiAppInfo(action.launchPackage),
                 "action_${action.id}",
                 label,
                 Intent(YukiApi.ACTION_LAUNCH_ACTION).putExtra(YukiApi.EXTRA_ACTION_ID, action.id),
@@ -77,10 +77,10 @@ object Shortcuts : CoroutineScope {
     }
 
     fun updateActionShortcut(action: LaunchAction) {
-        val label = AppInfo(action.launchPackage).name
+        val label = YukiAppInfo(action.launchPackage).name
         launch {
             val icon =
-                AppInfo(action.launchPackage).applicationInfo?.let {
+                YukiAppInfo(action.launchPackage).applicationInfo?.let {
                     withContext(Dispatchers.IO) {
                         IconPack.loadIcon(it.packageName) ?: iconLoader.loadIcon(it)
                     }

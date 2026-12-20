@@ -38,9 +38,9 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import rgx.yuki.AppManager
 import rgx.yuki.BuildConfig
 import rgx.yuki.R
+import rgx.yuki.YukiAppManager
 import rgx.yuki.ui.components.AppIcon
 import rgx.yuki.ui.components.BottomSheet
 import rgx.yuki.ui.components.SheetOptions
@@ -58,7 +58,7 @@ fun AppActionsSheet(
     val pkg = info.packageName
     val name = AppMetaCache.get(pkg)?.name ?: pkg
     val canForceStop =
-        AppManager.supportsForceStop &&
+        YukiAppManager.supportsForceStop &&
             info.flags and ApplicationInfo.FLAG_INSTALLED != 0 &&
             pkg != BuildConfig.APPLICATION_ID
     val sheetState =

@@ -22,7 +22,7 @@ import rgx.yuki.utils.Shizuku
 @RunWith(RobolectricTestRunner::class)
 // Robolectric 4.18.1 defaults to targetSdk 36 whose android-all jar is cached in CI.
 @Config(application = YukiApp::class)
-class AppFrozenDispatchTest {
+class YukiFrozenDispatchTest {
     private val packageName = "com.example.frozen"
 
     @Before
@@ -51,8 +51,8 @@ class AppFrozenDispatchTest {
     fun `SU suspend mode suspends through Shell`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_SU_SUSPEND
 
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, true))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, false))
 
         verify(exactly = 1) { Shell.setAppSuspended(packageName, true) }
         verify(exactly = 1) { Shell.setAppSuspended(packageName, false) }
@@ -63,8 +63,8 @@ class AppFrozenDispatchTest {
     fun `Shizuku suspend mode suspends through Shizuku`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_SHIZUKU_SUSPEND
 
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, true))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, false))
 
         verify(exactly = 1) { Shizuku.setAppSuspended(packageName, true) }
         verify(exactly = 1) { Shizuku.setAppSuspended(packageName, false) }
@@ -75,8 +75,8 @@ class AppFrozenDispatchTest {
     fun `Owner suspend mode suspends through Policy`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_OWNER_SUSPEND
 
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, true))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, false))
 
         verify(exactly = 1) { Policy.setAppSuspended(packageName, true) }
         verify(exactly = 1) { Policy.setAppSuspended(packageName, false) }
@@ -87,8 +87,8 @@ class AppFrozenDispatchTest {
     fun `Dhizuku suspend mode suspends through Dhizuku`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_DHIZUKU_SUSPEND
 
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, true))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, false))
 
         verify(exactly = 1) { Dhizuku.setAppSuspended(packageName, true) }
         verify(exactly = 1) { Dhizuku.setAppSuspended(packageName, false) }
@@ -99,8 +99,8 @@ class AppFrozenDispatchTest {
     fun `Island suspend mode suspends through Island`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_ISLAND_SUSPEND
 
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, true))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, false))
 
         verify(exactly = 1) { Island.setAppSuspended(packageName, true) }
         verify(exactly = 1) { Island.setAppSuspended(packageName, false) }
@@ -111,7 +111,7 @@ class AppFrozenDispatchTest {
     fun `SU disable mode disables through Shell and never suspends`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_SU_DISABLE
 
-        assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
+        assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, true))
 
         verify(exactly = 1) { Shell.setAppDisabled(packageName, true) }
         verify(exactly = 0) {

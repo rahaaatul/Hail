@@ -20,8 +20,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import rgx.yuki.AppInfo
 import rgx.yuki.YukiApp
+import rgx.yuki.YukiAppInfo
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -35,7 +35,7 @@ object AppMetaCache {
         val flags: Int,
         val enabled: Boolean,
         val installed: Boolean,
-        val state: AppInfo.State,
+        val state: YukiAppInfo.State,
         val sourceSignature: String,
     )
 
@@ -146,7 +146,7 @@ object AppMetaCache {
             val removed = cache.keys.filterNot { it in newPackageMap.keys }
             removed.forEach { packageName ->
                 cache.computeIfPresent(packageName) { _, entry ->
-                    entry.copy(installed = false, state = AppInfo.State.NOT_FOUND)
+                    entry.copy(installed = false, state = YukiAppInfo.State.NOT_FOUND)
                 }
             }
             if (removed.isNotEmpty()) revisionState.value++
@@ -279,7 +279,7 @@ object AppMetaCache {
 
             val entry =
                 if (info == null) {
-                    current?.copy(installed = false, state = AppInfo.State.NOT_FOUND)
+                    current?.copy(installed = false, state = YukiAppInfo.State.NOT_FOUND)
                 } else {
                     Entry(
                         packageName = packageName,
@@ -320,15 +320,15 @@ object AppMetaCache {
             enabled = info?.enabled ?: false,
         )
 
-    internal fun stateFrom(info: ApplicationInfo?): AppInfo.State {
-        if (info == null) return AppInfo.State.NOT_FOUND
+    internal fun stateFrom(info: ApplicationInfo?): YukiAppInfo.State {
+        if (info == null) return YukiAppInfo.State.NOT_FOUND
         return when {
-            !installedFrom(info) -> AppInfo.State.UNINSTALLED
-            isSuspended(info) -> AppInfo.State.SUSPENDED
-            isHidden(info) -> AppInfo.State.HIDDEN
-            isStopped(info) -> AppInfo.State.STOPPED
-            isDisabled(info) -> AppInfo.State.DISABLED
-            else -> AppInfo.State.ENABLED
+            !installedFrom(info) -> YukiAppInfo.State.UNINSTALLED
+            isSuspended(info) -> YukiAppInfo.State.SUSPENDED
+            isHidden(info) -> YukiAppInfo.State.HIDDEN
+            isStopped(info) -> YukiAppInfo.State.STOPPED
+            isDisabled(info) -> YukiAppInfo.State.DISABLED
+            else -> YukiAppInfo.State.ENABLED
         }
     }
 
@@ -363,7 +363,7 @@ object AppMetaCache {
             flags = flags,
             enabled = enabled,
             installed = installed,
-            state = AppInfo.State.values()[frozen.coerceIn(0, AppInfo.State.values().size - 1)],
+            state = YukiAppInfo.State.values()[frozen.coerceIn(0, YukiAppInfo.State.values().size - 1)],
             sourceSignature = sourceSignature,
         )
 

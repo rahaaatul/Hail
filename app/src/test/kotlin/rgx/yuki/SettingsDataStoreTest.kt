@@ -17,6 +17,7 @@ import org.robolectric.annotation.Config
 import rgx.yuki.YukiApp
 import rgx.yuki.YukiData
 import rgx.yuki.backup.SettingsBackup
+import rgx.yuki.utils.SettingsDataStore
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File

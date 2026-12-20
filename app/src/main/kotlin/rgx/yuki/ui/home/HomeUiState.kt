@@ -1,6 +1,6 @@
 package rgx.yuki.ui.home
 
-import rgx.yuki.AppInfo
+import rgx.yuki.YukiAppInfo
 
 /**
  * Immutable UI state for the Home screen (T4 + T6).
@@ -31,7 +31,7 @@ data class HomeUiState(
     ) {
         data class Item(
             val key: String,
-            val appInfo: AppInfo,
+            val appInfo: YukiAppInfo,
             val isPinned: Boolean,
         )
     }

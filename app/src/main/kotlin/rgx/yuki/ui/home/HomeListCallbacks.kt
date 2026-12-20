@@ -1,10 +1,10 @@
 package rgx.yuki.ui.home
 
-import rgx.yuki.AppInfo
+import rgx.yuki.YukiAppInfo
 
 /** App interaction callbacks for [HomeSegmentedList] (bundled to keep its parameter list short). */
 data class HomeListCallbacks(
-    val onAppClick: (AppInfo) -> Unit,
-    val onAppLongClick: (AppInfo) -> Unit,
-    val onAppTrailingClick: (AppInfo) -> Unit,
+    val onAppClick: (YukiAppInfo) -> Unit,
+    val onAppLongClick: (YukiAppInfo) -> Unit,
+    val onAppTrailingClick: (YukiAppInfo) -> Unit,
 )

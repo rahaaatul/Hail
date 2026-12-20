@@ -2,21 +2,21 @@ package rgx.yuki.utils
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import rgx.yuki.AppInfo
+import rgx.yuki.YukiAppInfo
 
 class NameComparatorTest {
     @Test
-    fun `compare sorts pinned AppInfo first`() {
-        val pinned = AppInfo("pkg.pinned", pinned = true)
-        val unpinned = AppInfo("pkg.unpinned", pinned = false)
+    fun `compare sorts pinned YukiAppInfo first`() {
+        val pinned = YukiAppInfo("pkg.pinned", pinned = true)
+        val unpinned = YukiAppInfo("pkg.unpinned", pinned = false)
         assertEquals(-1, NameComparator.compare(pinned, unpinned))
         assertEquals(1, NameComparator.compare(unpinned, pinned))
     }
 
     @Test
-    fun `compare sorts AppInfo by name when both same pinned state`() {
-        val first = AppInfo("pkg.b", pinned = false)
-        val second = AppInfo("pkg.a", pinned = false)
+    fun `compare sorts YukiAppInfo by name when both same pinned state`() {
+        val first = YukiAppInfo("pkg.b", pinned = false)
+        val second = YukiAppInfo("pkg.a", pinned = false)
         assertEquals(1, NameComparator.compare(first, second))
         assertEquals(-1, NameComparator.compare(second, first))
         assertEquals(0, NameComparator.compare(first, first))
@@ -28,7 +28,7 @@ class NameComparatorTest {
     }
 
     @Test
-    fun `compare equal AppInfo returns 0`() {
-        assertEquals(0, NameComparator.compare(AppInfo("a"), AppInfo("a")))
+    fun `compare equal YukiAppInfo returns 0`() {
+        assertEquals(0, NameComparator.compare(YukiAppInfo("a"), YukiAppInfo("a")))
     }
 }

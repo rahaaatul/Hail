@@ -4,7 +4,7 @@ import android.content.pm.ApplicationInfo
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.Packages
 
-class AppInfo(
+class YukiAppInfo(
     val packageName: String,
     var pinned: Boolean = false,
     val tagIdList: MutableList<Int> = mutableListOf(0),
@@ -40,7 +40,7 @@ class AppInfo(
     val isInstalled get() = Packages.isInstalled(packageName)
     val state get() = AppMetaCache.get(packageName)?.state ?: State.UNKNOWN
 
-    override fun equals(other: Any?): Boolean = other is AppInfo && other.packageName == packageName
+    override fun equals(other: Any?): Boolean = other is YukiAppInfo && other.packageName == packageName
 
     override fun hashCode(): Int = packageName.hashCode()
 }

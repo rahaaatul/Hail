@@ -1,7 +1,7 @@
 package rgx.yuki.ui.home
 
 import org.json.JSONArray
-import rgx.yuki.AppInfo
+import rgx.yuki.YukiAppInfo
 
 /**
  * Legacy clipboard import/export text formats for the Home list (pure functions).
@@ -12,7 +12,7 @@ import rgx.yuki.AppInfo
  * applies the parsed names.
  */
 internal object HomeImportExport {
-    fun exportText(apps: List<AppInfo>): String =
+    fun exportText(apps: List<YukiAppInfo>): String =
         if (apps.size <= 1) {
             apps.firstOrNull()?.packageName.orEmpty()
         } else {

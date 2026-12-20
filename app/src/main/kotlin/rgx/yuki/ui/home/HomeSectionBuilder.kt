@@ -1,8 +1,8 @@
 package rgx.yuki.ui.home
 
 import android.content.pm.ApplicationInfo
-import rgx.yuki.AppInfo
 import rgx.yuki.SettingsData
+import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiData
 import rgx.yuki.ui.apps.StatusFilter
 import rgx.yuki.ui.apps.matchesStatusFilter
@@ -15,17 +15,17 @@ import java.util.Locale
 
 /**
  * Pure section bucketing for the Home list (T4). No Android/UI dependencies beyond
- * [AppInfo]/settings values, so every function is directly unit-testable.
+ * [YukiAppInfo]/settings values, so every function is directly unit-testable.
  *
  * Layout: pinned section first (when non-empty), then sort-mode buckets built from ALL
  * filtered apps — pinned apps are duplicated into their bucket (T7 pinned duplication);
  * item keys stay unique via the `-pinned` suffix on the pinned copy.
  */
 internal object HomeSectionBuilder {
-    internal fun displayName(app: AppInfo): String = app.name.takeIf { it.isNotBlank() } ?: app.packageName
+    internal fun displayName(app: YukiAppInfo): String = app.name.takeIf { it.isNotBlank() } ?: app.packageName
 
     internal fun buildSections(
-        apps: List<AppInfo>,
+        apps: List<YukiAppInfo>,
         settings: SettingsData,
     ): List<HomeUiState.Section> {
         // Keep uninstalled apps only when the user opted into showing them (filterUninstalledApps);
@@ -38,10 +38,10 @@ internal object HomeSectionBuilder {
                 entry == null ||
                     (
                         entry.installed &&
-                            entry.state != AppInfo.State.UNINSTALLED &&
-                            entry.state != AppInfo.State.NOT_FOUND
+                            entry.state != YukiAppInfo.State.UNINSTALLED &&
+                            entry.state != YukiAppInfo.State.NOT_FOUND
                     ) ||
-                    (keepUninstalled && entry.state == AppInfo.State.UNINSTALLED)
+                    (keepUninstalled && entry.state == YukiAppInfo.State.UNINSTALLED)
             }
         val pinnedApps = installedApps.filter { it.pinned }
         val pinnedSection =
@@ -72,13 +72,13 @@ internal object HomeSectionBuilder {
     }
 
     private fun buildNameSections(
-        apps: List<AppInfo>,
+        apps: List<YukiAppInfo>,
         settings: SettingsData,
     ): List<HomeUiState.Section> {
         val descending = settings.sortDirections[YukiData.SORT_NAME] == false
         val collator = Collator.getInstance(Locale.getDefault())
         collator.strength = Collator.PRIMARY
-        val groups = LinkedHashMap<String, MutableList<AppInfo>>()
+        val groups = LinkedHashMap<String, MutableList<YukiAppInfo>>()
         for (app in apps) {
             val first = displayName(app).firstOrNull()
             val letter =
@@ -111,14 +111,14 @@ internal object HomeSectionBuilder {
     }
 
     private fun buildDaySections(
-        apps: List<AppInfo>,
+        apps: List<YukiAppInfo>,
         settings: SettingsData,
         install: Boolean,
     ): List<HomeUiState.Section> {
         val sortKey = if (install) YukiData.SORT_INSTALL else YukiData.SORT_UPDATE
         val prefix = if (install) "install" else "update"
         val descending = settings.sortDirections[sortKey] == false
-        val groups = LinkedHashMap<String, MutableList<AppInfo>>()
+        val groups = LinkedHashMap<String, MutableList<YukiAppInfo>>()
         for (app in apps) {
             val cached = AppMetaCache.get(app.packageName)
             val millis =
@@ -157,7 +157,7 @@ internal object HomeSectionBuilder {
     }
 
     private fun singleUnbucketedSection(
-        apps: List<AppInfo>,
+        apps: List<YukiAppInfo>,
         settings: SettingsData,
     ): List<HomeUiState.Section> {
         val descending = settings.sortDirections[settings.sortBy] == false
@@ -179,11 +179,11 @@ internal object HomeSectionBuilder {
     }
 
     internal fun filterHomeApps(
-        apps: List<AppInfo>,
+        apps: List<YukiAppInfo>,
         tagId: Int?,
         query: String,
         settings: SettingsData = SettingsData(),
-    ): List<AppInfo> {
+    ): List<YukiAppInfo> {
         val statusFilter =
             StatusFilter(
                 enabled = settings.filterEnabledApps,

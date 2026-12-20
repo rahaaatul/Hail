@@ -30,11 +30,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import rgx.yuki.AppInfo
-import rgx.yuki.AppManager
 import rgx.yuki.R
 import rgx.yuki.YukiApi
 import rgx.yuki.YukiApp.Companion.app
+import rgx.yuki.YukiAppInfo
+import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.ui.components.BottomSheet
@@ -295,7 +295,7 @@ class ApiActivity : ComponentActivity() {
         tagId: Int? = null,
     ) {
         if (tagId != null) setListFrozen(false, YukiData.checkedList.filter { tagId in it.tagIdList })
-        if (AppManager.isAppFrozen(pkg) && AppManager.setAppFrozen(pkg, false)) {
+        if (YukiAppManager.isAppFrozen(pkg) && YukiAppManager.setAppFrozen(pkg, false)) {
             app.setAutoFreezeService()
         }
         if (YukiSettings.workingMode == YukiData.MODE_ISLAND_HIDE) {
@@ -315,8 +315,8 @@ class ApiActivity : ComponentActivity() {
             throw SecurityException("Package not checked")
         }
 
-        AppManager.isAppFrozen(pkg) != frozen &&
-            !AppManager.setAppFrozen(
+        YukiAppManager.isAppFrozen(pkg) != frozen &&
+            !YukiAppManager.setAppFrozen(
                 pkg,
                 frozen,
             )
@@ -335,12 +335,12 @@ class ApiActivity : ComponentActivity() {
 
     private fun setListFrozen(
         frozen: Boolean,
-        list: List<AppInfo> = YukiData.checkedList,
+        list: List<YukiAppInfo> = YukiData.checkedList,
         skipPinned: Boolean = false,
     ) {
         val filtered =
-            list.filter { AppManager.isAppFrozen(it.packageName) != frozen && !(skipPinned && it.pinned) }
-        val result = AppManager.setListFrozen(frozen, filtered.map { it.packageName })
+            list.filter { YukiAppManager.isAppFrozen(it.packageName) != frozen && !(skipPinned && it.pinned) }
+        val result = YukiAppManager.setListFrozen(frozen, filtered.map { it.packageName })
         val anyExisting = filtered.any { it.applicationInfo != null }
         if (result.total > 0 && result.succeeded == 0 && anyExisting) {
             throw IllegalStateException(getString(R.string.permission_denied))
@@ -360,6 +360,6 @@ class ApiActivity : ComponentActivity() {
 
     private fun lockScreen(freezeAll: Boolean) {
         if (freezeAll) setListFrozen(true)
-        if (AppManager.lockScreen.not()) throw IllegalStateException(getString(R.string.permission_denied))
+        if (YukiAppManager.lockScreen.not()) throw IllegalStateException(getString(R.string.permission_denied))
     }
 }

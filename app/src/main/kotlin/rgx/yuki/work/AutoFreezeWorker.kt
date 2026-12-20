@@ -3,9 +3,9 @@ package rgx.yuki.work
 import android.content.Context
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import rgx.yuki.AppInfo
-import rgx.yuki.AppManager
 import rgx.yuki.YukiApp.Companion.app
+import rgx.yuki.YukiAppInfo
+import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.services.AutoFreezeService
@@ -31,7 +31,7 @@ class AutoFreezeWorker(
         // The worker will run at some point. Then we'll stop the Service
         val checkedList = YukiData.checkedList.filter { !isSkipApp(applicationContext, it) }
         repeat(3) {
-            val result = AppManager.setListFrozen(true, checkedList.map { it.packageName })
+            val result = YukiAppManager.setListFrozen(true, checkedList.map { it.packageName })
             if (result.succeeded > 0) {
                 app.setAutoFreezeService()
                 return Result.success()
@@ -46,9 +46,9 @@ class AutoFreezeWorker(
 
     private fun isSkipApp(
         context: Context,
-        appInfo: AppInfo,
+        appInfo: YukiAppInfo,
     ): Boolean =
-        AppManager.isAppFrozen(appInfo.packageName) || (
+        YukiAppManager.isAppFrozen(appInfo.packageName) || (
             YukiSettings.skipForegroundApp &&
                 System.isForegroundApp(
                     context,

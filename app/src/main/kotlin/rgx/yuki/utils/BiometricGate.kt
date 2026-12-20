@@ -1,4 +1,4 @@
-package rgx.yuki
+package rgx.yuki.utils
 
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG

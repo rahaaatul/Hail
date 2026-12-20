@@ -2,7 +2,7 @@
 
 package rgx.yuki.ui.apps
 
-import rgx.yuki.AppInfo
+import rgx.yuki.YukiAppInfo
 
 internal data class StatusFilter(
     val enabled: Boolean,
@@ -14,17 +14,17 @@ internal data class StatusFilter(
 )
 
 internal fun matchesStatusFilter(
-    status: AppInfo.State?,
+    status: YukiAppInfo.State?,
     enabled: Boolean?,
     isSystemApp: Boolean,
     filter: StatusFilter,
 ): Boolean {
-    if (status == null || status == AppInfo.State.UNKNOWN) return true
+    if (status == null || status == YukiAppInfo.State.UNKNOWN) return true
     return matchesKnownState(status, enabled, isSystemApp, filter)
 }
 
 private fun matchesKnownState(
-    status: AppInfo.State,
+    status: YukiAppInfo.State,
     enabled: Boolean?,
     isSystemApp: Boolean,
     filter: StatusFilter,
@@ -32,19 +32,19 @@ private fun matchesKnownState(
     when (status) {
         // A user app cannot be reinstalled once its APK is gone, so it is hidden entirely; a
         // system app can come back with `pm install-existing` and is only shown on request.
-        AppInfo.State.UNINSTALLED -> {
+        YukiAppInfo.State.UNINSTALLED -> {
             filter.uninstalled && isSystemApp
         }
 
-        AppInfo.State.NOT_FOUND -> {
+        YukiAppInfo.State.NOT_FOUND -> {
             false
         }
 
         else -> {
             (filter.enabled && enabled == true) ||
                 (filter.disabled && enabled == false) ||
-                (filter.suspended && status == AppInfo.State.SUSPENDED) ||
-                (filter.hidden && status == AppInfo.State.HIDDEN) ||
-                (filter.stopped && status == AppInfo.State.STOPPED)
+                (filter.suspended && status == YukiAppInfo.State.SUSPENDED) ||
+                (filter.hidden && status == YukiAppInfo.State.HIDDEN) ||
+                (filter.stopped && status == YukiAppInfo.State.STOPPED)
         }
     }

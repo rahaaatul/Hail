@@ -24,7 +24,7 @@ gradle.beforeProject {
     }
     configurations.configureEach {
         // Guava is transitive; force patched 33.7.2-jre on classpaths only
-        // (Dependabot #35, GHSA-xxph-c9ww-hj94). No Hail API usage.
+        // (Dependabot #35, GHSA-xxph-c9ww-hj94).
         if (name == "runtimeClasspath" || name == "compileClasspath") {
             resolutionStrategy.force("com.google.guava:guava:33.8.0-jre")
         }

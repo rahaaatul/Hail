@@ -17,12 +17,12 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import rgx.yuki.AppInfo
 import rgx.yuki.SettingsData
-import rgx.yuki.SettingsDataStore
 import rgx.yuki.YukiApp
+import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiData
 import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.SettingsDataStore
 
 /**
  * Tests for T4: [HomeSectionBuilder] bucketing, [HomeImportExport] text formats and
@@ -62,9 +62,9 @@ class HomeViewModelTest {
         val sections =
             HomeSectionBuilder.buildSections(
                 listOf(
-                    AppInfo("gamma.app"),
-                    AppInfo("alpha.app"),
-                    AppInfo("beta.app"),
+                    YukiAppInfo("gamma.app"),
+                    YukiAppInfo("alpha.app"),
+                    YukiAppInfo("beta.app"),
                 ),
                 SettingsData(),
             )
@@ -77,7 +77,7 @@ class HomeViewModelTest {
     fun `NAME buckets digit-starting package falls back to hash section`() {
         val sections =
             HomeSectionBuilder.buildSections(
-                listOf(AppInfo("1app.example"), AppInfo("2app.example")),
+                listOf(YukiAppInfo("1app.example"), YukiAppInfo("2app.example")),
                 SettingsData(),
             )
 
@@ -89,7 +89,7 @@ class HomeViewModelTest {
     fun `pinned app appears in pinned section and its letter bucket with unique keys`() {
         val sections =
             HomeSectionBuilder.buildSections(
-                listOf(AppInfo("alpha.app", pinned = true), AppInfo("beta.app")),
+                listOf(YukiAppInfo("alpha.app", pinned = true), YukiAppInfo("beta.app")),
                 SettingsData(),
             )
 
@@ -106,7 +106,7 @@ class HomeViewModelTest {
 
     @Test
     fun `C9 hideSectionHeaders hides bucket headers only`() {
-        val apps = listOf(AppInfo("alpha.app", pinned = true), AppInfo("beta.app"))
+        val apps = listOf(YukiAppInfo("alpha.app", pinned = true), YukiAppInfo("beta.app"))
 
         val hidden = HomeSectionBuilder.buildSections(apps, SettingsData(hideSectionHeaders = true))
         assertTrue(hidden.all { !it.showHeader })
@@ -121,7 +121,7 @@ class HomeViewModelTest {
     fun `other sort modes produce a single unbucketed section`() {
         val sections =
             HomeSectionBuilder.buildSections(
-                listOf(AppInfo("beta.app"), AppInfo("alpha.app")),
+                listOf(YukiAppInfo("beta.app"), YukiAppInfo("alpha.app")),
                 SettingsData(sortBy = YukiData.SORT_SIZE),
             )
 
@@ -136,7 +136,7 @@ class HomeViewModelTest {
 
     @Test
     fun `exportText single app is the plain package name`() {
-        assertEquals("com.example.single", HomeImportExport.exportText(listOf(AppInfo("com.example.single"))))
+        assertEquals("com.example.single", HomeImportExport.exportText(listOf(YukiAppInfo("com.example.single"))))
     }
 
     @Test

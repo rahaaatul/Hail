@@ -23,8 +23,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import rgx.yuki.AppInfo
 import rgx.yuki.R
+import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiData
 import rgx.yuki.ui.apps.AppIconStyle
 import rgx.yuki.ui.components.AppIcon
@@ -40,12 +40,12 @@ import rgx.yuki.utils.Packages
  * One app row in the segmented Home list (T7): 48dp leading app icon, headline via
  * [AppTexts] in Home configuration (BodyMedium, ellipsized), trailing more-vert
  * button. While [selectionMode] is active the row uses the selected overload (no checkbox).
- * State chip sourced from [AppInfo.State] shown when not
+ * State chip sourced from [YukiAppInfo.State] shown when not
  * uninstalled; the state is exposed to accessibility as the state description.
  */
 @Composable
 fun AppRow(
-    appInfo: AppInfo,
+    appInfo: YukiAppInfo,
     callbacks: AppRowCallbacks,
     selected: Boolean,
     selectionMode: Boolean,
@@ -53,9 +53,9 @@ fun AppRow(
 ) {
     val packageName = appInfo.packageName
     val metadata = AppMetaCache.get(packageName)
-    val state = metadata?.state ?: AppInfo.State.UNKNOWN
+    val state = metadata?.state ?: YukiAppInfo.State.UNKNOWN
     val disabled = state.isFrozen
-    val uninstalled = state == AppInfo.State.UNINSTALLED
+    val uninstalled = state == YukiAppInfo.State.UNINSTALLED
     val grayscale = YukiData.grayscaleIcon
     val name = AppMetaCache.displayName(packageName)
     val stateLabel = stringResource(stateLabelRes(state))
@@ -124,16 +124,16 @@ private fun AppRowText(
     )
 }
 
-private fun stateLabelRes(state: AppInfo.State): Int =
+private fun stateLabelRes(state: YukiAppInfo.State): Int =
     when (state) {
-        AppInfo.State.ENABLED -> R.string.state_enabled
-        AppInfo.State.DISABLED -> R.string.state_disabled
-        AppInfo.State.HIDDEN -> R.string.state_hidden
-        AppInfo.State.SUSPENDED -> R.string.state_suspended
-        AppInfo.State.STOPPED -> R.string.state_stopped
-        AppInfo.State.UNINSTALLED -> R.string.state_uninstalled
-        AppInfo.State.NOT_FOUND -> R.string.state_not_found
-        AppInfo.State.UNKNOWN -> R.string.state_unknown
+        YukiAppInfo.State.ENABLED -> R.string.state_enabled
+        YukiAppInfo.State.DISABLED -> R.string.state_disabled
+        YukiAppInfo.State.HIDDEN -> R.string.state_hidden
+        YukiAppInfo.State.SUSPENDED -> R.string.state_suspended
+        YukiAppInfo.State.STOPPED -> R.string.state_stopped
+        YukiAppInfo.State.UNINSTALLED -> R.string.state_uninstalled
+        YukiAppInfo.State.NOT_FOUND -> R.string.state_not_found
+        YukiAppInfo.State.UNKNOWN -> R.string.state_unknown
     }
 
 @Composable
@@ -166,22 +166,22 @@ private fun AppRowTrailing(onTrailingClick: () -> Unit) {
 }
 
 /**
- * Simple inline state chip showing [AppInfo.State] as a labeled chip.
+ * Simple inline state chip showing [YukiAppInfo.State] as a labeled chip.
  * Uses Box + Text + background instead of Material3 Chip (not available in this project's
  * Compose version).
  */
 @Composable
-private fun HomeStateChip(state: AppInfo.State) {
+private fun HomeStateChip(state: YukiAppInfo.State) {
     val chipColor =
         when (state) {
-            AppInfo.State.ENABLED -> MaterialTheme.colorScheme.primaryContainer
-            AppInfo.State.DISABLED -> MaterialTheme.colorScheme.secondaryContainer
+            YukiAppInfo.State.ENABLED -> MaterialTheme.colorScheme.primaryContainer
+            YukiAppInfo.State.DISABLED -> MaterialTheme.colorScheme.secondaryContainer
             else -> MaterialTheme.colorScheme.surface
         }
     val labelColor =
         when (state) {
-            AppInfo.State.ENABLED -> MaterialTheme.colorScheme.onPrimaryContainer
-            AppInfo.State.DISABLED -> MaterialTheme.colorScheme.onSecondaryContainer
+            YukiAppInfo.State.ENABLED -> MaterialTheme.colorScheme.onPrimaryContainer
+            YukiAppInfo.State.DISABLED -> MaterialTheme.colorScheme.onSecondaryContainer
             else -> MaterialTheme.colorScheme.onSurface
         }
 

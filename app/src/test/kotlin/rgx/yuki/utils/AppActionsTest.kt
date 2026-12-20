@@ -13,11 +13,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import rgx.yuki.AppManager
-import rgx.yuki.BatchResult
 import rgx.yuki.YukiApp
+import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
+import rgx.yuki.utils.BatchResult
 
 class AppActionsTest {
     @Before
@@ -27,7 +27,7 @@ class AppActionsTest {
         YukiApp.setAppForTest(mockApp)
 
         mockkObject(YukiSettings)
-        mockkObject(AppManager)
+        mockkObject(YukiAppManager)
         mockkObject(Packages)
     }
 
@@ -39,7 +39,7 @@ class AppActionsTest {
     @Test
     fun `ensureUnfrozen returns failure when package not found`() =
         runTest {
-            every { AppManager.isAppFrozen("missing") } returns false
+            every { YukiAppManager.isAppFrozen("missing") } returns false
             every { Packages.getApplicationInfoOrNull("missing") } returns null
 
             val result = AppActions.ensureUnfrozen("missing")
@@ -52,8 +52,8 @@ class AppActionsTest {
         runTest {
             val pkg = "com.example.test"
             every { Packages.getApplicationInfoOrNull(pkg) } returns mockk<ApplicationInfo>()
-            every { AppManager.isAppFrozen(pkg) } returns true
-            coEvery { AppManager.setAppFrozen(pkg, false) } returns false
+            every { YukiAppManager.isAppFrozen(pkg) } returns true
+            coEvery { YukiAppManager.setAppFrozen(pkg, false) } returns false
 
             val result = AppActions.ensureUnfrozen(pkg)
 
@@ -65,7 +65,7 @@ class AppActionsTest {
         runTest {
             val pkg = "com.example.test"
             every { Packages.getApplicationInfoOrNull(pkg) } returns mockk<ApplicationInfo>()
-            every { AppManager.isAppFrozen(pkg) } returns false
+            every { YukiAppManager.isAppFrozen(pkg) } returns false
 
             val result = AppActions.ensureUnfrozen(pkg)
 
@@ -77,7 +77,7 @@ class AppActionsTest {
         runTest {
             val pkg = "com.example.test"
             val batch = BatchResult(total = 1, succeeded = 1, failed = emptyList())
-            every { AppManager.setListFrozen(true, listOf(pkg)) } returns batch
+            every { YukiAppManager.setListFrozen(true, listOf(pkg)) } returns batch
 
             val result = AppActions.freezePackages(true, listOf(pkg))
 
@@ -88,7 +88,7 @@ class AppActionsTest {
     fun `freezePackages reports partial failure`() =
         runTest {
             val packages = listOf("a", "b")
-            every { AppManager.setListFrozen(false, packages) } returns
+            every { YukiAppManager.setListFrozen(false, packages) } returns
                 BatchResult(total = 2, succeeded = 1, failed = listOf("b"))
 
             val result = AppActions.freezePackages(false, packages).getOrThrow()
@@ -101,7 +101,7 @@ class AppActionsTest {
     @Test
     fun `freezePackages returns failure when setListFrozen throws`() =
         runTest {
-            every { AppManager.setListFrozen(true, listOf("a")) } throws IllegalStateException("denied")
+            every { YukiAppManager.setListFrozen(true, listOf("a")) } throws IllegalStateException("denied")
 
             val result = AppActions.freezePackages(true, listOf("a"))
 

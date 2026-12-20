@@ -67,10 +67,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import rgx.yuki.AppInfo
-import rgx.yuki.AppManager
 import rgx.yuki.R
 import rgx.yuki.YukiApi
+import rgx.yuki.YukiAppInfo
+import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.extensions.exportFileName
 import rgx.yuki.ui.apps.FilterBottomSheetContent
@@ -102,7 +102,7 @@ fun HomeRoute(navController: NavController?) {
 
     var exportApkPkg by rememberSaveable { mutableStateOf<String?>(null) }
     var exportProgress by remember { mutableStateOf(false) }
-    var tagDialogTarget by remember { mutableStateOf<AppInfo?>(null) }
+    var tagDialogTarget by remember { mutableStateOf<YukiAppInfo?>(null) }
     val exportApkLauncher =
         rememberLauncherForActivityResult(CreateDocument("application/vnd.android.package-archive")) { uri ->
             val pkg = exportApkPkg
@@ -168,7 +168,7 @@ private data class HomeHostEnv(
 private fun HomeDialogs(
     viewModel: HomeViewModel,
     exportProgress: Boolean,
-    tagDialogTarget: AppInfo?,
+    tagDialogTarget: YukiAppInfo?,
     onDismissTagDialog: () -> Unit,
 ) {
     if (exportProgress) {
@@ -187,13 +187,13 @@ private fun HomeDialogs(
 }
 
 private data class HomeHostActions(
-    val onLaunch: (AppInfo) -> Unit,
-    val onTag: (AppInfo) -> Unit,
-    val onRemove: (AppInfo) -> Unit,
-    val onCreateShortcut: (AppInfo) -> Unit,
-    val onAppInfo: (AppInfo) -> Unit,
-    val onExportClipboard: (AppInfo) -> Unit,
-    val onExportApk: (AppInfo) -> Unit,
+    val onLaunch: (YukiAppInfo) -> Unit,
+    val onTag: (YukiAppInfo) -> Unit,
+    val onRemove: (YukiAppInfo) -> Unit,
+    val onCreateShortcut: (YukiAppInfo) -> Unit,
+    val onYukiAppInfo: (YukiAppInfo) -> Unit,
+    val onExportClipboard: (YukiAppInfo) -> Unit,
+    val onExportApk: (YukiAppInfo) -> Unit,
     val onImportClipboard: () -> Unit,
     val onImportFrozen: () -> Unit,
     val onExportVisible: () -> Unit,
@@ -203,7 +203,7 @@ private data class HomeHostActions(
 
 private fun homeHostActions(
     env: HomeHostEnv,
-    onTag: (AppInfo) -> Unit,
+    onTag: (YukiAppInfo) -> Unit,
     exportApkLauncher: (String, String) -> Unit,
     navController: NavController?,
 ): HomeHostActions =
@@ -212,7 +212,7 @@ private fun homeHostActions(
         onTag = onTag,
         onRemove = { info -> env.viewModel.removeFromChecked(listOf(info.packageName)) },
         onCreateShortcut = { info -> createPinShortcut(info) },
-        onAppInfo = { info -> openAppInfo(info) },
+        onYukiAppInfo = { info -> openYukiAppInfo(info) },
         onExportClipboard = { info -> exportToClipboard(listOf(info)) },
         onExportApk = { info ->
             val fileName =
@@ -238,7 +238,7 @@ private fun HomeHostScreen(
     val listState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var appSheetTarget by remember { mutableStateOf<AppInfo?>(null) }
+    var appSheetTarget by remember { mutableStateOf<YukiAppInfo?>(null) }
     HomeHostBody(
         ui =
             HomeHostUi(
@@ -268,10 +268,10 @@ private data class HomeHostUi(
     val scope: CoroutineScope,
     val overflowVisible: Boolean,
     val filterVisible: Boolean,
-    val appSheetTarget: AppInfo?,
+    val appSheetTarget: YukiAppInfo?,
     val setOverflowVisible: (Boolean) -> Unit,
     val setFilterVisible: (Boolean) -> Unit,
-    val setAppSheetTarget: (AppInfo?) -> Unit,
+    val setAppSheetTarget: (YukiAppInfo?) -> Unit,
     val onFabClick: () -> Unit,
 )
 
@@ -452,7 +452,7 @@ private fun HomeHostSheets(ui: HomeHostUi) {
                     onTag = { ui.actions.onTag(target) },
                     onRemove = { ui.actions.onRemove(target) },
                     onCreateShortcut = { ui.actions.onCreateShortcut(target) },
-                    onAppInfo = { ui.actions.onAppInfo(target) },
+                    onYukiAppInfo = { ui.actions.onYukiAppInfo(target) },
                     onExportClipboard = { ui.actions.onExportClipboard(target) },
                     onExportApk = { ui.actions.onExportApk(target) },
                 ),
@@ -497,7 +497,7 @@ private data class HomeListCallbacksParams(
     val actions: HomeHostActions,
     val scope: CoroutineScope,
     val snackbarHostState: SnackbarHostState,
-    val setAppSheetTarget: (AppInfo?) -> Unit,
+    val setAppSheetTarget: (YukiAppInfo?) -> Unit,
 )
 
 @Composable
@@ -537,11 +537,11 @@ private fun homeListCallbacks(params: HomeListCallbacksParams): HomeListCallback
 private fun launchApp(
     context: Context,
     scope: CoroutineScope,
-    info: AppInfo,
+    info: YukiAppInfo,
 ) {
     val pkg = info.packageName
     scope.launch {
-        if (AppManager.isAppFrozen(pkg)) {
+        if (YukiAppManager.isAppFrozen(pkg)) {
             AppActions.ensureUnfrozen(pkg)
         }
         AppActions
@@ -557,7 +557,7 @@ private fun launchApp(
 
 @Composable
 private fun AppTagDialog(
-    info: AppInfo,
+    info: YukiAppInfo,
     onDismiss: () -> Unit,
     onConfirm: (Set<Int>) -> Unit,
 ) {
@@ -604,7 +604,7 @@ private fun AppTagDialog(
 
 private fun applyTagSelection(
     viewModel: HomeViewModel,
-    info: AppInfo,
+    info: YukiAppInfo,
     selectedTagIds: Set<Int>,
 ) {
     info.tagIdList.clear()
@@ -619,7 +619,7 @@ private fun applyTagSelection(
     YukiData.saveApps()
 }
 
-private fun createPinShortcut(info: AppInfo) {
+private fun createPinShortcut(info: YukiAppInfo) {
     val pkg = info.packageName
     Shortcuts.addPinShortcut(
         info,
@@ -629,7 +629,7 @@ private fun createPinShortcut(info: AppInfo) {
     )
 }
 
-private fun openAppInfo(info: AppInfo) {
+private fun openYukiAppInfo(info: YukiAppInfo) {
     UI.startActivity(
         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
         Packages.packageUri(info.packageName),
@@ -657,7 +657,7 @@ private suspend fun importFrozenApps(
             Packages
                 .getInstalledApplications()
                 .map { it.packageName }
-                .filter { AppManager.isAppFrozen(it) && !YukiData.isChecked(it) }
+                .filter { YukiAppManager.isAppFrozen(it) && !YukiData.isChecked(it) }
         }
     val count = viewModel.importPackages(names, tagId)
     UI.showToast(context.getString(R.string.msg_imported, count.toString()))
@@ -669,12 +669,12 @@ private fun selectedTagId(viewModel: HomeViewModel): Int {
     return YukiData.tags.firstOrNull { it.first == tag }?.second ?: 0
 }
 
-private fun visibleApps(viewModel: HomeViewModel): List<AppInfo> =
+private fun visibleApps(viewModel: HomeViewModel): List<YukiAppInfo> =
     viewModel.uiState.value.sections
         .flatMap { section -> section.items.map { it.appInfo } }
         .distinctBy { it.packageName }
 
-private fun exportToClipboard(apps: List<AppInfo>) {
+private fun exportToClipboard(apps: List<YukiAppInfo>) {
     if (apps.isEmpty()) return
     UI.copyText(HomeImportExport.exportText(apps))
     UI.showToast(

@@ -5,9 +5,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import rgx.yuki.AppInfo
-import rgx.yuki.SettingsDataStore
 import rgx.yuki.YukiApp.Companion.app
+import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiData
 import rgx.yuki.backup.BackupCategory
 import rgx.yuki.backup.BackupOptions
@@ -15,6 +14,7 @@ import rgx.yuki.backup.RestoreOptions
 import rgx.yuki.backup.RestorePlan
 import rgx.yuki.backup.SettingsBackup
 import rgx.yuki.toSettingsBackup
+import rgx.yuki.utils.SettingsDataStore
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -354,7 +354,7 @@ private suspend fun applyApps(apps: List<JSONObject>) {
             existing.tagIdList.addAll(tagIdList)
         } else {
             YukiData.checkedList.add(
-                AppInfo(
+                YukiAppInfo(
                     packageName = packageName,
                     pinned = app.optBoolean(KEY_PINNED, false) || app.optBoolean(KEY_WHITELISTED, false),
                     tagIdList = tagIdList,
