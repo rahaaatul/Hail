@@ -6,7 +6,6 @@
 package com.aistra.hail.ui.home
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -63,7 +62,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.aistra.hail.HailApp
 import com.aistra.hail.R
 import com.aistra.hail.app.AppInfo
 import com.aistra.hail.app.AppManager
@@ -81,7 +79,6 @@ import com.aistra.hail.ui.icons.Close
 import com.aistra.hail.ui.icons.FilterList
 import com.aistra.hail.ui.icons.MoreVert
 import com.aistra.hail.ui.icons.SelectAll
-import com.aistra.hail.ui.main.MainActivity
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.AppActions
 import com.aistra.hail.utils.AppMetaCache
@@ -260,9 +257,6 @@ private fun HomeHostScreen(
             ),
     )
 }
-
-// ... rest of HomeHostBody, HomeHostSearchBar, etc. (same as original)
-// I need to include all the composables. Let me paste them.
 
 private data class HomeHostUi(
     val viewModel: HomeViewModel,
