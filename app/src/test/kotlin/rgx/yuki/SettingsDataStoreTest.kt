@@ -2,7 +2,6 @@ package rgx.yuki
 
 import android.content.Context
 import androidx.datastore.core.CorruptionException
-import androidx.preference.PreferenceManager
 import com.google.protobuf.CodedOutputStream
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -25,21 +24,12 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(application = YukiApp::class)
 class SettingsDataStoreTest {
-    private lateinit var context: Context
-
     @Before
     fun setUp() {
         val app = RuntimeEnvironment.getApplication() as YukiApp
         YukiApp.setAppForTest(app)
-        context = app
         File(app.filesDir, "datastore").deleteRecursively()
-        PreferenceManager
-            .getDefaultSharedPreferences(context)
-            .edit()
-            .clear()
-            .apply()
-        // YukiApp.onCreate() already ran the one-time migration during Robolectric bootstrap;
-        // reset the DataStore so every test starts from the marker-free defaults.
+        // Reset the DataStore so every test starts from the defaults.
         SettingsDataStore.resetForTest()
     }
 
@@ -246,64 +236,6 @@ class SettingsDataStoreTest {
         assertTrue(backup.hasHideSectionHeaders())
         assertTrue(backup.hideSectionHeaders)
     }
-
-    @Test
-    fun `migrateSettingsFromSharedPreferences migrates string boolean float values`() =
-        runBlocking {
-            val sp = PreferenceManager.getDefaultSharedPreferences(context)
-            sp
-                .edit()
-                .putString(YukiData.SORT_BY, YukiData.SORT_INSTALL)
-                .putBoolean(YukiData.FILTER_USER_APPS, false)
-                .putFloat(YukiData.HOME_FONT_SIZE, 18f)
-                .apply()
-
-            migrateSettingsFromSharedPreferences()
-
-            val settings = SettingsDataStore.readSettings()
-
-            assertEquals(YukiData.SORT_INSTALL, settings.sortBy)
-            assertFalse(settings.filterUserApps)
-            assertEquals(18f, settings.homeFontSize, 0.001f)
-            assertTrue(settings.settingsMigratedFromSp)
-            assertTrue(sp.all.isEmpty())
-        }
-
-    @Test
-    fun `migration marks an empty preference file as migrated`() =
-        runBlocking {
-            migrateSettingsFromSharedPreferences()
-
-            assertTrue(SettingsDataStore.isSettingsMigrationComplete())
-            assertTrue(PreferenceManager.getDefaultSharedPreferences(context).all.isEmpty())
-        }
-
-    @Test
-    fun `migration runs once and never merges a stale preference value again`() =
-        runBlocking {
-            val sp = PreferenceManager.getDefaultSharedPreferences(context)
-            sp.edit().putString(YukiData.SORT_BY, YukiData.SORT_INSTALL).apply()
-
-            migrateSettingsFromSharedPreferences()
-
-            val migrated = SettingsDataStore.readSettings()
-            assertEquals(YukiData.SORT_INSTALL, migrated.sortBy)
-            assertTrue(migrated.settingsMigratedFromSp)
-            assertTrue(sp.all.isEmpty())
-
-            // The user changes the setting after the migration: DataStore now owns the value.
-            SettingsDataStore.updateSettings { setSortBy(YukiData.SORT_SIZE) }
-
-            // A stale value reappears in SharedPreferences (old build, restored prefs file).
-            sp.edit().putString(YukiData.SORT_BY, YukiData.SORT_UPDATE).apply()
-
-            migrateSettingsFromSharedPreferences()
-
-            val settings = SettingsDataStore.readSettings()
-            assertEquals(YukiData.SORT_SIZE, settings.sortBy)
-            assertTrue(settings.settingsMigratedFromSp)
-            assertTrue(sp.all.isEmpty())
-        }
 
     @Test
     fun `toSettingsData reports the migration marker`() {

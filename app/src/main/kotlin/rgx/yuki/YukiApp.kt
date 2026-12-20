@@ -25,7 +25,6 @@ import rgx.yuki.DirtyDataUpdater
 import rgx.yuki.SettingsDataStore
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
-import rgx.yuki.migrateSettingsFromSharedPreferences
 import rgx.yuki.services.AutoFreezeService
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.Dhizuku
@@ -56,7 +55,6 @@ class YukiApp : Application() {
         // thread; runBlocking keeps the seed visible synchronously to the rest of onCreate.
         runBlocking {
             withContext(Dispatchers.IO) {
-                migrateSettingsFromSharedPreferences()
                 YukiSettings.seedSettings(SettingsDataStore.readSettings())
                 YukiSettings.startSync()
             }

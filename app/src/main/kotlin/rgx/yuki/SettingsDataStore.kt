@@ -6,7 +6,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
-import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
@@ -196,14 +195,6 @@ object SettingsDataStore {
     suspend fun readSettings(): SettingsData = dataStore.data.first().toSettingsData()
 
     /**
-     * Whether the one-time SharedPreferences import has already run.
-     *
-     * The marker is stored in the DataStore itself, so it survives process death and cannot be
-     * lost when the preferences file is cleared.
-     */
-    suspend fun isSettingsMigrationComplete(): Boolean = dataStore.data.first().hasSettingsMigratedFromSp()
-
-    /**
      * Restores the default settings for tests. DataStore has no public reset API, so the default
      * proto is written through the same single instance production code uses.
      */
@@ -221,119 +212,3 @@ private fun settingsFile(
     context: Context,
     name: String,
 ): File = File(context.filesDir, "datastore/$name")
-
-/**
- * Migrates all settings from SharedPreferences to Proto DataStore, exactly once.
- *
- * Called once at app startup (from [YukiApp.onCreate]) before anything reads settings. The
- * [SettingsBackup] `settings_migrated_from_sp` marker is written in the same atomic DataStore
- * update as the imported values, so a crash can never cause a second, partial import. Once the
- * marker is set the preferences file is only ever cleared, never merged again: a stale value that
- * reappears (old build, restored prefs file) must not override what the user changed in DataStore.
- */
-suspend fun migrateSettingsFromSharedPreferences() {
-    val sp = PreferenceManager.getDefaultSharedPreferences(app)
-
-    if (SettingsDataStore.isSettingsMigrationComplete()) {
-        // Already migrated: drop leftovers without merging them.
-        if (sp.all.isNotEmpty()) sp.edit().clear().apply()
-        return
-    }
-
-    if (sp.all.isEmpty()) {
-        // Nothing to import, but record that the migration ran so an empty file is never
-        // re-examined on the next launch.
-        SettingsDataStore.updateSettings { setSettingsMigratedFromSp(true) }
-        return
-    }
-
-    val builder = SettingsBackup.newBuilder()
-
-    sp.all.forEach { key, value ->
-        when (value) {
-            is String -> {
-                setStringField(builder, key, value)
-            }
-
-            is Boolean -> {
-                setBooleanField(builder, key, value)
-            }
-
-            is Float -> {
-                setFloatField(builder, key, value)
-            }
-
-            // Other SharedPreferences value types are not backed up by YukiData.
-            else -> { }
-        }
-    }
-
-    // Single atomic write: import the legacy values and mark the migration complete together.
-    SettingsDataStore.updateSettings {
-        mergeFrom(builder.build())
-        setSettingsMigratedFromSp(true)
-    }
-    sp.edit().clear().apply()
-}
-
-private val stringSetters: Map<String, (SettingsBackup.Builder, String) -> Unit> =
-    mapOf(
-        YukiData.SORT_BY to { builder, value -> builder.setSortBy(value) },
-        YukiData.WORKING_MODE to { builder, value -> builder.setWorkingMode(value) },
-        YukiData.APP_THEME to { builder, value -> builder.setAppTheme(value) },
-        YukiData.ICON_PACK to { builder, value -> builder.setIconPack(value) },
-        YukiData.TILE_ACTION to { builder, value -> builder.setTileAction(value) },
-        YukiData.DYNAMIC_SHORTCUT_ACTION to { builder, value -> builder.setDynamicShortcutAction(value) },
-    )
-
-private val booleanSetters: Map<String, (SettingsBackup.Builder, Boolean) -> Unit> =
-    mapOf(
-        YukiData.FILTER_USER_APPS to { builder, value -> builder.setFilterUserApps(value) },
-        YukiData.FILTER_SYSTEM_APPS to { builder, value -> builder.setFilterSystemApps(value) },
-        YukiData.FILTER_ENABLED_APPS to { builder, value -> builder.setFilterEnabledApps(value) },
-        YukiData.FILTER_DISABLED_APPS to { builder, value -> builder.setFilterDisabledApps(value) },
-        YukiData.FILTER_SUSPENDED_APPS to { builder, value -> builder.setFilterSuspendedApps(value) },
-        YukiData.FILTER_HIDDEN_APPS to { builder, value -> builder.setFilterHiddenApps(value) },
-        YukiData.FILTER_STOPPED_APPS to { builder, value -> builder.setFilterStoppedApps(value) },
-        YukiData.BIOMETRIC_LOGIN to { builder, value -> builder.setBiometricLogin(value) },
-        YukiData.GRAYSCALE_ICON to { builder, value -> builder.setGrayscaleIcon(value) },
-        YukiData.HIDE_SECTION_HEADERS to { builder, value -> builder.setHideSectionHeaders(value) },
-        YukiData.COMPACT_ICON to { builder, value -> builder.setCompactIcon(value) },
-        YukiData.SYNTHESIZE_ADAPTIVE_ICONS to { builder, value -> builder.setSynthesizeAdaptiveIcons(value) },
-        YukiData.FUZZY_SEARCH to { builder, value -> builder.setFuzzySearch(value) },
-        YukiData.NINE_KEY_SEARCH to { builder, value -> builder.setNineKeySearch(value) },
-        YukiData.AUTO_FREEZE_AFTER_LOCK to { builder, value -> builder.setAutoFreezeAfterLock(value) },
-        YukiData.SKIP_WHILE_CHARGING to { builder, value -> builder.setSkipWhileCharging(value) },
-        YukiData.SKIP_FOREGROUND_APP to { builder, value -> builder.setSkipForegroundApp(value) },
-        YukiData.SKIP_NOTIFYING_APP to { builder, value -> builder.setSkipNotifyingApp(value) },
-    )
-
-private val floatSetters: Map<String, (SettingsBackup.Builder, Float) -> Unit> =
-    mapOf(
-        YukiData.HOME_FONT_SIZE to { builder, value -> builder.setHomeFontSize(value) },
-        YukiData.AUTO_FREEZE_DELAY to { builder, value -> builder.setAutoFreezeDelay(value) },
-    )
-
-private fun setStringField(
-    builder: SettingsBackup.Builder,
-    key: String,
-    value: String,
-) {
-    stringSetters[key]?.invoke(builder, value)
-}
-
-private fun setBooleanField(
-    builder: SettingsBackup.Builder,
-    key: String,
-    value: Boolean,
-) {
-    booleanSetters[key]?.invoke(builder, value)
-}
-
-private fun setFloatField(
-    builder: SettingsBackup.Builder,
-    key: String,
-    value: Float,
-) {
-    floatSetters[key]?.invoke(builder, value)
-}
