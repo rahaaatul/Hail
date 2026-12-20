@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="msg_remove_owner">Se o Hail for removido como proprietário do dispositivo, poderá haver dificuldades a reorganizar as aplicações após a remoção do Hail.
+    <string name="msg_remove_owner">Se o Yuki for removido como proprietário do dispositivo, poderá haver dificuldades a reorganizar as aplicações após a remoção do Yuki.
 \n Aplicações congeladas permanecerão congeladas após a remoção. Certifique-se de descongelar apps importantes.</string>
     <string name="msg_freeze">Congelado: %s</string>
     <string name="synthesize_adaptive_icons">Sintetizar ícones adaptativos</string>
@@ -115,7 +115,7 @@
     <string name="title_set_owner">Definir proprietário do dispositivo</string>
     <string name="action_freeze_current">Congelar o visível</string>
     <string name="msg_extract_apk">Extraído para: %s</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="action_freeze_unpinned">Congelar não incluído na lista de permissões</string>
     <string name="action_unfreeze_current">Descongelar o visível</string>
     <string name="dynamic_shortcut_action">Ação de atalho dinâmico</string>
@@ -169,7 +169,7 @@
     <string name="state_hidden">Oculta</string>
     <string name="state_suspended">Suspensa</string>
     <string name="state_uninstalled">Desinstalada</string>
-    <string name="summary_background_activity">Permitir auto-congelamento a continuar quando Hail não está aberto</string>
+    <string name="summary_background_activity">Permitir auto-congelamento a continuar quando Yuki não está aberto</string>
     <string name="summary_rebuild_cache">Remover dados em cache da aplicação e reconstruí-los em segundo plano</string>
     <string name="title_actions">Ações</string>
     <string name="title_cache">Cache</string>

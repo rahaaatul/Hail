@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">Frierheit!</string>
     <string name="title_home">Startseite</string>
     <string name="title_apps">Apps</string>
@@ -169,7 +169,7 @@
     <string name="msg_confirm_rebuild_cache">Dies löscht Metadaten und Icons und lädt jede installierte App neu. Fortfahren?</string>
     <string name="no_items_to_select">Keine Elemente zum Auswählen</string>
     <string name="save">Speichern</string>
-    <string name="summary_background_activity">Erlaube dem Auto-Freeze, fortzufahren, wenn Hail nicht geöffnet ist</string>
+    <string name="summary_background_activity">Erlaube dem Auto-Freeze, fortzufahren, wenn Yuki nicht geöffnet ist</string>
     <string name="summary_rebuild_cache">Entferne zwischengespeicherte App-Daten und baue sie im Hintergrund neu auf</string>
     <string name="title_actions">Aktionen</string>
     <string name="title_cache">Cache</string>

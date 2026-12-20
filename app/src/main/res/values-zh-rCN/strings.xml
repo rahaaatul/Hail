@@ -170,7 +170,7 @@
     <string name="msg_confirm_rebuild_cache">这将清除元数据和图标，然后重新加载所有已安装的应用。是否继续？</string>
     <string name="no_items_to_select">无可选择项</string>
     <string name="save">保存</string>
-    <string name="summary_background_activity">当 Hail 未打开时仍允许自动冻结</string>
+    <string name="summary_background_activity">当 Yuki 未打开时仍允许自动冻结</string>
     <string name="summary_rebuild_cache">删除缓存的应用数据并在后台重建</string>
     <string name="title_actions">操作</string>
     <string name="title_cache">缓存</string>

@@ -15,7 +15,7 @@
     <string name="action_freeze_current">Frostigi videbla</string>
     <string name="action_unfreeze_current">Malfrostigi videbla</string>
     <string name="action_freeze_unpinned">Frostigi ne-blanklista</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="title_settings">Agordo</string>
     <string name="label_default">Defaŭlto</string>
     <string name="action_qq">QQ Grupo</string>
@@ -76,7 +76,7 @@
     <string name="operation_failed">Operacio malsukcesis: %s</string>
     <string name="msg_selected">Elektita: %s</string>
     <string name="msg_set_owner">Eldonu la komandon el adb:\n%s</string>
-    <string name="msg_remove_owner">Se Hail estos forigita kiel la aparata posedanto, povus esti malfacilaĵoj reorganizi aplikaĵojn post forigo de Hail.\nFrostigitaj aplikaĵoj restos frostigitaj post forigo; bonvolu certigi, ke vi malfrostigis la gravajn aplikaĵojn.</string>
+    <string name="msg_remove_owner">Se Yuki estos forigita kiel la aparata posedanto, povus esti malfacilaĵoj reorganizi aplikaĵojn post forigo de Yuki.\nFrostigitaj aplikaĵoj restos frostigitaj post forigo; bonvolu certigi, ke vi malfrostigis la gravajn aplikaĵojn.</string>
     <string name="msg_exported">Elportita: %s</string>
     <string name="msg_imported">Enportita: %s</string>
     <string name="msg_text_copied">Kopiita: %s</string>
@@ -168,7 +168,7 @@
     <string name="msg_confirm_rebuild_cache">Tio forviŝos metadatumojn kaj ikonojn, kaj rekonektos ĉiujn instalitajn aplikaĵojn. Daŭrigi?</string>
     <string name="no_items_to_select">Neniu elektota elemento</string>
     <string name="save">Konservi</string>
-    <string name="summary_background_activity">Permesu al la aŭtoma frosti daŭrigi, kiam Hail ne malfermiĝis</string>
+    <string name="summary_background_activity">Permesu al la aŭtoma frosti daŭrigi, kiam Yuki ne malfermiĝis</string>
     <string name="summary_rebuild_cache">Forviŝu keŝitan aplikaĵdatumon kaj rekonstruu ĝin en la fone</string>
     <string name="title_actions">Agoj</string>
     <string name="title_cache">Keŝo</string>

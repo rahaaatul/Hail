@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="msg_remove_owner">Nếu Hail bị gỡ bỏ khỏi vai trò là chủ sở hữu của thiết bị, có thể gặp khó khăn khi sắp xếp lại các ứng dụng sau khi gỡ bỏ Hail.
+    <string name="msg_remove_owner">Nếu Yuki bị gỡ bỏ khỏi vai trò là chủ sở hữu của thiết bị, có thể gặp khó khăn khi sắp xếp lại các ứng dụng sau khi gỡ bỏ Yuki.
 \nCác ứng dụng đã đóng băng sẽ vẫn bị đóng băng sau khi gỡ bỏ, hãy đảm bảo là bạn đã rã băng các ứng dụng quan trọng.</string>
     <string name="msg_freeze">Đóng băng: %s</string>
     <string name="synthesize_adaptive_icons">Tổng hợp các biểu tượng thích ứng</string>
@@ -106,7 +106,7 @@
     <string name="title_set_owner">Thiết lập Chủ Sở Hữu Thiết Bị</string>
     <string name="action_freeze_current">Đóng băng trang hiện tại</string>
     <string name="msg_extract_apk">Đã trích xuất vào: %s</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="action_freeze_unpinned">Đóng băng toàn bộ trừ danh sách trắng</string>
     <string name="action_unfreeze_current">Rã băng trang hiện tại</string>
     <string name="dynamic_shortcut_action">Hành động cho lối tắt</string>
@@ -164,7 +164,7 @@
     <string name="state_hidden">Đã ẩn</string>
     <string name="state_suspended">Đã tạm ngừng</string>
     <string name="state_uninstalled">Đã gỡ cài đặt</string>
-    <string name="summary_background_activity">Cho phép tự động đóng băng tiếp tục khi Hail không mở</string>
+    <string name="summary_background_activity">Cho phép tự động đóng băng tiếp tục khi Yuki không mở</string>
     <string name="summary_rebuild_cache">Xóa dữ liệu ứng dụng đã lưu và xây lại ở nền</string>
     <string name="tag">Nhãn</string>
     <string name="theme_dark">Tối</string>

@@ -52,7 +52,7 @@
     <string name="nine_key">T9 Haku</string>
     <string name="action_reinstall">Asenna uudelleen</string>
     <string name="fuzzy_search">Sumea Haku</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="title_home">Koti</string>
     <string name="label_version">Versio</string>
     <string name="label_time">Asennusaika</string>
@@ -77,7 +77,7 @@
 \n %s</string>
     <string name="mode_privapp_stop">Järjestelmäsovellus - Pakota Pysäytys</string>
     <string name="mode_privapp_disable">Järjestelmäsovellus - Poista Käytöstä</string>
-    <string name="msg_remove_owner">Jos Hail poistetaan laitteen omistajasta, sovellusten uudelleenjärjestelyssä Hail-poiston jälkeen voi olla vaikeuksia.
+    <string name="msg_remove_owner">Jos Yuki poistetaan laitteen omistajasta, sovellusten uudelleenjärjestelyssä Yuki-poiston jälkeen voi olla vaikeuksia.
 \n Jäädytetyt sovellukset pysyvät jäädytettyinä poistamisen jälkeen. Varmista, että olet purkanut tärkeät sovellukset.</string>
     <string name="filter_frozen_apps">Jäässä</string>
     <string name="filter_user_apps">Käyttäjä</string>
@@ -169,7 +169,7 @@
     <string name="state_hidden">Hidden</string>
     <string name="state_suspended">Suspended</string>
     <string name="state_uninstalled">Uninstalled</string>
-    <string name="summary_background_activity">Allow auto-freeze to continue when Hail is not open</string>
+    <string name="summary_background_activity">Allow auto-freeze to continue when Yuki is not open</string>
     <string name="summary_rebuild_cache">Remove cached app data and rebuild it in the background</string>
     <string name="title_actions">Actions</string>
     <string name="title_cache">Cache</string>

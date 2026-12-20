@@ -30,5 +30,5 @@ gradle.beforeProject {
         }
     }
 }
-rootProject.name = "Hail"
+rootProject.name = "Yuki"
 include(":app")

@@ -3,7 +3,7 @@
     <string name="title_apps">Alkalmazások</string>
     <string name="title_settings">Beállítások</string>
     <string name="title_about">Névjegy</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">Fagyasszunk!</string>
     <string name="title_home">Kezdőlap</string>
     <string name="action_telegram">Telegram csoport</string>
@@ -121,7 +121,7 @@
     <string name="title_customize">Testreszabás</string>
     <string name="auto_freeze_delay">Fagyasztási késleltetés (perc)</string>
     <string name="label_version">Verzió</string>
-    <string name="msg_remove_owner">Ha a Hail-t eszköztulajdonosként eltávolítja, előfordulhat, hogy ezt követően nehéz lesz újraszervezni az alkalmazásokat.\nA fagyasztott alkalmazások a Hali eltávolítása után is fagyasztva maradnak, ezért kérjük figyelje arra, hogy a fontos alkalmazások fagyasztását szüntesse meg.</string>
+    <string name="msg_remove_owner">Ha a Yuki-t eszköztulajdonosként eltávolítja, előfordulhat, hogy ezt követően nehéz lesz újraszervezni az alkalmazásokat.\nA fagyasztott alkalmazások a Hali eltávolítása után is fagyasztva maradnak, ezért kérjük figyelje arra, hogy a fontos alkalmazások fagyasztását szüntesse meg.</string>
     <string name="title_donate">Köszönöm!</string>
     <string name="permission_denied">Az engedély megtagadva</string>
     <string name="filter_user_apps">Felhasználó</string>
@@ -166,7 +166,7 @@
     <string name="state_hidden">Elrejtve</string>
     <string name="state_suspended">Felfüggesztve</string>
     <string name="state_uninstalled">Eltávolítva</string>
-    <string name="summary_background_activity">Az automatikus fagyasztás folytatása, ha a Hail nincs megnyitva</string>
+    <string name="summary_background_activity">Az automatikus fagyasztás folytatása, ha a Yuki nincs megnyitva</string>
     <string name="summary_rebuild_cache">Törölje a gyorsítótárazott alkalmazásadatokat, és építse újra a háttérben</string>
     <string name="title_actions">Műveletek</string>
     <string name="title_cache">Gyorsítótár</string>

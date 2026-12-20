@@ -106,7 +106,7 @@
     <string name="action_unfreeze_tag">Etiketlileri çöz</string>
     <string name="icon_pack">Simge paketi</string>
     <string name="action_select_all">Tümünü seç</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="action_telegram">Telegram Grubu</string>
     <string name="title_apps">Uygulamalar</string>
     <string name="action_freeze">Dondur</string>
@@ -169,7 +169,7 @@
     <string name="state_hidden">Hidden</string>
     <string name="state_suspended">Suspended</string>
     <string name="state_uninstalled">Uninstalled</string>
-    <string name="summary_background_activity">Allow auto-freeze to continue when Hail is not open</string>
+    <string name="summary_background_activity">Allow auto-freeze to continue when Yuki is not open</string>
     <string name="summary_rebuild_cache">Remove cached app data and rebuild it in the background</string>
     <string name="title_actions">Actions</string>
     <string name="title_cache">Cache</string>

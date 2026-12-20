@@ -15,7 +15,7 @@
     <string name="action_licenses">ใบอนุญาต</string>
     <string name="action_freeze_all">แช่แข็งทั้งหมด</string>
     <string name="action_unfreeze_all">ปลดแช่แข็งทั้งหมด</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">Freezedom!</string>
     <string name="action_freeze_current">แช่แข็งรายการที่แสดง</string>
     <string name="action_unfreeze_current">ปลดแช่แข็งรายการที่แสดง</string>
@@ -132,7 +132,7 @@
     <string name="msg_freeze">ถูกแช่แข็ง: %s</string>
     <string name="msg_guide">ก่อนแช่แข็งแอป โปรดเลือกโหมดการทำงานในการตั้งค่า</string>
     <string name="msg_imported">นำเข้าแล้ว: %s</string>
-    <string name="msg_remove_owner">การนำ Hail ออกจากการเป็นเจ้าของอุปกรณ์อาจทำให้การจัดเรียงแอปใหม่หลังจากนั้นทำได้ยาก แอปที่ถูกแช่แข็งจะยังคงอยู่ในสถานะแช่แข็งแม้จะนำ Hail ออกแล้ว โปรดตรวจสอบว่าได้ยกเลิกการแช่แข็งแอปที่สำคัญทั้งหมดแล้ว</string>
+    <string name="msg_remove_owner">การนำ Yuki ออกจากการเป็นเจ้าของอุปกรณ์อาจทำให้การจัดเรียงแอปใหม่หลังจากนั้นทำได้ยาก แอปที่ถูกแช่แข็งจะยังคงอยู่ในสถานะแช่แข็งแม้จะนำ Yuki ออกแล้ว โปรดตรวจสอบว่าได้ยกเลิกการแช่แข็งแอปที่สำคัญทั้งหมดแล้ว</string>
     <string name="msg_selected">เลือกแล้ว: %s</string>
     <string name="msg_set_owner">ออกคำสั่งจาก adb:\n%s</string>
     <string name="msg_text_copied">คัดลอกแล้ว: %s</string>
@@ -156,7 +156,7 @@
     <string name="state_hidden">ซ่อน</string>
     <string name="state_suspended">ระงับ</string>
     <string name="state_uninstalled">ถอนการติดตั้งแล้ว</string>
-    <string name="summary_background_activity">อนุญาตให้บริการแช่แข็งอัตโนมัติทำงานต่อไปแม้ไม่ได้เปิด Hail อยู่</string>
+    <string name="summary_background_activity">อนุญาตให้บริการแช่แข็งอัตโนมัติทำงานต่อไปแม้ไม่ได้เปิด Yuki อยู่</string>
     <string name="summary_rebuild_cache">ลบข้อมูลแคชของแอปและสร้างใหม่ในพื้นหลัง</string>
     <string name="synthesize_adaptive_icons">สร้างไอคอนแบบปรับตัว</string>
     <string name="tag">แท็ก</string>

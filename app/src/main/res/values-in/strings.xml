@@ -48,7 +48,7 @@
     <string name="filter_frozen_apps">Dibekukan</string>
     <string name="filter_unfrozen_apps">Diaktifkan</string>
     <string name="msg_set_owner">Jalankan perintah dari adb: \n%s</string>
-    <string name="msg_remove_owner">Saat Hail sebagai pemilik perangkat dihapus, akan ada kesulitan mengatur kembali Aplikasi yang dibekukan. Aplikasi yang dibekukan akan tetap beku setelah Hail dihapus, pastikan telah mengaktifkannya terlebih dahulu.</string>
+    <string name="msg_remove_owner">Saat Yuki sebagai pemilik perangkat dihapus, akan ada kesulitan mengatur kembali Aplikasi yang dibekukan. Aplikasi yang dibekukan akan tetap beku setelah Yuki dihapus, pastikan telah mengaktifkannya terlebih dahulu.</string>
     <string name="title_remove_owner">Hapus Pemilik Perangkat</string>
     <string name="filter_system_apps">Sistem</string>
     <string name="sort_name">Nama</string>
@@ -87,7 +87,7 @@
     <string name="action_pin">Sematkan</string>
     <string name="action_import_frozen">Impor aplikasi dibekukan</string>
     <string name="auto_freeze_delay">Tunda bekukan (menit)</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="action_deselect">Batalkan pilihan</string>
     <string name="nothing_here">Tidak ada apa-apa di sini</string>
     <string name="synthesize_adaptive_icons">Ikon adaptif</string>
@@ -169,7 +169,7 @@
     <string name="msg_confirm_rebuild_cache">Ini akan menghapus metadata dan ikon, lalu memuat ulang setiap aplikasi yang terinstal. Lanjutkan?</string>
     <string name="no_items_to_select">Tidak ada item untuk dipilih</string>
     <string name="save">Simpan</string>
-    <string name="summary_background_activity">Izinkan bekukan otomatis melanjutkan ketika Hail tidak terbuka</string>
+    <string name="summary_background_activity">Izinkan bekukan otomatis melanjutkan ketika Yuki tidak terbuka</string>
     <string name="summary_rebuild_cache">Hapus data aplikasi yang di-cache dan bangun ulang di latar belakang</string>
     <string name="title_actions">Tindakan</string>
     <string name="title_cache">Cache</string>

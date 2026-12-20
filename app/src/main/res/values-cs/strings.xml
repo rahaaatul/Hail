@@ -33,7 +33,7 @@
     <string name="mode_owner_hide">Majitel zařízení - Skrýt</string>
     <string name="mode_su_suspend">Root - Suspendovat</string>
     <string name="mode_shizuku_disable">Shizuku - Deaktivovat</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="title_home">Domů</string>
     <string name="action_telegram">Skupina telegram</string>
     <string name="action_tag_set">Nastavit štítek</string>
@@ -131,7 +131,7 @@
     <string name="msg_freeze">Zmrazeno: %s</string>
     <string name="msg_guide">Před zmrazováním aplikací vyberte v nastavení režim fungování.</string>
     <string name="msg_imported">Importováno: %s</string>
-    <string name="msg_remove_owner">Pokud je Hail odebrán jako vlastník zařízení, mohou nastat potíže při reorganizaci aplikací po odebrání Hailu.
+    <string name="msg_remove_owner">Pokud je Yuki odebrán jako vlastník zařízení, mohou nastat potíže při reorganizaci aplikací po odebrání Yukiu.
 \nZmrazené aplikace zůstanou zmrazené po odebrání, ujistěte se, že jste odmrazili důležité aplikace.</string>
     <string name="msg_selected">Vybráno: %s</string>
     <string name="msg_set_owner">Spusťte příkaz pomocí adb:\n%s</string>
@@ -156,7 +156,7 @@
     <string name="state_hidden">Skryté</string>
     <string name="state_suspended">Suspendováno</string>
     <string name="state_uninstalled">Odinstalováno</string>
-    <string name="summary_background_activity">Povolit pokračování automatického zmrazení, když Hail není otevřen</string>
+    <string name="summary_background_activity">Povolit pokračování automatického zmrazení, když Yuki není otevřen</string>
     <string name="summary_rebuild_cache">Odebrat data aplikací z mezipaměti a znovu je vytvořit na pozadí</string>
     <string name="synthesize_adaptive_icons">Syntetizovat adaptivní ikony</string>
     <string name="tag">Štítek</string>

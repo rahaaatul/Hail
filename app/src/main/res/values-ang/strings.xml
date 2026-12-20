@@ -63,7 +63,7 @@
     <string name="action_unpin">Unpin</string>
     <string name="activity_not_found">Could not find start-up deed</string>
     <string name="allow_background_activity">Let background deeds</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_not_installed">App not set up</string>
     <string name="app_slogan">Freezedom!</string>
     <string name="app_theme">App look</string>
@@ -123,7 +123,7 @@
     <string name="msg_extract_apk">Pulled out to: %s</string>
     <string name="msg_freeze">Froze: %s</string>
     <string name="msg_guide">Before freezing apps, please pick a working mode in settings.</string>
-    <string name="msg_remove_owner">If Hail is taken away as the device owner, there may be hardships re-sorting apps after Hail is taken down. Frozen apps will stay frozen after taking down, so make sure you have unfrozen the important apps.</string>
+    <string name="msg_remove_owner">If Yuki is taken away as the device owner, there may be hardships re-sorting apps after Yuki is taken down. Frozen apps will stay frozen after taking down, so make sure you have unfrozen the important apps.</string>
     <string name="msg_selected">Chosen: %s</string>
     <string name="msg_set_owner">Send the bid from adb:\n%s</string>
     <string name="msg_text_copied">Copied: %s</string>
@@ -148,7 +148,7 @@
     <string name="state_hidden">Hidden</string>
     <string name="state_suspended">Held up</string>
     <string name="state_uninstalled">Taken down</string>
-    <string name="summary_background_activity">Let auto-freeze carry on when Hail is not open</string>
+    <string name="summary_background_activity">Let auto-freeze carry on when Yuki is not open</string>
     <string name="summary_rebuild_cache">Take away cached app data and build it again in the background</string>
     <string name="synthesize_adaptive_icons">Build adaptive icons</string>
     <string name="tag">Tag</string>
