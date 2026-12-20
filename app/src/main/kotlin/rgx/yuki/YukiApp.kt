@@ -20,15 +20,14 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import rgx.yuki.AppManager
-import rgx.yuki.DirtyDataUpdater
-import rgx.yuki.SettingsDataStore
+import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.services.AutoFreezeService
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.Dhizuku
 import rgx.yuki.utils.Log
+import rgx.yuki.utils.SettingsDataStore
 import rgx.yuki.utils.Shell
 import rgx.yuki.utils.Target
 
@@ -63,7 +62,7 @@ class YukiApp : Application() {
         // which tab is visible (a data-only uninstall must disappear from Home even from Apps).
         (getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps)
             ?.registerCallback(launcherAppsCallback, Handler(Looper.getMainLooper()))
-        DirtyDataUpdater.update(app)
+        SettingsDataStore.ensureInitialized()
 
         // Observe working_mode changes from Proto DataStore and sync root shell.
         applicationScope.launch {
@@ -95,7 +94,7 @@ class YukiApp : Application() {
         val start =
             autoFreezeAfterLock &&
                 YukiData.checkedList.any {
-                    it.packageName != packageName && it.isInstalled && !AppManager.isAppFrozen(it.packageName) && !it.pinned
+                    it.packageName != packageName && it.isInstalled && !YukiAppManager.isAppFrozen(it.packageName) && !it.pinned
                 }
         val intent = Intent(app, AutoFreezeService::class.java)
         if (start) {
