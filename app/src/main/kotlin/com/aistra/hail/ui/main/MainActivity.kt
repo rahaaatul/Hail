@@ -123,6 +123,7 @@ class MainActivity : ComponentActivity() {
                     nc = nc,
                     currentRoute = currentRoute,
                     navVisible = navVisible,
+                    mainViewModel = mainViewModel,
                 )
                 OwnerRemoveDialog(
                     visible = mainViewModel.ownerRemoveDialogVisible,
@@ -166,6 +167,7 @@ class MainActivity : ComponentActivity() {
         nc: NavHostController,
         currentRoute: String?,
         navVisible: Boolean,
+        mainViewModel: MainViewModel,
     ) {
         val state = rememberNavigationSuiteScaffoldState()
         LaunchedEffect(navVisible) {
