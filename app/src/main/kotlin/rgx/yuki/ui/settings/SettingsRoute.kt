@@ -427,7 +427,7 @@ private fun SettingsBackupDialogs(
                         .versionName
                         ?.substringBefore("-g")
                         ?: "unknown"
-                state.createBackupLauncher.launch("$appName-$versionName-${System.currentTimeMillis()}.hail")
+                state.createBackupLauncher.launch("$appName-$versionName-${System.currentTimeMillis()}.yuki")
             },
         )
     }

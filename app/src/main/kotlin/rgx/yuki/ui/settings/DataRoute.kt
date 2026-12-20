@@ -53,5 +53,5 @@ private fun backupFileName(context: Context): String {
             .versionName
             ?.substringBefore("-g")
             ?: "unknown"
-    return "$appName-$versionName-${System.currentTimeMillis()}.hail"
+    return "$appName-$versionName-${System.currentTimeMillis()}.yuki"
 }

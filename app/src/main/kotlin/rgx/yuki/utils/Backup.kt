@@ -26,6 +26,7 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 const val BACKUP_FORMAT = "yuki-backup"
+const val LEGACY_BACKUP_FORMAT = "hail-backup"
 const val BACKUP_VERSION = 1
 const val MANIFEST_ENTRY = "manifest.json"
 const val APPS_ENTRY = "apps.json"
@@ -235,7 +236,7 @@ private fun validateManifest(inputFile: File) {
             val manifestJson = JSONObject(String(bytes))
             val format = manifestJson.getString("format")
             val version = manifestJson.getInt("version")
-            if (format != BACKUP_FORMAT) {
+            if (format != BACKUP_FORMAT && format != LEGACY_BACKUP_FORMAT) {
                 error("Unsupported backup format: $format")
             }
             if (version > BACKUP_VERSION) {

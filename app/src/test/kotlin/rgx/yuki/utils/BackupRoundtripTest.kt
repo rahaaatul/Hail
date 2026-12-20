@@ -82,7 +82,7 @@ class BackupRoundtripTest {
             YukiData.tags.add("Work" to 1)
             YukiData.tags.add("Personal" to 3)
 
-            val outputFile = File(context.cacheDir, "roundtrip-${System.currentTimeMillis()}.hail")
+            val outputFile = File(context.cacheDir, "roundtrip-${System.currentTimeMillis()}.yuki")
             assertTrue(
                 backup(
                     context,
@@ -130,7 +130,7 @@ class BackupRoundtripTest {
             YukiData.tags.add("Play" to 3)
             YukiData.flush()
 
-            val outputFile = File(context.cacheDir, "room-${System.currentTimeMillis()}.hail")
+            val outputFile = File(context.cacheDir, "room-${System.currentTimeMillis()}.yuki")
             assertTrue(
                 backup(
                     context,
@@ -171,7 +171,7 @@ class BackupRoundtripTest {
             YukiData.tags.add("Work" to 1)
             YukiData.flush()
 
-            val outputFile = File(context.cacheDir, "durable-${System.currentTimeMillis()}.hail")
+            val outputFile = File(context.cacheDir, "durable-${System.currentTimeMillis()}.yuki")
             assertTrue(
                 backup(
                     context,
@@ -208,7 +208,7 @@ class BackupRoundtripTest {
             YukiData.checkedList.add(AppInfo("com.example.one", tagIdList = mutableListOf(99)))
             YukiData.tags.add("Work" to 1)
 
-            val outputFile = File(context.cacheDir, "badtags-${System.currentTimeMillis()}.hail")
+            val outputFile = File(context.cacheDir, "badtags-${System.currentTimeMillis()}.yuki")
             assertTrue(
                 backup(
                     context,
@@ -237,7 +237,7 @@ class BackupRoundtripTest {
                 setGrayscaleIcon(true)
             }
 
-            val outputFile = File(context.cacheDir, "backup-test-${System.currentTimeMillis()}.hail")
+            val outputFile = File(context.cacheDir, "backup-test-${System.currentTimeMillis()}.yuki")
             assertTrue(
                 backup(
                     context,
@@ -283,7 +283,7 @@ class BackupRoundtripTest {
                 setGrayscaleIcon(false)
             }
 
-            val outputFile = File(context.cacheDir, "restore-test-${System.currentTimeMillis()}.hail")
+            val outputFile = File(context.cacheDir, "restore-test-${System.currentTimeMillis()}.yuki")
             assertTrue(
                 backup(
                     context,
@@ -332,7 +332,7 @@ class BackupRoundtripTest {
 
             // Manually craft a backup zip whose settings.bin only has sortBy present
             // (filterUserApps absent → hasFilterUserApps() = false → not applied on restore)
-            val outputFile = File(context.cacheDir, "preserve-test-${System.currentTimeMillis()}.hail")
+            val outputFile = File(context.cacheDir, "preserve-test-${System.currentTimeMillis()}.yuki")
             val settings = SettingsBackup.newBuilder().setSortBy("install").build()
             val byteArray = settings.toByteArray()
 

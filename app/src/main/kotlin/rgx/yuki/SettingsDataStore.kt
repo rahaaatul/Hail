@@ -162,9 +162,11 @@ object SettingsSerializer : Serializer<SettingsBackup> {
  * Proto DataStore for user settings.
  */
 object SettingsDataStore {
-    private const val DATA_STORE_NAME = "hail_settings.pb"
+    private const val DATA_STORE_NAME = "yuki_settings.pb"
+    private const val LEGACY_DATA_STORE_NAME = "hail_settings.pb"
 
     private val dataStore: DataStore<SettingsBackup> by lazy {
+        migrateLegacyDataStoreFile()
         DataStoreFactory.create(
             serializer = SettingsSerializer,
             produceFile = { settingsFile(app, DATA_STORE_NAME) },
@@ -211,6 +213,19 @@ object SettingsDataStore {
         runBlocking {
             dataStore.updateData { SettingsBackup.getDefaultInstance() }
         }
+    }
+}
+
+/**
+ * Renames a legacy `hail_settings.pb` DataStore file to `yuki_settings.pb` so existing
+ * users keep their settings after the rebrand. Runs once, before the DataStore opens its file.
+ */
+private fun migrateLegacyDataStoreFile() {
+    val dir = File(app.filesDir, "datastore")
+    val legacy = File(dir, LEGACY_DATA_STORE_NAME)
+    val current = File(dir, DATA_STORE_NAME)
+    if (!current.exists() && legacy.exists()) {
+        legacy.renameTo(current)
     }
 }
 

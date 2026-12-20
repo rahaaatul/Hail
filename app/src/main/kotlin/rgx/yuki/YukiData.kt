@@ -6,7 +6,7 @@ import rgx.yuki.BuildConfig
 
 object YukiData {
     const val URL_WHY_FREE_SOFTWARE = "https://www.gnu.org/philosophy/free-software-even-more-important.html"
-    const val URL_GITHUB = "https://github.com/rahaaatul/Hail"
+    const val URL_GITHUB = "https://github.com/rahaaatul/Yuki"
     const val URL_README = "$URL_GITHUB#readme"
     const val URL_RELEASES = "$URL_GITHUB/releases"
     const val URL_TELEGRAM = "https://t.me/+yvRXYTounDIxODFl"
@@ -17,7 +17,7 @@ object YukiData {
     const val URL_KOFI = "https://ko-fi.com/aistra0528"
     const val URL_LIBERAPAY = "https://liberapay.com/aistra0528"
     const val URL_PAYPAL = "https://www.paypal.me/aistra0528"
-    const val URL_TRANSLATE = "https://hosted.weblate.org/engage/hail/"
+    const val URL_TRANSLATE = "https://hosted.weblate.org/engage/yuki/"
     const val VERSION = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
     internal const val KEY_ID = "id"
     const val KEY_TAG = "tag"
