@@ -19,38 +19,24 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.LinkInteractionListener
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import rgx.yuki.R
@@ -75,9 +61,8 @@ import java.text.SimpleDateFormat
 fun AboutScreen(
     installTime: Long,
     onDonate: () -> Unit,
+    onOpenLicenses: () -> Unit,
 ) {
-    var openLicenseDialog by remember { mutableStateOf(false) }
-    if (openLicenseDialog) LicenseDialog { openLicenseDialog = false }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = { AppBar(title = { Text(text = stringResource(R.string.title_about)) }) },
@@ -97,7 +82,7 @@ fun AboutScreen(
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.space200)))
             AboutCommunityCard(onDonate = onDonate)
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.space200)))
-            AboutLinksCard(onOpenLicenses = { openLicenseDialog = true })
+            AboutLinksCard(onOpenLicenses = onOpenLicenses)
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.space200)))
         }
     }
@@ -132,47 +117,6 @@ private fun ClickableItem(
         if (desc != null) Text(text = desc, style = MaterialTheme.typography.bodyMedium)
     }
 }
-
-@Composable
-private fun LicenseDialog(onDismiss: () -> Unit) =
-    AlertDialog(
-        title = { Text(text = stringResource(R.string.action_licenses)) },
-        text = {
-            SelectionContainer {
-                Text(
-                    text =
-                        buildAnnotatedString {
-                            val lines =
-                                LocalContext.current.resources
-                                    .openRawResource(R.raw.licenses)
-                                    .bufferedReader()
-                                    .readLines()
-                            lines.forEach {
-                                if (it.isNotBlank()) {
-                                    withLink(
-                                        LinkAnnotation.Url(
-                                            it.substringAfter(": "),
-                                            TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary)),
-                                            object : LinkInteractionListener {
-                                                override fun onClick(link: LinkAnnotation) {
-                                                    UI.openLink((link as LinkAnnotation.Url).url)
-                                                }
-                                            },
-                                        ),
-                                    ) {
-                                        append(it.substringBefore(": "))
-                                    }
-                                }
-                                if (it != lines.last()) append("\n\n")
-                            }
-                        },
-                    modifier = Modifier.verticalScroll(state = rememberScrollState()),
-                )
-            }
-        },
-        onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text(text = stringResource(android.R.string.ok)) } },
-    )
 
 @Composable
 private fun AboutHeader() {

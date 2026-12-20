@@ -19,6 +19,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavHostController
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
@@ -27,7 +28,7 @@ import rgx.yuki.utils.Packages
 import rgx.yuki.utils.UI
 
 @Composable
-fun AboutRoute() {
+fun AboutRoute(navController: NavHostController) {
     val context = LocalContext.current
     var showDonateDialog by remember { mutableStateOf(false) }
     var showWechatDialog by remember { mutableStateOf(false) }
@@ -41,7 +42,11 @@ fun AboutRoute() {
             { UI.openLink(YukiData.URL_PAYPAL) },
         )
     AppTheme {
-        AboutScreen(installTime = installTime, onDonate = { showDonateDialog = true })
+        AboutScreen(
+            installTime = installTime,
+            onDonate = { showDonateDialog = true },
+            onOpenLicenses = { navController.navigate("nav_licenses") },
+        )
         if (showDonateDialog) {
             DonateDialog(
                 onDismiss = { showDonateDialog = false },

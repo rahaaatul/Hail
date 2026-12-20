@@ -47,7 +47,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import rgx.yuki.BiometricGate
 import rgx.yuki.R
 import rgx.yuki.YukiApp
 import rgx.yuki.YukiSettings
@@ -59,10 +58,12 @@ import rgx.yuki.ui.home.HomeRoute
 import rgx.yuki.ui.icons.AcUnit
 import rgx.yuki.ui.icons.AccountTree
 import rgx.yuki.ui.icons.SettingsOutline
+import rgx.yuki.ui.licenses.LicensesRoute
 import rgx.yuki.ui.settings.DataRoute
 import rgx.yuki.ui.settings.SettingsRoute
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.ui.theme.rememberAppDarkTheme
+import rgx.yuki.utils.BiometricGate
 import rgx.yuki.utils.Policy
 import rgx.yuki.utils.UI
 import androidx.compose.material3.AlertDialog as ComposeAlertDialog
@@ -110,7 +111,7 @@ class MainActivity : ComponentActivity() {
         val nc = rememberNavController()
         val backStackEntry by nc.currentBackStackEntryAsState()
         val currentRoute = backStackEntry?.destination?.route
-        val navVisible = currentRoute != "nav_about"
+        val navVisible = currentRoute != "nav_about" && currentRoute != "nav_licenses"
 
         val darkTheme = rememberAppDarkTheme()
         UpdateSystemBarAppearance(darkTheme)
@@ -216,7 +217,8 @@ class MainActivity : ComponentActivity() {
                 composable("nav_apps") { AppsRoute(appsUi, mainViewModel) }
                 composable("nav_settings") { SettingsRoute(nc) }
                 composable("nav_data") { DataRoute() }
-                composable("nav_about") { AboutRoute() }
+                composable("nav_about") { AboutRoute(navController = nc) }
+                composable("nav_licenses") { LicensesRoute() }
             }
         }
     }
