@@ -50,10 +50,10 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import rgx.yuki.AppInfo
 import rgx.yuki.R
 import rgx.yuki.ui.apps.AppIconStyle
 import rgx.yuki.ui.components.AppIcon
+import rgx.yuki.utils.AppMetaCache
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -71,9 +71,7 @@ internal fun AppPickerContent(
             sheetState.expand()
         }
     }
-    val filtered by remember(apps, query, target.exclude) {
-        derivedStateOf { filterPickerApps(apps, query, target.exclude) }
-    }
+    val filtered by remember { derivedStateOf { filterPickerApps(apps, query, target.exclude) } }
     val sorted = remember(filtered, selected.toList()) { sortPickerApps(filtered, selected) }
     Column(
         modifier =
@@ -202,8 +200,7 @@ internal fun PickerAppList(
     ) {
         itemsIndexed(apps, key = { _, info -> info.packageName }) { index, info ->
             val isSelected = info.packageName in selected
-            val appInfo = remember(info.packageName) { AppInfo(info.packageName) }
-            val applicationInfo = remember(info.packageName) { appInfo.applicationInfo }
+            val name = AppMetaCache.displayName(info.packageName)
             SegmentedListItem(
                 onClick = { onToggle(info.packageName) },
                 selected = isSelected,
@@ -212,18 +209,16 @@ internal fun PickerAppList(
                 contentPadding = segmentedPadding(vertical = dimensionResource(R.dimen.space100)),
                 modifier = Modifier.heightIn(min = dimensionResource(R.dimen.space700)),
                 leadingContent = {
-                    applicationInfo?.let {
-                        AppIcon(
-                            info = it,
-                            dimmed = false,
-                            style = AppIconStyle(size = dimensionResource(R.dimen.space600), internalPadding = dimensionResource(R.dimen.space50)),
-                            contentDescription = appInfo.name,
-                        )
-                    }
+                    AppIcon(
+                        info = info,
+                        dimmed = false,
+                        style = AppIconStyle(size = dimensionResource(R.dimen.space600), internalPadding = dimensionResource(R.dimen.space50)),
+                        contentDescription = name,
+                    )
                 },
                 content = {
                     Text(
-                        text = appInfo.name,
+                        text = name,
                         style = MaterialTheme.typography.bodyLarge,
                         color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,

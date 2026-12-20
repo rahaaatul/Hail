@@ -28,13 +28,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import rgx.yuki.AppInfo
 import rgx.yuki.R
 import rgx.yuki.ui.apps.AppIconStyle
 import rgx.yuki.ui.components.AppBar
@@ -68,7 +66,7 @@ fun ActionsScreen(
                     .fillMaxSize()
                     .padding(padding),
         ) {
-            if (ui.actions.isEmpty()) {
+            if (ui.actionRows.isEmpty()) {
                 Text(
                     text = stringResource(R.string.nothing_here),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -76,7 +74,7 @@ fun ActionsScreen(
                 )
             } else {
                 ActionsList(
-                    actions = ui.actions,
+                    rows = ui.actionRows,
                     onExecute = callbacks.onExecute,
                     onLongClick = { ui.menuTarget = it },
                 )
@@ -93,7 +91,7 @@ fun ActionsScreen(
 
 @Composable
 private fun ActionsList(
-    actions: List<LaunchAction>,
+    rows: List<ActionRow>,
     onExecute: (LaunchAction) -> Unit,
     onLongClick: (LaunchAction) -> Unit,
 ) {
@@ -108,26 +106,24 @@ private fun ActionsList(
             ),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
-        itemsIndexed(actions, key = { _, action -> action.id }) { index, action ->
-            val info = remember(action.launchPackage) { AppInfo(action.launchPackage) }
-            val appInfo = remember(action.launchPackage) { info.applicationInfo }
-            val unfreezeNames = remember(action.unfreezePackages) { action.unfreezePackages.map { AppInfo(it).name } }
+        itemsIndexed(rows, key = { _, row -> row.action.id }) { index, row ->
+            val action = row.action
             SegmentedListItem(
                 onClick = { onExecute(action) },
                 onLongClick = { onLongClick(action) },
                 onLongClickLabel = stringResource(R.string.action_edit_action),
-                shapes = ListItemDefaults.segmentedShapes(index = index, count = actions.size),
+                shapes = ListItemDefaults.segmentedShapes(index = index, count = rows.size),
                 colors = segmentedColors(),
                 verticalAlignment = Alignment.CenterVertically,
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                 modifier = Modifier.heightIn(min = dimensionResource(R.dimen.space900)).animateItem(placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
                 leadingContent = {
-                    appInfo?.let {
+                    row.launchApp.applicationInfo?.let {
                         AppIcon(
                             info = it,
                             dimmed = false,
                             style = AppIconStyle(size = 48.dp, internalPadding = 0.dp),
-                            contentDescription = info.name,
+                            contentDescription = row.launchApp.name,
                         )
                     }
                 },
@@ -137,11 +133,11 @@ private fun ActionsList(
                         verticalArrangement = Arrangement.spacedBy(0.dp),
                     ) {
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(text = info.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, modifier = Modifier.weight(1f).basicMarquee())
+                            Text(text = row.launchApp.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, modifier = Modifier.weight(1f).basicMarquee())
                         }
                         Row(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = unfreezeNames.joinToString(", "),
+                                text = row.unfreezeApps.joinToString(", ") { it.name },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,

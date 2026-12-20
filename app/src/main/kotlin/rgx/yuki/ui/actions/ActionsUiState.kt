@@ -1,6 +1,7 @@
 package rgx.yuki.ui.actions
 
 import android.content.pm.ApplicationInfo
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
@@ -28,8 +29,21 @@ sealed interface PickerTarget {
     }
 }
 
+@Immutable
+data class ResolvedApp(
+    val name: String,
+    val applicationInfo: ApplicationInfo?,
+)
+
+@Immutable
+data class ActionRow(
+    val action: LaunchAction,
+    val launchApp: ResolvedApp,
+    val unfreezeApps: List<ResolvedApp>,
+)
+
 class ActionsUiState {
-    var actions by mutableStateOf<List<LaunchAction>>(emptyList())
+    var actionRows by mutableStateOf<List<ActionRow>>(emptyList())
     var editorLaunch by mutableStateOf("")
     var editorUnfreeze by mutableStateOf(emptyList<String>())
     var editorTarget by mutableStateOf<EditorTarget?>(null)

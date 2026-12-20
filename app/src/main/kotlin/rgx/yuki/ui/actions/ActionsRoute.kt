@@ -9,14 +9,11 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import rgx.yuki.R
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.ActionExecutor
 import rgx.yuki.utils.ActionsRepository
-import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.LaunchAction
 import rgx.yuki.utils.Shortcuts
 import rgx.yuki.utils.UI
@@ -30,13 +27,7 @@ fun ActionsRoute() {
     val lifecycleOwner = LocalLifecycleOwner.current
 
     fun loadActions() {
-        scope.launch {
-            ui.actions = ActionsRepository.loadAll()
-            ui.pickerApps =
-                withContext(Dispatchers.IO) {
-                    AppMetaCache.getInstalledApplicationsCacheFirst()
-                }
-        }
+        viewModel.loadActions()
     }
 
     fun execute(action: LaunchAction) {

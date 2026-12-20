@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +29,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import rgx.yuki.AppInfo
 import rgx.yuki.R
 import rgx.yuki.ui.apps.AppIconStyle
 import rgx.yuki.ui.components.AppIcon
@@ -38,7 +36,6 @@ import rgx.yuki.ui.components.BottomSheet
 import rgx.yuki.ui.components.SheetOptions
 import rgx.yuki.ui.components.animateHide
 import rgx.yuki.ui.icons.Android
-import rgx.yuki.utils.LaunchAction
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -47,6 +44,7 @@ internal fun DeleteActionSheet(
     callbacks: ActionsCallbacks,
 ) {
     val target = ui.deleteTarget ?: return
+    val row = ui.actionRows.firstOrNull { it.action.id == target.id } ?: return
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
@@ -92,14 +90,14 @@ internal fun DeleteActionSheet(
                 }
             }
             Spacer(Modifier.height(dimensionResource(R.dimen.space100)))
-            DeleteActionItems(target)
+            DeleteActionItems(row)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun DeleteActionItems(target: LaunchAction) {
+private fun DeleteActionItems(row: ActionRow) {
     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         SegmentedListItem(
             shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
@@ -113,8 +111,8 @@ private fun DeleteActionItems(target: LaunchAction) {
                 ) {
                     Text(stringResource(R.string.action_delete_prerequisites), style = MaterialTheme.typography.bodyLarge)
                     // Validation (editorDraftValid) requires a non-empty unfreeze list, so prerequisites are never empty here.
-                    target.unfreezePackages.forEach { pkg ->
-                        DeleteActionAppIcon(pkg)
+                    row.unfreezeApps.forEach { app ->
+                        DeleteActionAppIcon(app)
                     }
                 }
             },
@@ -126,7 +124,7 @@ private fun DeleteActionItems(target: LaunchAction) {
             content = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.space100))) {
                     Text(stringResource(R.string.action_delete_main), style = MaterialTheme.typography.bodyLarge)
-                    DeleteActionAppIcon(target.launchPackage)
+                    DeleteActionAppIcon(row.launchApp)
                 }
             },
         )
@@ -134,20 +132,19 @@ private fun DeleteActionItems(target: LaunchAction) {
 }
 
 @Composable
-private fun DeleteActionAppIcon(pkg: String) {
-    val appInfo = remember(pkg) { AppInfo(pkg) }
-    val applicationInfo = remember(pkg) { appInfo.applicationInfo }
+private fun DeleteActionAppIcon(app: ResolvedApp) {
+    val applicationInfo = app.applicationInfo
     if (applicationInfo != null) {
         AppIcon(
             info = applicationInfo,
             dimmed = false,
             style = AppIconStyle(size = dimensionResource(R.dimen.space300), internalPadding = 0.dp),
-            contentDescription = appInfo.name,
+            contentDescription = app.name,
         )
     } else {
         Icon(
             imageVector = Android,
-            contentDescription = appInfo.name,
+            contentDescription = app.name,
             modifier = Modifier.size(dimensionResource(R.dimen.space300)),
         )
     }

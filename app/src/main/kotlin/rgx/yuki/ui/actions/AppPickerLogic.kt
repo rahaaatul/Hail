@@ -1,7 +1,7 @@
 package rgx.yuki.ui.actions
 
 import android.content.pm.ApplicationInfo
-import rgx.yuki.AppInfo
+import rgx.yuki.utils.AppMetaCache
 
 internal fun filterPickerApps(
     apps: List<ApplicationInfo>,
@@ -15,7 +15,7 @@ internal fun filterPickerApps(
         } else if (q.isEmpty()) {
             true
         } else {
-            AppInfo(info.packageName).name.lowercase().contains(q) ||
+            AppMetaCache.displayName(info.packageName).lowercase().contains(q) ||
                 info.packageName.lowercase().contains(q)
         }
     }
@@ -27,7 +27,7 @@ internal fun sortPickerApps(
 ): List<ApplicationInfo> =
     apps.sortedWith(
         compareByDescending<ApplicationInfo> { it.packageName in selected }
-            .thenBy { AppInfo(it.packageName).name.lowercase() },
+            .thenBy { AppMetaCache.displayName(it.packageName).lowercase() },
     )
 
 internal fun commitPickerDraft(
