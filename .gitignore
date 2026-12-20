@@ -26,3 +26,6 @@ package-lock.json.tmp
 # macOS
 .DS_Store
 kilo.jsonc
+
+# Worktrees
+.worktrees/
