@@ -198,17 +198,20 @@ class MainActivity : ComponentActivity() {
                 )
             },
             state = state,
-            content = { AppNavHost(nc) },
+            content = { AppNavHost(nc, mainViewModel) },
         )
     }
 
     @Composable
-    private fun AppNavHost(nc: NavHostController) {
+    private fun AppNavHost(
+        nc: NavHostController,
+        mainViewModel: MainViewModel,
+    ) {
         Box(Modifier.fillMaxSize()) {
             NavHost(navController = nc, startDestination = "nav_home") {
                 composable("nav_home") { HomeRoute(navController = nc) }
                 composable("nav_actions") { ActionsRoute() }
-                composable("nav_apps") { AppsRoute() }
+                composable("nav_apps") { AppsRoute(appsUi, mainViewModel) }
                 composable("nav_settings") { SettingsRoute(nc) }
                 composable("nav_data") { DataRoute() }
                 composable("nav_about") { AboutRoute() }

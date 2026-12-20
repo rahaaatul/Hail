@@ -48,7 +48,7 @@ import com.aistra.hail.ui.components.ProgressDialog
 import com.aistra.hail.ui.icons.Close
 import com.aistra.hail.ui.icons.FilterList
 import com.aistra.hail.ui.icons.SelectAll
-import com.aistra.hail.ui.main.MainActivity
+import com.aistra.hail.ui.main.MainViewModel
 import com.aistra.hail.ui.theme.AppTheme
 import com.aistra.hail.utils.AppMetaCache
 import com.aistra.hail.utils.HFiles
@@ -62,11 +62,11 @@ import kotlinx.coroutines.withContext
 import java.io.FileInputStream
 
 @Composable
-fun AppsRoute() {
+fun AppsRoute(
+    ui: AppsUiState,
+    mainViewModel: MainViewModel,
+) {
     val context = LocalContext.current
-    val ui =
-        (context as? MainActivity)?.appsUi
-            ?: error("AppsRoute must be hosted by MainActivity")
     val model: AppsViewModel = viewModel()
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -94,7 +94,7 @@ fun AppsRoute() {
             ui = ui,
             env =
                 AppsActionEnv(
-                    activity = context as MainActivity,
+                    mainViewModel = mainViewModel,
                     model = model,
                     scope = scope,
                     onShowUninstallDialog = { name, pkg ->
@@ -155,7 +155,7 @@ private fun rememberApkExportLauncher(
 }
 
 private data class AppsActionEnv(
-    val activity: MainActivity,
+    val mainViewModel: MainViewModel,
     val model: AppsViewModel,
     val scope: CoroutineScope,
     val onShowUninstallDialog: (String, String) -> Unit,
@@ -283,7 +283,7 @@ private fun rememberAppsActions(
     ui: AppsUiState,
     env: AppsActionEnv,
     onLaunchExportApk: (String, String) -> Unit,
-) = remember(ui, env.activity, env.model, env.scope) {
+) = remember(ui, env.mainViewModel, env.model, env.scope) {
     AppsActions(
         onToggleChecked = { pkg, checked ->
             if (checked) {
@@ -324,7 +324,7 @@ private fun handleAppAction(
         }
 
         AppAction.UNINSTALL -> {
-            uninstallApp(env.activity, name, pkg, env.onShowUninstallDialog)
+            uninstallApp(env.mainViewModel, name, pkg, env.onShowUninstallDialog)
         }
 
         AppAction.FORCE_STOP -> {
@@ -370,7 +370,7 @@ private fun toggleSelectAll(
 }
 
 private fun uninstallApp(
-    activity: MainActivity,
+    mainViewModel: MainViewModel,
     name: String,
     pkg: String,
     onShowUninstallDialog: (String, String) -> Unit,
@@ -383,10 +383,7 @@ private fun uninstallApp(
         pkg == app.packageName -> {
             when {
                 HPolicy.isDeviceOwnerActive -> {
-                    androidx.lifecycle
-                        .ViewModelProvider(activity)
-                        .get(com.aistra.hail.ui.main.MainViewModel::class.java)
-                        .ownerRemoveDialog()
+                    mainViewModel.ownerRemoveDialog()
                 }
 
                 HPolicy.isProfileOwner -> {
