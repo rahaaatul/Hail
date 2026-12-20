@@ -13,8 +13,6 @@ import rgx.yuki.backup.BackupOptions
 import rgx.yuki.backup.RestoreOptions
 import rgx.yuki.backup.RestorePlan
 import rgx.yuki.backup.SettingsBackup
-import rgx.yuki.toSettingsBackup
-import rgx.yuki.utils.SettingsDataStore
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException

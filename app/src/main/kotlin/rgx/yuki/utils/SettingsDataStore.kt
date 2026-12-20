@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import rgx.yuki.YukiApp.Companion.app
+import rgx.yuki.YukiData
 import rgx.yuki.backup.SettingsBackup
 import java.io.File
 import java.io.IOException

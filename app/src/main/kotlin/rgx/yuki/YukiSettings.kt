@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import rgx.yuki.backup.SettingsBackup
+import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.SettingsDataStore
 
 /**

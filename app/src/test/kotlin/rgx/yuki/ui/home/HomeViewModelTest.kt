@@ -17,11 +17,11 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import rgx.yuki.SettingsData
 import rgx.yuki.YukiApp
 import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiData
 import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.SettingsDataStore
 
 /**

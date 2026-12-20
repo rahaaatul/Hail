@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
-import rgx.yuki.SettingsData
+import rgx.yuki.utils.SettingsData
 
 /**
  * Exposes one setting of [settings] as a [MutableState] backed by YukiSettings' optimistic setters.

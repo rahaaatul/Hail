@@ -1,13 +1,13 @@
 package rgx.yuki.ui.home
 
 import android.content.pm.ApplicationInfo
-import rgx.yuki.SettingsData
 import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiData
 import rgx.yuki.ui.apps.StatusFilter
 import rgx.yuki.ui.apps.matchesStatusFilter
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.NameComparator
+import rgx.yuki.utils.SettingsData
 import java.text.Collator
 import java.time.Instant
 import java.time.ZoneId

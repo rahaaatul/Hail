@@ -11,12 +11,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import rgx.yuki.SettingsData
 import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.Packages
+import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.SettingsDataStore
 
 /**
