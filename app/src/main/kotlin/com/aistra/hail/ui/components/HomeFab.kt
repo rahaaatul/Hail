@@ -35,7 +35,7 @@ fun HomeFab(
     ) {
         Icon(
             imageVector = Add,
-            contentDescription = stringResource(R.string.title_apps),
+            contentDescription = stringResource(R.string.action_add_apps),
             modifier = Modifier.size(FloatingActionButtonDefaults.MediumIconSize),
         )
     }
