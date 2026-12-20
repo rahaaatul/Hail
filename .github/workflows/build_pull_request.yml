@@ -95,7 +95,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [debug, release]
+        include:
+          - variant: debug
+            task: assembleDebug
+          - variant: release
+            task: assembleRelease
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -114,7 +118,7 @@ jobs:
         uses: ./.github/actions/build-apk
         id: build
         with:
-          variants: ${{ matrix.variant == 'release' && 'assembleRelease' || 'assembleDebug' }}
+          variants: ${{ matrix.task }}
       - name: Upload release APK as artifact
         if: success() && steps.build.outputs.releaseApkPath != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
