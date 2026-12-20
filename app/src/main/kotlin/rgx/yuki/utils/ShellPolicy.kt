@@ -26,7 +26,7 @@ internal fun pmSuspendCommand(
     return "su shell -c 'pm $operation --user $userId $packageName'"
 }
 
-object Shell {
+object ShellPolicy {
     init {
         Shell.enableLegacyStderrRedirection = true
         Shell.setDefaultBuilder(Shell.Builder.create())

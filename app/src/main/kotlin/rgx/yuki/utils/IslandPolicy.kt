@@ -18,7 +18,10 @@ import kotlinx.coroutines.withTimeout
 import rgx.yuki.YukiApp.Companion.app
 import kotlin.time.Duration.Companion.milliseconds
 
-object Island {
+object IslandPolicy {
+    private const val LAUNCH_INTENT_CHECK_COUNT = 5
+    private const val LAUNCH_INTENT_CHECK_DELAY_MS = 100L
+
     const val PERMISSION_FREEZE_PACKAGE = "com.oasisfeng.island.permission.FREEZE_PACKAGE"
     const val PERMISSION_SUSPEND_PACKAGE = "com.oasisfeng.island.permission.SUSPEND_PACKAGE"
     private const val ACTION_SUSPEND = "com.oasisfeng.island.action.SUSPEND"
@@ -114,9 +117,9 @@ object Island {
     fun ensureLaunchIntentExists(packageName: String) {
         // Check every 100ms whether the launch intent for `packageName` exists.
         // Stay for a maximum of 500ms.
-        for (i in 0..<5) {
+        for (i in 0 until LAUNCH_INTENT_CHECK_COUNT) {
             if (app.packageManager.getLaunchIntentForPackage(packageName) != null) return
-            Thread.sleep(100)
+            Thread.sleep(LAUNCH_INTENT_CHECK_DELAY_MS)
         }
     }
 }

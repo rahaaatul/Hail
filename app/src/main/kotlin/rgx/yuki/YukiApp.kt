@@ -25,10 +25,10 @@ import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.services.AutoFreezeService
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.Dhizuku
+import rgx.yuki.utils.DhizukuPolicy
 import rgx.yuki.utils.Log
 import rgx.yuki.utils.SettingsDataStore
-import rgx.yuki.utils.Shell
+import rgx.yuki.utils.ShellPolicy
 import rgx.yuki.utils.Target
 
 class YukiApp : Application() {
@@ -73,18 +73,18 @@ class YukiApp : Application() {
                         lastWorkingMode = settings.workingMode
                         syncRootShell()
                     }
-                    if (settings.workingMode.startsWith(YukiData.DHIZUKU)) Dhizuku.init()
+                    if (settings.workingMode.startsWith(YukiData.DHIZUKU)) DhizukuPolicy.init()
                 }
             }
         }
 
-        if (YukiSettings.workingMode.startsWith(YukiData.DHIZUKU)) Dhizuku.init()
+        if (YukiSettings.workingMode.startsWith(YukiData.DHIZUKU)) DhizukuPolicy.init()
     }
 
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun syncRootShell() {
-        if (YukiSettings.workingMode.startsWith(YukiData.SU)) Shell.start() else Shell.stop()
+        if (YukiSettings.workingMode.startsWith(YukiData.SU)) ShellPolicy.start() else ShellPolicy.stop()
     }
 
     fun setAutoFreezeService(

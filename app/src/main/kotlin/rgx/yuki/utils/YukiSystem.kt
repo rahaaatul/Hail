@@ -9,8 +9,9 @@ import android.os.BatteryManager
 import android.os.PowerManager
 import androidx.core.content.getSystemService
 import rgx.yuki.YukiSettings
+import java.util.concurrent.TimeUnit
 
-object System {
+object YukiSystem {
     fun isInteractive(context: Context): Boolean {
         val powerManger = context.getSystemService<PowerManager>()!!
         return powerManger.isInteractive
@@ -47,7 +48,7 @@ object System {
             usageStatsManager
                 .queryUsageStats(
                     UsageStatsManager.INTERVAL_BEST,
-                    now - 1000 * 60 * (YukiSettings.autoFreezeDelay + 1).toLong(),
+                    now - TimeUnit.MINUTES.toMillis((YukiSettings.autoFreezeDelay + 1).toLong()),
                     now, // to ensure that we can get the last app used
                 )?.sortedBy { it.lastTimeUsed }
         val foregroundPackageName =

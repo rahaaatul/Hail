@@ -44,7 +44,7 @@ import rgx.yuki.ui.icons.Launch
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.ActionExecutor
 import rgx.yuki.utils.ActionsRepository
-import rgx.yuki.utils.Island
+import rgx.yuki.utils.IslandPolicy
 import rgx.yuki.utils.Packages
 import rgx.yuki.utils.Shortcuts
 import rgx.yuki.utils.Target
@@ -299,7 +299,7 @@ class ApiActivity : ComponentActivity() {
             app.setAutoFreezeService()
         }
         if (YukiSettings.workingMode == YukiData.MODE_ISLAND_HIDE) {
-            Island.ensureLaunchIntentExists(packageName)
+            IslandPolicy.ensureLaunchIntentExists(packageName)
         }
         packageManager.getLaunchIntentForPackage(pkg)?.let {
             Shortcuts.addDynamicShortcut(pkg)

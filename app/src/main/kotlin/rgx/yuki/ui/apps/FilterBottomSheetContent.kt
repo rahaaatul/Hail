@@ -50,8 +50,8 @@ import kotlinx.coroutines.withContext
 import rgx.yuki.R
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
-import rgx.yuki.utils.System
 import rgx.yuki.utils.UI
+import rgx.yuki.utils.YukiSystem
 
 /**
  * Filter bottom sheet content, rendered inside a Material 3 [ModalBottomSheet].
@@ -97,7 +97,7 @@ private fun SortSection(onFilterChanged: () -> Unit) {
             // checkOpUsageStats is a binder call, keep it off the main thread; the sort
             // above stays applied even if access is missing.
             scope.launch {
-                val granted = withContext(Dispatchers.IO) { System.checkOpUsageStats(context) }
+                val granted = withContext(Dispatchers.IO) { YukiSystem.checkOpUsageStats(context) }
                 if (!granted) {
                     UI.showToast(R.string.msg_usage_access_required)
                     context.startActivity(

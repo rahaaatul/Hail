@@ -38,7 +38,7 @@ object AppActions {
     suspend fun getLaunchIntent(packageName: String): Result<Intent> =
         withContext(Dispatchers.IO) {
             if (YukiSettings.workingMode == YukiData.MODE_ISLAND_HIDE) {
-                Island.ensureLaunchIntentExists(packageName)
+                IslandPolicy.ensureLaunchIntentExists(packageName)
             }
             val launchIntent =
                 app().packageManager.getLaunchIntentForPackage(packageName)

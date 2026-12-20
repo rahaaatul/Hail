@@ -68,7 +68,6 @@ import me.zhanghai.compose.preference.preference
 import me.zhanghai.compose.preference.preferenceCategory
 import rgx.yuki.BuildConfig
 import rgx.yuki.R
-import rgx.yuki.SettingsData
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
@@ -105,11 +104,12 @@ import rgx.yuki.ui.icons.TextFields
 import rgx.yuki.ui.main.MainActivity
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.AppIconCache
+import rgx.yuki.utils.DevicePolicy
 import rgx.yuki.utils.Packages
-import rgx.yuki.utils.Policy
+import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.Shortcuts
-import rgx.yuki.utils.System
 import rgx.yuki.utils.Target
+import rgx.yuki.utils.YukiSystem
 
 /**
  * The values a list preference offers, their localized labels and how the list is presented.
@@ -249,7 +249,7 @@ private fun SettingsAppBarActions(
     val workingMode = settingsState.value.workingMode
     val showTerminal =
         workingMode.startsWith(YukiData.SU) || workingMode.startsWith(YukiData.SHIZUKU)
-    val isDeviceOwnerActive by Policy.isDeviceOwnerActiveState.collectAsStateWithLifecycle()
+    val isDeviceOwnerActive by DevicePolicy.isDeviceOwnerActiveState.collectAsStateWithLifecycle()
     val showRemoveOwner = !showTerminal && isDeviceOwnerActive
     if (showTerminal) {
         IconButton(onClick = showTerminalDialog) {
@@ -378,7 +378,7 @@ private fun rememberAutoFreezePreferenceStates(
     prefs.skipWhileCharging = rememberSettingState(settingsState, SettingsData::skipWhileCharging) { YukiSettings.skipWhileCharging = it }
     prefs.skipForegroundApp =
         rememberSettingState(settingsState, SettingsData::skipForegroundApp) { value ->
-            if (value && !System.checkOpUsageStats(context)) {
+            if (value && !YukiSystem.checkOpUsageStats(context)) {
                 context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } else {
                 YukiSettings.skipForegroundApp = value

@@ -14,7 +14,7 @@ import com.rosan.dhizuku.shared.DhizukuVariables
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rgx.yuki.YukiApp.Companion.app
 
-object Dhizuku {
+object DhizukuPolicy {
     private val dpm = app.getSystemService<DevicePolicyManager>()!!
 
     fun init() {

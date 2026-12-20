@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.receiver.DeviceAdminReceiver
 
-object Policy {
+object DevicePolicy {
     private val dpm = app.getSystemService<DevicePolicyManager>()!!
     private val admin = ComponentName(app, DeviceAdminReceiver::class.java)
     private val DPM_COMMAND = "dpm set-device-owner ${admin.flattenToShortString()}"

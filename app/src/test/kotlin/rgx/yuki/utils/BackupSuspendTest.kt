@@ -36,7 +36,7 @@ class BackupSuspendTest {
 
     @Before
     fun setUp() {
-        tempDir = File(java.lang.System.getProperty("java.io.tmpdir"), "hbackupsuspend_${System.currentTimeMillis()}")
+        tempDir = File(System.getProperty("java.io.tmpdir"), "hbackupsuspend_${System.currentTimeMillis()}")
         tempDir.mkdirs()
         mockkObject(YukiData)
     }

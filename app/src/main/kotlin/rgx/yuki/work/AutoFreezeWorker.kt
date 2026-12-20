@@ -9,7 +9,7 @@ import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.services.AutoFreezeService
-import rgx.yuki.utils.System
+import rgx.yuki.utils.YukiSystem
 
 class AutoFreezeWorker(
     context: Context,
@@ -22,7 +22,7 @@ class AutoFreezeWorker(
                 actionLock = actionLock,
                 autoFreezeAfterLock = YukiSettings.autoFreezeAfterLock,
                 delayMinutes = YukiSettings.autoFreezeDelay,
-                isInteractive = System.isInteractive(applicationContext),
+                isInteractive = YukiSystem.isInteractive(applicationContext),
                 skipWhileCharging = isSkipWhileCharging(applicationContext),
             )
         ) {
@@ -42,7 +42,7 @@ class AutoFreezeWorker(
         return Result.success() // 3 tries failed -> stop WorkManager retries
     }
 
-    private fun isSkipWhileCharging(context: Context): Boolean = YukiSettings.skipWhileCharging && System.isCharging(context)
+    private fun isSkipWhileCharging(context: Context): Boolean = YukiSettings.skipWhileCharging && YukiSystem.isCharging(context)
 
     private fun isSkipApp(
         context: Context,
@@ -50,7 +50,7 @@ class AutoFreezeWorker(
     ): Boolean =
         YukiAppManager.isAppFrozen(appInfo.packageName) || (
             YukiSettings.skipForegroundApp &&
-                System.isForegroundApp(
+                YukiSystem.isForegroundApp(
                     context,
                     appInfo.packageName,
                 )

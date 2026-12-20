@@ -64,7 +64,7 @@ import rgx.yuki.ui.settings.SettingsRoute
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.BiometricGate
-import rgx.yuki.utils.Policy
+import rgx.yuki.utils.DevicePolicy
 import rgx.yuki.utils.UI
 import androidx.compose.material3.AlertDialog as ComposeAlertDialog
 import rgx.yuki.ui.icons.Settings as SettingsIcon
@@ -356,8 +356,8 @@ private fun OwnerRemoveDialog(
         text = { Text(text = stringResource(R.string.msg_remove_owner)) },
         confirmButton = {
             TextButton(onClick = {
-                Policy.setOrganizationName()
-                Policy.removeDeviceOwner()
+                DevicePolicy.setOrganizationName()
+                DevicePolicy.removeDeviceOwner()
                 onVisibilityChange(false)
             }) {
                 Text(text = stringResource(R.string.action_continue))

@@ -23,7 +23,7 @@ import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.utils.AppIconCache
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.Policy
+import rgx.yuki.utils.DevicePolicy
 import rgx.yuki.utils.Shortcuts
 import rgx.yuki.utils.UI
 
@@ -45,7 +45,7 @@ internal fun SettingsDialogs(
         DeviceOwnerDialog(
             onDismiss = { state.showDeviceOwnerDialog = false },
             onCopyCommand = {
-                UI.copyText(Policy.ADB_COMMAND)
+                UI.copyText(DevicePolicy.ADB_COMMAND)
                 state.showDeviceOwnerDialog = false
             },
         )
@@ -144,7 +144,7 @@ private fun DeviceOwnerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.title_set_owner)) },
-        text = { Text(text = stringResource(R.string.msg_set_owner, Policy.ADB_COMMAND)) },
+        text = { Text(text = stringResource(R.string.msg_set_owner, DevicePolicy.ADB_COMMAND)) },
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(text = stringResource(android.R.string.ok))

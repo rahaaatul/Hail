@@ -14,12 +14,12 @@ import kotlinx.coroutines.launch
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
-import rgx.yuki.utils.Dhizuku
-import rgx.yuki.utils.Island
+import rgx.yuki.utils.DevicePolicy
+import rgx.yuki.utils.DhizukuPolicy
+import rgx.yuki.utils.IslandPolicy
 import rgx.yuki.utils.Log
 import rgx.yuki.utils.Packages
-import rgx.yuki.utils.Policy
-import rgx.yuki.utils.Shell
+import rgx.yuki.utils.ShellPolicy
 import rgx.yuki.utils.Target
 import rgx.yuki.utils.UI
 import rikka.shizuku.Shizuku
@@ -41,7 +41,7 @@ internal fun handleWorkingModeChange(
     }
 
 private fun handleOwnerMode(ctx: WorkingModeContext): Boolean =
-    if (Policy.isDeviceOwnerActive) {
+    if (DevicePolicy.isDeviceOwnerActive) {
         true
     } else {
         ctx.onShowDeviceOwnerDialog()
@@ -72,7 +72,7 @@ private fun handleDhizukuMode(
                     }.first()
                 if (result) {
                     rememberState.value = mode
-                    if (Target.O) Dhizuku.setDelegatedScopes()
+                    if (Target.O) DhizukuPolicy.setDelegatedScopes()
                 }
             }
             false
@@ -84,7 +84,7 @@ private fun handleDhizukuMode(
     }
 
 private fun handleSuMode(): Boolean =
-    if (Shell.checkSU) {
+    if (ShellPolicy.checkSU) {
         true
     } else {
         UI.showToast(R.string.permission_denied)
@@ -95,7 +95,7 @@ private fun handleJailbreakMode(ctx: WorkingModeContext): Boolean {
     val granted =
         ContextCompat.checkSelfPermission(ctx.context, CHANGE_COMPONENT_ENABLED_STATE) ==
             PackageManager.PERMISSION_GRANTED ||
-            Shell.grantPermission(ctx.context.packageName, CHANGE_COMPONENT_ENABLED_STATE)
+            ShellPolicy.grantPermission(ctx.context.packageName, CHANGE_COMPONENT_ENABLED_STATE)
     if (!granted) {
         UI.showToast(R.string.permission_denied)
     }
@@ -109,15 +109,15 @@ private fun handleShizukuMode(
 ): Boolean =
     runCatching {
         when {
-            Shizuku.isPreV11() -> {
+            ShizukuPolicy.isPreV11() -> {
                 error("unsupported shizuku version")
             }
 
-            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> {
+            ShizukuPolicy.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> {
                 true
             }
 
-            Shizuku.shouldShowRequestPermissionRationale() -> {
+            ShizukuPolicy.shouldShowRequestPermissionRationale() -> {
                 UI.showToast(R.string.permission_denied)
                 false
             }
@@ -128,14 +128,14 @@ private fun handleShizukuMode(
                         callbackFlow {
                             val shizukuRequestCode = 0
                             val listener =
-                                Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+                                ShizukuPolicy.OnRequestPermissionResultListener { requestCode, grantResult ->
                                     if (requestCode != shizukuRequestCode) return@OnRequestPermissionResultListener
                                     trySendBlocking(grantResult == PackageManager.PERMISSION_GRANTED)
                                 }
-                            Shizuku.addRequestPermissionResultListener(listener)
-                            Shizuku.requestPermission(shizukuRequestCode)
+                            ShizukuPolicy.addRequestPermissionResultListener(listener)
+                            ShizukuPolicy.requestPermission(shizukuRequestCode)
                             awaitClose {
-                                Shizuku.removeRequestPermissionResultListener(listener)
+                                ShizukuPolicy.removeRequestPermissionResultListener(listener)
                             }
                         }.first()
                     if (result) rememberState.value = mode
@@ -155,11 +155,11 @@ private fun handleIslandMode(
 ): Boolean =
     runCatching {
         when {
-            mode == YukiData.MODE_ISLAND_HIDE && Island.freezePermissionGranted() -> {
+            mode == YukiData.MODE_ISLAND_HIDE && IslandPolicy.freezePermissionGranted() -> {
                 true
             }
 
-            mode == YukiData.MODE_ISLAND_SUSPEND && Island.suspendPermissionGranted() -> {
+            mode == YukiData.MODE_ISLAND_SUSPEND && IslandPolicy.suspendPermissionGranted() -> {
                 true
             }
 
@@ -167,9 +167,9 @@ private fun handleIslandMode(
                 ctx.scope.launch {
                     ctx.requestPermissionLauncher.launch(
                         if (mode == YukiData.MODE_ISLAND_HIDE) {
-                            Island.PERMISSION_FREEZE_PACKAGE
+                            IslandPolicy.PERMISSION_FREEZE_PACKAGE
                         } else {
-                            Island.PERMISSION_SUSPEND_PACKAGE
+                            IslandPolicy.PERMISSION_SUSPEND_PACKAGE
                         },
                     )
                 }
@@ -182,7 +182,7 @@ private fun handleIslandMode(
         false
     }.also {
         if (it) {
-            Island.checkOwnerApp()
+            IslandPolicy.checkOwnerApp()
         }
     }
 

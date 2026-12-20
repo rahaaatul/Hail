@@ -4,7 +4,7 @@ import android.app.admin.DeviceAdminReceiver
 import android.content.Context
 import android.content.Intent
 import rgx.yuki.R
-import rgx.yuki.utils.Policy
+import rgx.yuki.utils.DevicePolicy
 
 class DeviceAdminReceiver : DeviceAdminReceiver() {
     override fun onEnabled(
@@ -12,7 +12,7 @@ class DeviceAdminReceiver : DeviceAdminReceiver() {
         intent: Intent,
     ) {
         super.onEnabled(context, intent)
-        Policy.enableBackupService()
-        Policy.setOrganizationName(context.getString(R.string.app_name))
+        DevicePolicy.enableBackupService()
+        DevicePolicy.setOrganizationName(context.getString(R.string.app_name))
     }
 }
