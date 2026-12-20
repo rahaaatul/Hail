@@ -1,18 +1,18 @@
 # Graph Report - hail  (2026-12-21)
 
 ## Corpus Check
-- 273 files · ~103,971 words
+- 273 files · ~103,969 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 109 file(s) not represented in the graph (top: .xml 82, (none) 11, .ttf 4)
 - WARNING: 109 of 411 files seen (27%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 3321 nodes · 7807 edges · 230 communities (158 shown, 72 thin omitted)
+- 3321 nodes · 7806 edges · 230 communities (158 shown, 72 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 210 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `27adb9da`
+- Built from commit: `9608b66f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -906,17 +906,17 @@ Nodes (5): Credits, Download, Features, License, Preview
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `YukiApp` connect `YukiData` to `MainActivity.kt`, `app`, `Backup.kt`, `SettingsDataStoreTest.kt`, `.get`, `.setAppFrozen`, `AppMetaCache`, `BackupSuspendTest.kt`, `AppIconCacheTest.kt`, `AppMetadataDatabase`, `YukiDataTest`, `ShellPolicy`, `YukiSettings`, `YukiAppManager`, `BackupCategory`, `FuzzySearchTest`, `YukiAppManagerTest`, `AppsViewModel.kt`, `AppMetadataMigrationTest.kt`, `BackupRestoreScreenTest`, `AppMetadataDatabase`, `BackupRoundtripTest.kt`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+- **Why does `YukiData` connect `YukiDataTest` to `SettingsRoute.kt`, `AboutScreen.kt`, `AppIconCache.kt`, `AppRow.kt`, `app`, `Backup.kt`, `SettingsDataStoreTest.kt`, `YukiAppInfo`, `YukiData`, `FilterBottomSheetContent.kt`, `ActionsUiState`, `HomeViewModel`, `AppsRoute.kt`, `BackupSuspendTest.kt`, `SettingsDialogs.kt`, `AutoFreezeWorker.kt`, `SettingsWorkingMode.kt`, `YukiSettings`, `QSTileService.kt`, `Shortcuts.kt`, `YukiDataStore.kt`, `YukiAppManager`, `AppsViewModel.kt`, `.compare`, `BackupRoundtripTest.kt`, `DevicePolicy`, `Work.kt`, `AutoFreezeService.kt`, `AppTheme`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **What connects `Multi`, `Single`, `Empty` to the rest of the system?**
   _31 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `SettingsRoute.kt` be split into smaller, more focused modules?**
   _Cohesion score 0.08223972003499562 - nodes in this community are weakly interconnected._
-- **Why does `YukiData` connect `YukiDataTest` to `SettingsRoute.kt`, `AboutScreen.kt`, `AppIconCache.kt`, `AppRow.kt`, `app`, `Backup.kt`, `SettingsDataStoreTest.kt`, `YukiAppInfo`, `YukiData`, `FilterBottomSheetContent.kt`, `ActionsUiState`, `HomeViewModel`, `AppsRoute.kt`, `BackupSuspendTest.kt`, `SettingsDialogs.kt`, `AutoFreezeWorker.kt`, `SettingsWorkingMode.kt`, `YukiSettings`, `QSTileService.kt`, `Shortcuts.kt`, `YukiDataStore.kt`, `YukiAppManager`, `AppsViewModel.kt`, `.compare`, `BackupRoundtripTest.kt`, `DevicePolicy`, `Work.kt`, `AutoFreezeService.kt`, `AppTheme`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+- **Why does `YukiAppInfo` connect `YukiAppInfo` to `SettingsRoute.kt`, `AboutScreen.kt`, `AppRow.kt`, `Backup.kt`, `YukiData`, `HomeHostUi`, `.get`, `ActionsUiState`, `HomeViewModel`, `HomeAppSheet`, `AppMetaCache`, `dispatchers`, `YukiDataTest`, `AutoFreezeWorker.kt`, `matchesStatusFilter`, `LaunchAppHook.kt`, `ApiActivity`, `Shortcuts.kt`, `YukiDataStore.kt`, `HomeRoute`, `.compare`, `YukiAppManager`, `BackupRoundtripTest.kt`, `HomeSegmentedList`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Should `AboutScreen.kt` be split into smaller, more focused modules?**
   _Cohesion score 0.11561561561561562 - nodes in this community are weakly interconnected._
-- **Why does `YukiAppInfo` connect `YukiAppInfo` to `SettingsRoute.kt`, `AboutScreen.kt`, `AppRow.kt`, `Backup.kt`, `YukiData`, `HomeHostUi`, `.get`, `ActionsUiState`, `HomeViewModel`, `HomeAppSheet`, `AppMetaCache`, `dispatchers`, `YukiDataTest`, `AutoFreezeWorker.kt`, `matchesStatusFilter`, `LaunchAppHook.kt`, `ApiActivity`, `Shortcuts.kt`, `YukiDataStore.kt`, `HomeRoute`, `.compare`, `YukiAppManager`, `BackupRoundtripTest.kt`, `HomeSegmentedList`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+- **Why does `YukiApp` connect `YukiData` to `MainActivity.kt`, `app`, `Backup.kt`, `SettingsDataStoreTest.kt`, `.get`, `.setAppFrozen`, `AppMetaCache`, `BackupSuspendTest.kt`, `AppIconCacheTest.kt`, `AppMetadataDatabase`, `YukiDataTest`, `ShellPolicy`, `YukiSettings`, `YukiAppManager`, `BackupCategory`, `FuzzySearchTest`, `YukiAppManagerTest`, `AppsViewModel.kt`, `AppMetadataMigrationTest.kt`, `BackupRestoreScreenTest`, `AppMetadataDatabase`, `BackupRoundtripTest.kt`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `ActionEntity` be split into smaller, more focused modules?**
   _Cohesion score 0.07836538461538461 - nodes in this community are weakly interconnected._

@@ -119,7 +119,7 @@ private fun LicenseRow(
         onClick = { if (entry.url.isNotBlank()) UI.openLink(entry.url) },
         shapes = shapes,
         colors = colors,
-        headlineContent = { Text(text = entry.name, style = MaterialTheme.typography.bodyLarge) },
+        content = { Text(text = entry.name, style = MaterialTheme.typography.bodyLarge) },
         supportingContent = {
             Column {
                 Text(text = entry.packageName, style = MaterialTheme.typography.bodyMedium)
