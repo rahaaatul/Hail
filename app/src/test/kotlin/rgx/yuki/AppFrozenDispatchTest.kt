@@ -13,11 +13,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import rgx.yuki.YukiApp
-import rgx.yuki.utils.HDhizuku
-import rgx.yuki.utils.HIsland
-import rgx.yuki.utils.HPolicy
-import rgx.yuki.utils.HShell
-import rgx.yuki.utils.HShizuku
+import rgx.yuki.utils.YukiDhizuku
+import rgx.yuki.utils.YukiIsland
+import rgx.yuki.utils.YukiPolicy
+import rgx.yuki.utils.YukiShell
+import rgx.yuki.utils.YukiShizuku
 
 @RunWith(RobolectricTestRunner::class)
 // Robolectric 4.18.1 defaults to targetSdk 36 whose android-all jar is cached in CI.
@@ -29,17 +29,17 @@ class AppFrozenDispatchTest {
     fun setUp() {
         YukiApp.setAppForTest(ApplicationProvider.getApplicationContext<YukiApp>())
         mockkObject(YukiSettings)
-        mockkObject(HShell)
-        mockkObject(HShizuku)
-        mockkObject(HPolicy)
-        mockkObject(HDhizuku)
-        mockkObject(HIsland)
-        every { HShell.setAppSuspended(any(), any()) } returns true
-        every { HShizuku.setAppSuspended(any(), any()) } returns true
-        every { HPolicy.setAppSuspended(any(), any()) } returns true
-        every { HDhizuku.setAppSuspended(any(), any()) } returns true
-        every { HIsland.setAppSuspended(any(), any()) } returns true
-        every { HShell.setAppDisabled(any(), any()) } returns true
+        mockkObject(YukiShell)
+        mockkObject(YukiShizuku)
+        mockkObject(YukiPolicy)
+        mockkObject(YukiDhizuku)
+        mockkObject(YukiIsland)
+        every { YukiShell.setAppSuspended(any(), any()) } returns true
+        every { YukiShizuku.setAppSuspended(any(), any()) } returns true
+        every { YukiPolicy.setAppSuspended(any(), any()) } returns true
+        every { YukiDhizuku.setAppSuspended(any(), any()) } returns true
+        every { YukiIsland.setAppSuspended(any(), any()) } returns true
+        every { YukiShell.setAppDisabled(any(), any()) } returns true
     }
 
     @After
@@ -48,90 +48,90 @@ class AppFrozenDispatchTest {
     }
 
     @Test
-    fun `SU suspend mode suspends through HShell`() {
+    fun `SU suspend mode suspends through YukiShell`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_SU_SUSPEND
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
 
-        verify(exactly = 1) { HShell.setAppSuspended(packageName, true) }
-        verify(exactly = 1) { HShell.setAppSuspended(packageName, false) }
+        verify(exactly = 1) { YukiShell.setAppSuspended(packageName, true) }
+        verify(exactly = 1) { YukiShell.setAppSuspended(packageName, false) }
         verifyNoDisabledOrHiddenFallback()
     }
 
     @Test
-    fun `Shizuku suspend mode suspends through HShizuku`() {
+    fun `Shizuku suspend mode suspends through YukiShizuku`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_SHIZUKU_SUSPEND
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
 
-        verify(exactly = 1) { HShizuku.setAppSuspended(packageName, true) }
-        verify(exactly = 1) { HShizuku.setAppSuspended(packageName, false) }
+        verify(exactly = 1) { YukiShizuku.setAppSuspended(packageName, true) }
+        verify(exactly = 1) { YukiShizuku.setAppSuspended(packageName, false) }
         verifyNoDisabledOrHiddenFallback()
     }
 
     @Test
-    fun `Owner suspend mode suspends through HPolicy`() {
+    fun `Owner suspend mode suspends through YukiPolicy`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_OWNER_SUSPEND
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
 
-        verify(exactly = 1) { HPolicy.setAppSuspended(packageName, true) }
-        verify(exactly = 1) { HPolicy.setAppSuspended(packageName, false) }
+        verify(exactly = 1) { YukiPolicy.setAppSuspended(packageName, true) }
+        verify(exactly = 1) { YukiPolicy.setAppSuspended(packageName, false) }
         verifyNoDisabledOrHiddenFallback()
     }
 
     @Test
-    fun `Dhizuku suspend mode suspends through HDhizuku`() {
+    fun `Dhizuku suspend mode suspends through YukiDhizuku`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_DHIZUKU_SUSPEND
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
 
-        verify(exactly = 1) { HDhizuku.setAppSuspended(packageName, true) }
-        verify(exactly = 1) { HDhizuku.setAppSuspended(packageName, false) }
+        verify(exactly = 1) { YukiDhizuku.setAppSuspended(packageName, true) }
+        verify(exactly = 1) { YukiDhizuku.setAppSuspended(packageName, false) }
         verifyNoDisabledOrHiddenFallback()
     }
 
     @Test
-    fun `Island suspend mode suspends through HIsland`() {
+    fun `Island suspend mode suspends through YukiIsland`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_ISLAND_SUSPEND
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, false))
 
-        verify(exactly = 1) { HIsland.setAppSuspended(packageName, true) }
-        verify(exactly = 1) { HIsland.setAppSuspended(packageName, false) }
+        verify(exactly = 1) { YukiIsland.setAppSuspended(packageName, true) }
+        verify(exactly = 1) { YukiIsland.setAppSuspended(packageName, false) }
         verifyNoDisabledOrHiddenFallback()
     }
 
     @Test
-    fun `SU disable mode disables through HShell and never suspends`() {
+    fun `SU disable mode disables through YukiShell and never suspends`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_SU_DISABLE
 
         assertTrue(AppFrozenDispatch.setAppFrozen(packageName, true))
 
-        verify(exactly = 1) { HShell.setAppDisabled(packageName, true) }
+        verify(exactly = 1) { YukiShell.setAppDisabled(packageName, true) }
         verify(exactly = 0) {
-            HShell.setAppSuspended(any(), any())
-            HShizuku.setAppSuspended(any(), any())
-            HPolicy.setAppSuspended(any(), any())
-            HDhizuku.setAppSuspended(any(), any())
-            HIsland.setAppSuspended(any(), any())
+            YukiShell.setAppSuspended(any(), any())
+            YukiShizuku.setAppSuspended(any(), any())
+            YukiPolicy.setAppSuspended(any(), any())
+            YukiDhizuku.setAppSuspended(any(), any())
+            YukiIsland.setAppSuspended(any(), any())
         }
     }
 
     private fun verifyNoDisabledOrHiddenFallback() {
         verify(exactly = 0) {
-            HShell.setAppDisabled(any(), any())
-            HShell.setAppHidden(any(), any())
-            HShizuku.setAppDisabled(any(), any())
-            HShizuku.setAppHidden(any(), any())
-            HPolicy.setAppHidden(any(), any())
-            HDhizuku.setAppHidden(any(), any())
-            HIsland.setAppHidden(any(), any())
+            YukiShell.setAppDisabled(any(), any())
+            YukiShell.setAppHidden(any(), any())
+            YukiShizuku.setAppDisabled(any(), any())
+            YukiShizuku.setAppHidden(any(), any())
+            YukiPolicy.setAppHidden(any(), any())
+            YukiDhizuku.setAppHidden(any(), any())
+            YukiIsland.setAppHidden(any(), any())
         }
     }
 }

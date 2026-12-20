@@ -17,7 +17,7 @@ import rgx.yuki.SettingsDataStore
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.HPackages
+import rgx.yuki.utils.YukiPackages
 
 /**
  * ViewModel for the Home screen (T4, plan decisions D1/D5, C9).
@@ -212,7 +212,7 @@ class HomeViewModel : ViewModel() {
         var added = 0
         for (rawName in names) {
             val packageName = rawName.trim()
-            if (packageName.isNotEmpty() && HPackages.isInstalled(packageName) && !YukiData.isChecked(packageName)) {
+            if (packageName.isNotEmpty() && YukiPackages.isInstalled(packageName) && !YukiData.isChecked(packageName)) {
                 YukiData.addCheckedApp(packageName, tagId, saveApps = false)
                 added++
             }

@@ -11,7 +11,7 @@ import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rgx.yuki.YukiApp.Companion.app
 import java.io.File
 
-object HPackages {
+object YukiPackages {
     val myUserId get() =
         android.os.Process
             .myUserHandle()
@@ -21,7 +21,7 @@ object HPackages {
 
     @RequiresApi(Build.VERSION_CODES.N)
     fun packageUid(packageName: String) =
-        if (HTarget.T) {
+        if (YukiTarget.T) {
             app.packageManager.getPackageUid(
                 packageName,
                 PackageManager.PackageInfoFlags.of(PackageManager.MATCH_UNINSTALLED_PACKAGES.toLong()),
@@ -30,8 +30,8 @@ object HPackages {
             app.packageManager.getPackageUid(packageName, PackageManager.MATCH_UNINSTALLED_PACKAGES)
         }
 
-    fun getInstalledApplications(flags: Int = if (HTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192): List<ApplicationInfo> =
-        if (HTarget.T) {
+    fun getInstalledApplications(flags: Int = if (YukiTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192): List<ApplicationInfo> =
+        if (YukiTarget.T) {
             app.packageManager.getInstalledApplications(
                 PackageManager.ApplicationInfoFlags.of(flags.toLong()),
             )
@@ -41,9 +41,9 @@ object HPackages {
 
     fun getUnhiddenPackageInfoOrNull(
         packageName: String,
-        flags: Int = if (HTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192,
+        flags: Int = if (YukiTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192,
     ) = runCatching {
-        if (HTarget.T) {
+        if (YukiTarget.T) {
             app.packageManager.getPackageInfo(
                 packageName,
                 PackageManager.PackageInfoFlags.of(flags.toLong()),
@@ -55,9 +55,9 @@ object HPackages {
 
     fun getApplicationInfoOrNull(
         packageName: String,
-        flags: Int = if (HTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192,
+        flags: Int = if (YukiTarget.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192,
     ) = runCatching {
-        if (HTarget.T) {
+        if (YukiTarget.T) {
             app.packageManager.getApplicationInfo(
                 packageName,
                 PackageManager.ApplicationInfoFlags.of(flags.toLong()),
@@ -82,8 +82,8 @@ object HPackages {
         getApplicationInfoOrNull(packageName)?.let {
             when {
 //            This method will cause NameNotFoundException with uninstalled packages
-//            HTarget.Q -> app.packageManager.isPackageSuspended(packageName)
-                HTarget.N -> it.flags and ApplicationInfo.FLAG_SUSPENDED == ApplicationInfo.FLAG_SUSPENDED
+//            YukiTarget.Q -> app.packageManager.isPackageSuspended(packageName)
+                YukiTarget.N -> it.flags and ApplicationInfo.FLAG_SUSPENDED == ApplicationInfo.FLAG_SUSPENDED
 
                 else -> false
             }
@@ -114,7 +114,7 @@ object HPackages {
     fun forceStopApp(packageName: String): Boolean =
         runCatching {
             app.getSystemService<ActivityManager>()!!.let {
-                if (HTarget.P) {
+                if (YukiTarget.P) {
                     HiddenApiBypass.invoke(it::class.java, it, "forceStopPackage", packageName)
                 } else {
                     it::class.java.getMethod("forceStopPackage", String::class.java).invoke(it, packageName)
@@ -122,7 +122,7 @@ object HPackages {
             }
             true
         }.getOrElse {
-            HLog.e(it)
+            YukiLog.e(it)
             false
         }
 
@@ -140,7 +140,7 @@ object HPackages {
                 }
             app.packageManager.setApplicationEnabledSetting(packageName, newState, 0)
         }.onFailure {
-            HLog.e(it)
+            YukiLog.e(it)
         }
         return isAppDisabled(packageName) == disabled
     }
@@ -164,7 +164,7 @@ object HPackages {
             }
             true
         }.getOrElse {
-            HLog.e(it)
+            YukiLog.e(it)
             false
         }
 }

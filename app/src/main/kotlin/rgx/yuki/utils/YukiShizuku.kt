@@ -18,7 +18,7 @@ import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuBinderWrapper
 import rikka.shizuku.SystemServiceHelper
 
-object HShizuku {
+object YukiShizuku {
     val isRoot get() = Shizuku.getUid() == 0
     private val callerPackage get() = if (isRoot) BuildConfig.APPLICATION_ID else "com.android.shell"
 
@@ -27,7 +27,7 @@ object HShizuku {
         original: IBinder,
     ): Any =
         Class.forName("$className\$Stub").run {
-            if (HTarget.P) {
+            if (YukiTarget.P) {
                 HiddenApiBypass.invoke(this, null, "asInterface", ShizukuBinderWrapper(original))
             } else {
                 getMethod("asInterface", IBinder::class.java).invoke(null, ShizukuBinderWrapper(original))
@@ -62,20 +62,20 @@ object HShizuku {
                 )
                 true
             }.getOrElse {
-                HLog.e(it)
+                YukiLog.e(it)
                 false
             }
 
     fun forceStopApp(packageName: String): Boolean =
         runCatching {
             asInterface("android.app.IActivityManager", Context.ACTIVITY_SERVICE).let {
-                if (HTarget.P) {
+                if (YukiTarget.P) {
                     HiddenApiBypass.invoke(
                         it::class.java,
                         it,
                         "forceStopPackage",
                         packageName,
-                        HPackages.myUserId,
+                        YukiPackages.myUserId,
                     )
                 } else {
                     it::class.java
@@ -86,13 +86,13 @@ object HShizuku {
                         ).invoke(
                             it,
                             packageName,
-                            HPackages.myUserId,
+                            YukiPackages.myUserId,
                         )
                 }
             }
             true
         }.getOrElse {
-            HLog.e(it)
+            YukiLog.e(it)
             false
         }
 
@@ -100,7 +100,7 @@ object HShizuku {
         packageName: String,
         disabled: Boolean,
     ): Boolean {
-        HPackages.getApplicationInfoOrNull(packageName) ?: return false
+        YukiPackages.getApplicationInfoOrNull(packageName) ?: return false
         if (disabled) forceStopApp(packageName)
         runCatching {
             val pm = asInterface("android.content.pm.IPackageManager", "package")
@@ -118,18 +118,18 @@ object HShizuku {
                     Int::class.java,
                     Int::class.java,
                     String::class.java,
-                ).invoke(pm, packageName, newState, 0, HPackages.myUserId, BuildConfig.APPLICATION_ID)
+                ).invoke(pm, packageName, newState, 0, YukiPackages.myUserId, BuildConfig.APPLICATION_ID)
         }.onFailure {
-            HLog.e(it)
+            YukiLog.e(it)
         }
-        return HPackages.isAppDisabled(packageName) == disabled
+        return YukiPackages.isAppDisabled(packageName) == disabled
     }
 
     fun setAppHidden(
         packageName: String,
         hidden: Boolean,
     ): Boolean {
-        HPackages.getApplicationInfoOrNull(packageName) ?: return false
+        YukiPackages.getApplicationInfoOrNull(packageName) ?: return false
         if (hidden) forceStopApp(packageName)
         return runCatching {
             val pm = asInterface("android.content.pm.IPackageManager", "package")
@@ -139,9 +139,9 @@ object HShizuku {
                     String::class.java,
                     Boolean::class.java,
                     Int::class.java,
-                ).invoke(pm, packageName, hidden, HPackages.myUserId) as Boolean
+                ).invoke(pm, packageName, hidden, YukiPackages.myUserId) as Boolean
         }.getOrElse {
-            HLog.e(it)
+            YukiLog.e(it)
             false
         }
     }
@@ -150,14 +150,14 @@ object HShizuku {
         packageName: String,
         suspended: Boolean,
     ): Boolean {
-        HPackages.getApplicationInfoOrNull(packageName) ?: return false
-        if (HTarget.P) setAppRestricted(packageName, suspended)
+        YukiPackages.getApplicationInfoOrNull(packageName) ?: return false
+        if (YukiTarget.P) setAppRestricted(packageName, suspended)
         if (suspended) forceStopApp(packageName)
         return runCatching {
             val pm = asInterface("android.content.pm.IPackageManager", "package")
             (
                 when {
-                    HTarget.U -> {
+                    YukiTarget.U -> {
                         runCatching {
                             HiddenApiBypass.invoke(
                                 pm::class.java,
@@ -170,8 +170,8 @@ object HShizuku {
                                 if (suspended) suspendDialogInfo else null,
                                 0,
                                 callerPackage,
-                                HPackages.myUserId,
-                                HPackages.myUserId,
+                                YukiPackages.myUserId,
+                                YukiPackages.myUserId,
                             )
                         }.getOrElse {
                             if (it is NoSuchMethodException) {
@@ -182,7 +182,7 @@ object HShizuku {
                         }
                     }
 
-                    HTarget.Q -> {
+                    YukiTarget.Q -> {
                         runCatching {
                             setPackagesSuspendedAsUserSinceQ(pm, packageName, suspended)
                         }.getOrElse {
@@ -194,18 +194,18 @@ object HShizuku {
                         }
                     }
 
-                    HTarget.P -> {
+                    YukiTarget.P -> {
                         setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
                     }
 
-                    HTarget.N -> {
+                    YukiTarget.N -> {
                         pm::class.java
                             .getMethod(
                                 "setPackagesSuspendedAsUser",
                                 Array<String>::class.java,
                                 Boolean::class.java,
                                 Int::class.java,
-                            ).invoke(pm, arrayOf(packageName), suspended, HPackages.myUserId)
+                            ).invoke(pm, arrayOf(packageName), suspended, YukiPackages.myUserId)
                     }
 
                     else -> {
@@ -214,7 +214,7 @@ object HShizuku {
                 } as Array<*>
             ).isEmpty()
         }.getOrElse {
-            HLog.e(it)
+            YukiLog.e(it)
             false
         }
     }
@@ -235,7 +235,7 @@ object HShizuku {
             null,
             if (suspended) suspendDialogInfo else null,
             callerPackage,
-            HPackages.myUserId,
+            YukiPackages.myUserId,
         )
 
     @RequiresApi(Build.VERSION_CODES.P)
@@ -254,7 +254,7 @@ object HShizuku {
             null,
             null,
             callerPackage,
-            HPackages.myUserId,
+            YukiPackages.myUserId,
         )
 
     private val suspendDialogInfo: Any
@@ -282,20 +282,20 @@ object HShizuku {
                 appops,
                 "setMode",
                 HiddenApiBypass.invoke(AppOpsManager::class.java, null, "strOpToOp", "android:run_any_in_background"),
-                HPackages.packageUid(packageName),
+                YukiPackages.packageUid(packageName),
                 packageName,
                 if (restricted) AppOpsManager.MODE_IGNORED else AppOpsManager.MODE_ALLOWED,
             )
             true
         }.getOrElse {
-            HLog.e(it)
+            YukiLog.e(it)
             false
         }
 
     fun uninstallApp(packageName: String): Pair<Boolean, String?> {
         val result =
             execute(
-                "pm ${if (HPackages.canUninstallNormally(packageName)) "uninstall" else "uninstall --user current"} $packageName",
+                "pm ${if (YukiPackages.canUninstallNormally(packageName)) "uninstall" else "uninstall --user current"} $packageName",
             )
         return (result.first == 0) to result.second
     }

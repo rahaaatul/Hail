@@ -5,46 +5,46 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import rgx.yuki.BuildConfig
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.HDhizuku
-import rgx.yuki.utils.HPackages
-import rgx.yuki.utils.HPolicy
-import rgx.yuki.utils.HShell
-import rgx.yuki.utils.HShizuku
-import rgx.yuki.utils.HUI
+import rgx.yuki.utils.YukiDhizuku
+import rgx.yuki.utils.YukiPackages
+import rgx.yuki.utils.YukiPolicy
+import rgx.yuki.utils.YukiShell
+import rgx.yuki.utils.YukiShizuku
+import rgx.yuki.utils.YukiUI
 
 object AppManager {
     val lockScreen: Boolean
         get() =
             when {
-                YukiSettings.workingMode.startsWith(YukiData.OWNER) -> HPolicy.lockScreen
-                YukiSettings.workingMode.startsWith(YukiData.DHIZUKU) -> HDhizuku.lockScreen
-                YukiSettings.workingMode.startsWith(YukiData.SU) || YukiSettings.workingMode.startsWith(YukiData.JAILBREAK) -> HShell.lockScreen
-                YukiSettings.workingMode.startsWith(YukiData.SHIZUKU) -> HShizuku.lockScreen
+                YukiSettings.workingMode.startsWith(YukiData.OWNER) -> YukiPolicy.lockScreen
+                YukiSettings.workingMode.startsWith(YukiData.DHIZUKU) -> YukiDhizuku.lockScreen
+                YukiSettings.workingMode.startsWith(YukiData.SU) || YukiSettings.workingMode.startsWith(YukiData.JAILBREAK) -> YukiShell.lockScreen
+                YukiSettings.workingMode.startsWith(YukiData.SHIZUKU) -> YukiShizuku.lockScreen
                 else -> false
             }
 
     fun isAppFrozen(packageName: String): Boolean =
         when {
             YukiSettings.workingMode.endsWith(YukiData.STOP) -> {
-                HPackages.isAppStopped(packageName)
+                YukiPackages.isAppStopped(packageName)
             }
 
             YukiSettings.workingMode.endsWith(YukiData.DISABLE) -> {
-                HPackages.isAppDisabled(packageName)
+                YukiPackages.isAppDisabled(packageName)
             }
 
             YukiSettings.workingMode.endsWith(YukiData.HIDE) -> {
-                HPackages.isAppHidden(packageName)
+                YukiPackages.isAppHidden(packageName)
             }
 
             YukiSettings.workingMode.endsWith(YukiData.SUSPEND) -> {
-                HPackages.isAppSuspended(packageName)
+                YukiPackages.isAppSuspended(packageName)
             }
 
             else -> {
-                HPackages.isAppDisabled(packageName) ||
-                    HPackages.isAppHidden(packageName) ||
-                    HPackages.isAppSuspended(packageName)
+                YukiPackages.isAppDisabled(packageName) ||
+                    YukiPackages.isAppHidden(packageName) ||
+                    YukiPackages.isAppSuspended(packageName)
             }
         }
 
@@ -95,23 +95,23 @@ object AppManager {
                 // SU/Shizuku own the uninstall and surface errors; OWNER/DHIZUKU fall back to
                 // the system dialog on failure; other modes always use the system dialog.
                 workingMode.startsWith(YukiData.SU) || workingMode.startsWith(YukiData.JAILBREAK) -> {
-                    HShell.uninstallApp(packageName)
+                    YukiShell.uninstallApp(packageName)
                 }
 
                 workingMode.startsWith(YukiData.SHIZUKU) -> {
-                    HShizuku.uninstallApp(packageName)
+                    YukiShizuku.uninstallApp(packageName)
                 }
 
-                workingMode.startsWith(YukiData.OWNER) && HPolicy.uninstallApp(packageName) -> {
+                workingMode.startsWith(YukiData.OWNER) && YukiPolicy.uninstallApp(packageName) -> {
                     true to null
                 }
 
-                workingMode.startsWith(YukiData.DHIZUKU) && HDhizuku.uninstallApp(packageName) -> {
+                workingMode.startsWith(YukiData.DHIZUKU) && YukiDhizuku.uninstallApp(packageName) -> {
                     true to null
                 }
 
                 else -> {
-                    HUI.startActivity(Intent.ACTION_DELETE, HPackages.packageUri(packageName))
+                    YukiUI.startActivity(Intent.ACTION_DELETE, YukiPackages.packageUri(packageName))
                     false to null
                 }
             }
@@ -120,8 +120,8 @@ object AppManager {
 
     fun reinstallApp(packageName: String): Pair<Boolean, String?> =
         when {
-            YukiSettings.workingMode.startsWith(YukiData.SU) || YukiSettings.workingMode.startsWith(YukiData.JAILBREAK) -> HShell.reinstallApp(packageName)
-            YukiSettings.workingMode.startsWith(YukiData.SHIZUKU) -> HShizuku.reinstallApp(packageName)
+            YukiSettings.workingMode.startsWith(YukiData.SU) || YukiSettings.workingMode.startsWith(YukiData.JAILBREAK) -> YukiShell.reinstallApp(packageName)
+            YukiSettings.workingMode.startsWith(YukiData.SHIZUKU) -> YukiShizuku.reinstallApp(packageName)
             else -> false to null
         }
 
@@ -140,15 +140,15 @@ object AppManager {
         val workingMode = YukiSettings.workingMode
         return when {
             workingMode.startsWith(YukiData.SU) || workingMode.startsWith(YukiData.JAILBREAK) -> {
-                HShell.forceStopApp(packageName)
+                YukiShell.forceStopApp(packageName)
             }
 
             workingMode.startsWith(YukiData.SHIZUKU) -> {
-                HShizuku.forceStopApp(packageName)
+                YukiShizuku.forceStopApp(packageName)
             }
 
             workingMode.startsWith(YukiData.OWNER) || workingMode.startsWith(YukiData.DHIZUKU) || workingMode.startsWith(YukiData.PRIVAPP) -> {
-                HPackages.forceStopApp(packageName)
+                YukiPackages.forceStopApp(packageName)
             }
 
             else -> {
@@ -160,8 +160,8 @@ object AppManager {
     suspend fun execute(command: String): Pair<Int, String?> =
         withContext(Dispatchers.IO) {
             when {
-                YukiSettings.workingMode.startsWith(YukiData.SU) || YukiSettings.workingMode.startsWith(YukiData.JAILBREAK) -> HShell.execute(command, true)
-                YukiSettings.workingMode.startsWith(YukiData.SHIZUKU) -> HShizuku.execute(command)
+                YukiSettings.workingMode.startsWith(YukiData.SU) || YukiSettings.workingMode.startsWith(YukiData.JAILBREAK) -> YukiShell.execute(command, true)
+                YukiSettings.workingMode.startsWith(YukiData.SHIZUKU) -> YukiShizuku.execute(command)
                 else -> 0 to null
             }
         }

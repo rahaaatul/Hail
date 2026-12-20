@@ -18,10 +18,10 @@ import rgx.yuki.YukiData
 import rgx.yuki.utils.AppIconCache
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.FuzzySearch
-import rgx.yuki.utils.HPackages
 import rgx.yuki.utils.NameComparator
 import rgx.yuki.utils.NineKeySearch
 import rgx.yuki.utils.PinyinSearch
+import rgx.yuki.utils.YukiPackages
 import java.io.File
 
 class AppsViewModel(
@@ -109,7 +109,7 @@ class AppsViewModel(
             } else if (appList.isNotEmpty()) {
                 appListRefreshJob =
                     viewModelScope.launch {
-                        withContext(Dispatchers.IO) { HPackages.getInstalledApplications() }.let { refreshed ->
+                        withContext(Dispatchers.IO) { YukiPackages.getInstalledApplications() }.let { refreshed ->
                             // Reinstall/update keeps the package set identical but swaps the
                             // ApplicationInfo (new sourceDir/APK modification time); the publish
                             // is gated on that APK identity so the list rebinds and the icon

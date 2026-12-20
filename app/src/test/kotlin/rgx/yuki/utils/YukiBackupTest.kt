@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class HBackupTest {
+class YukiBackupTest {
     @Test
     fun `isMagnitudeTooWide returns false for normal doubles`() {
         assertFalse(isMagnitudeTooWide(0.0))

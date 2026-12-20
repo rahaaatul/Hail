@@ -9,7 +9,7 @@ import androidx.core.content.getSystemService
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 
-object HUI {
+object YukiUI {
     fun showToast(
         text: CharSequence,
         isLengthLong: Boolean = false,

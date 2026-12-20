@@ -12,7 +12,7 @@ import org.junit.Before
 import org.junit.Test
 import rgx.yuki.YukiApp
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.HPackages
+import rgx.yuki.utils.YukiPackages
 
 class AppInfoTest {
     @Before
@@ -21,7 +21,7 @@ class AppInfoTest {
         every { mockApp.packageManager } returns mockk(relaxed = true)
         YukiApp.setAppForTest(mockApp)
         mockkObject(AppMetaCache)
-        mockkObject(HPackages)
+        mockkObject(YukiPackages)
         every { AppMetaCache.get(any()) } returns null
     }
 
@@ -101,7 +101,7 @@ class AppInfoTest {
     @Test
     fun `isInstalled trusts the live predicate over a stale cache entry`() {
         every { AppMetaCache.get("pkg") } returns entry(installed = true, state = AppInfo.State.ENABLED)
-        every { HPackages.isInstalled("pkg") } returns false
+        every { YukiPackages.isInstalled("pkg") } returns false
 
         assertFalse(AppInfo("pkg").isInstalled)
     }
@@ -109,7 +109,7 @@ class AppInfoTest {
     @Test
     fun `isInstalled is true when the live predicate says so`() {
         every { AppMetaCache.get("pkg") } returns null
-        every { HPackages.isInstalled("pkg") } returns true
+        every { YukiPackages.isInstalled("pkg") } returns true
 
         assertTrue(AppInfo("pkg").isInstalled)
     }
@@ -117,7 +117,7 @@ class AppInfoTest {
     @Test
     fun `isInstalled is false when the cache entry is not installed`() {
         every { AppMetaCache.get("pkg") } returns entry(installed = false, state = AppInfo.State.NOT_FOUND)
-        every { HPackages.isInstalled("pkg") } returns false
+        every { YukiPackages.isInstalled("pkg") } returns false
 
         assertFalse(AppInfo("pkg").isInstalled)
     }

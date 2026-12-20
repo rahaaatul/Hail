@@ -13,7 +13,7 @@ import rgx.yuki.YukiApi
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
-import rgx.yuki.utils.HTarget
+import rgx.yuki.utils.YukiTarget
 
 @RequiresApi(Build.VERSION_CODES.N)
 class QSTileService : TileService() {
@@ -41,7 +41,7 @@ class QSTileService : TileService() {
                     else -> YukiApi.ACTION_UNFREEZE_ALL
                 },
             ).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (HTarget.U) {
+        if (YukiTarget.U) {
             startActivityAndCollapse(
                 PendingIntent.getActivity(
                     this,

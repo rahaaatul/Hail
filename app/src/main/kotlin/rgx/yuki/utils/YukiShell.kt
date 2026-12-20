@@ -26,7 +26,7 @@ internal fun pmSuspendCommand(
     return "su shell -c 'pm $operation --user $userId $packageName'"
 }
 
-object HShell {
+object YukiShell {
     init {
         Shell.enableLegacyStderrRedirection = true
         Shell.setDefaultBuilder(Shell.Builder.create())
@@ -50,7 +50,7 @@ object HShell {
             warmupJob =
                 scope.launch {
                     executeRoot(":")
-                    synchronized(this@HShell) {
+                    synchronized(this@YukiShell) {
                         warmupJob = null
                         if (!isActive) Shell.getCachedShell()?.close()
                     }
@@ -118,7 +118,7 @@ object HShell {
     fun uninstallApp(packageName: String): Pair<Boolean, String?> {
         val result =
             execSU(
-                "pm ${if (HPackages.canUninstallNormally(packageName)) "uninstall" else "uninstall $userArg"} $packageName",
+                "pm ${if (YukiPackages.canUninstallNormally(packageName)) "uninstall" else "uninstall $userArg"} $packageName",
             )
         return (result.first == 0) to result.second
     }

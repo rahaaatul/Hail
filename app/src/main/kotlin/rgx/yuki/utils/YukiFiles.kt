@@ -10,16 +10,16 @@ import java.nio.file.Paths
 import kotlin.io.path.exists
 import kotlin.io.copyTo as ktCopyTo
 
-object HFiles {
+object YukiFiles {
     fun exists(path: String): Boolean =
         when {
-            HTarget.O -> Files.exists(Paths.get(path))
+            YukiTarget.O -> Files.exists(Paths.get(path))
             else -> File(path).exists()
         }
 
     fun createDirectories(dir: String): Boolean =
         when {
-            HTarget.O -> Files.createDirectories(Paths.get(dir)).exists()
+            YukiTarget.O -> Files.createDirectories(Paths.get(dir)).exists()
             else -> File(dir).mkdirs()
         }
 

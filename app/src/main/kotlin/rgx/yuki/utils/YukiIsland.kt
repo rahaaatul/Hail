@@ -18,7 +18,7 @@ import kotlinx.coroutines.withTimeout
 import rgx.yuki.YukiApp.Companion.app
 import kotlin.time.Duration.Companion.milliseconds
 
-object HIsland {
+object YukiIsland {
     const val PERMISSION_FREEZE_PACKAGE = "com.oasisfeng.island.permission.FREEZE_PACKAGE"
     const val PERMISSION_SUSPEND_PACKAGE = "com.oasisfeng.island.permission.SUSPEND_PACKAGE"
     private const val ACTION_SUSPEND = "com.oasisfeng.island.action.SUSPEND"
@@ -27,7 +27,7 @@ object HIsland {
     private const val ACTION_UNFREEZE = "com.oasisfeng.island.action.UNFREEZE"
     private const val EXTRA_CALLER_ID = "caller"
 
-    private val thread by lazy { HandlerThread("HIsland").apply { start() } }
+    private val thread by lazy { HandlerThread("YukiIsland").apply { start() } }
     private val handler by lazy { Handler(thread.looper) }
     private var ownerApp: String? = null
         get() {
@@ -84,7 +84,7 @@ object HIsland {
                     intent: Intent,
                 ) {
                     if (resultCode != Activity.RESULT_OK) {
-                        HLog.i("HIsland", resultData)
+                        YukiLog.i("YukiIsland", resultData)
                     }
                     result.complete(resultCode == Activity.RESULT_OK)
                 }
@@ -104,12 +104,12 @@ object HIsland {
     fun setAppHidden(
         packageName: String,
         hidden: Boolean,
-    ): Boolean = HTarget.N && setAppFrozen(packageName, if (hidden) ACTION_FREEZE else ACTION_UNFREEZE)
+    ): Boolean = YukiTarget.N && setAppFrozen(packageName, if (hidden) ACTION_FREEZE else ACTION_UNFREEZE)
 
     fun setAppSuspended(
         packageName: String,
         suspended: Boolean,
-    ): Boolean = HTarget.N && setAppFrozen(packageName, if (suspended) ACTION_SUSPEND else ACTION_UNSUSPEND)
+    ): Boolean = YukiTarget.N && setAppFrozen(packageName, if (suspended) ACTION_SUSPEND else ACTION_UNSUSPEND)
 
     fun ensureLaunchIntentExists(packageName: String) {
         // Check every 100ms whether the launch intent for `packageName` exists.

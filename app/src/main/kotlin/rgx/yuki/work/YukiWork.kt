@@ -10,7 +10,7 @@ import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import java.util.concurrent.TimeUnit
 
-object HWork {
+object YukiWork {
     fun cancelWork(name: String) {
         if (WorkManager.isInitialized()) {
             WorkManager.getInstance(app).cancelUniqueWork(name)

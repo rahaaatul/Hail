@@ -304,7 +304,7 @@ private fun readSettingsEntry(zip: ZipFile): SettingsBackup? {
         try {
             SettingsBackup.parseFrom(bytes)
         } catch (e: IOException) {
-            HLog.e(e)
+            YukiLog.e(e)
             null
         }
     }

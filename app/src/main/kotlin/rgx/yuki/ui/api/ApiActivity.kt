@@ -44,12 +44,12 @@ import rgx.yuki.ui.icons.Launch
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.ActionExecutor
 import rgx.yuki.utils.ActionsRepository
-import rgx.yuki.utils.HIsland
-import rgx.yuki.utils.HPackages
-import rgx.yuki.utils.HShortcuts
-import rgx.yuki.utils.HTarget
-import rgx.yuki.utils.HUI
-import rgx.yuki.work.HWork.setAutoFreeze
+import rgx.yuki.utils.YukiIsland
+import rgx.yuki.utils.YukiPackages
+import rgx.yuki.utils.YukiShortcuts
+import rgx.yuki.utils.YukiTarget
+import rgx.yuki.utils.YukiUI
+import rgx.yuki.work.YukiWork.setAutoFreeze
 
 class ApiActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -186,10 +186,10 @@ class ApiActivity : ComponentActivity() {
     private fun RedirectBottomSheet(pkg: String) =
         BottomSheet(
             onDismissRequest = ::finish,
-            title = HPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager)?.toString() ?: pkg,
+            title = YukiPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager)?.toString() ?: pkg,
         ) {
             Text(
-                text = HPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager)?.toString() ?: pkg,
+                text = YukiPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager)?.toString() ?: pkg,
                 modifier =
                     Modifier.padding(
                         horizontal = dimensionResource(R.dimen.space200),
@@ -265,7 +265,7 @@ class ApiActivity : ComponentActivity() {
                         getStringExtra(
                             if (action != Intent.ACTION_SHOW_APP_INFO) {
                                 YukiData.KEY_PACKAGE
-                            } else if (HTarget.N) {
+                            } else if (YukiTarget.N) {
                                 Intent.EXTRA_PACKAGE_NAME
                             } else {
                                 "android.intent.extra.PACKAGE_NAME"
@@ -273,7 +273,7 @@ class ApiActivity : ComponentActivity() {
                         )
                     }
                 }?.also {
-                    HPackages.getApplicationInfoOrNull(it) ?: throw NameNotFoundException(getString(R.string.app_not_installed))
+                    YukiPackages.getApplicationInfoOrNull(it) ?: throw NameNotFoundException(getString(R.string.app_not_installed))
                 } ?: throw IllegalArgumentException("Package must not be null")
 
     private val requireTagId: Int
@@ -299,10 +299,10 @@ class ApiActivity : ComponentActivity() {
             app.setAutoFreezeService()
         }
         if (YukiSettings.workingMode == YukiData.MODE_ISLAND_HIDE) {
-            HIsland.ensureLaunchIntentExists(packageName)
+            YukiIsland.ensureLaunchIntentExists(packageName)
         }
         packageManager.getLaunchIntentForPackage(pkg)?.let {
-            HShortcuts.addDynamicShortcut(pkg)
+            YukiShortcuts.addDynamicShortcut(pkg)
             startActivity(it)
         } ?: throw ActivityNotFoundException(getString(R.string.activity_not_found))
     }
@@ -325,9 +325,9 @@ class ApiActivity : ComponentActivity() {
         }
 
         else -> {
-            HUI.showToast(
+            YukiUI.showToast(
                 if (frozen) R.string.msg_freeze else R.string.msg_unfreeze,
-                HPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager) ?: pkg,
+                YukiPackages.getApplicationInfoOrNull(pkg)?.loadLabel(packageManager) ?: pkg,
             )
             app.setAutoFreezeService()
         }
@@ -351,7 +351,7 @@ class ApiActivity : ComponentActivity() {
             } else {
                 result.succeeded.toString()
             }
-        HUI.showToast(
+        YukiUI.showToast(
             if (frozen) R.string.msg_freeze else R.string.msg_unfreeze,
             message,
         )

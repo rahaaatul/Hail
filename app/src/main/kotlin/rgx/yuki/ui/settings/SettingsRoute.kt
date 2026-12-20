@@ -106,11 +106,11 @@ import rgx.yuki.ui.icons.TextFields
 import rgx.yuki.ui.main.MainActivity
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.AppIconCache
-import rgx.yuki.utils.HPackages
-import rgx.yuki.utils.HPolicy
-import rgx.yuki.utils.HShortcuts
-import rgx.yuki.utils.HSystem
-import rgx.yuki.utils.HTarget
+import rgx.yuki.utils.YukiPackages
+import rgx.yuki.utils.YukiPolicy
+import rgx.yuki.utils.YukiShortcuts
+import rgx.yuki.utils.YukiSystem
+import rgx.yuki.utils.YukiTarget
 
 /**
  * The values a list preference offers, their localized labels and how the list is presented.
@@ -250,7 +250,7 @@ private fun SettingsAppBarActions(
     val workingMode = settingsState.value.workingMode
     val showTerminal =
         workingMode.startsWith(YukiData.SU) || workingMode.startsWith(YukiData.SHIZUKU)
-    val isDeviceOwnerActive by HPolicy.isDeviceOwnerActiveState.collectAsState()
+    val isDeviceOwnerActive by YukiPolicy.isDeviceOwnerActiveState.collectAsState()
     val showRemoveOwner = !showTerminal && isDeviceOwnerActive
     if (showTerminal) {
         IconButton(onClick = showTerminalDialog) {
@@ -379,7 +379,7 @@ private fun rememberAutoFreezePreferenceStates(
     prefs.skipWhileCharging = rememberSettingState(settingsState, SettingsData::skipWhileCharging) { YukiSettings.skipWhileCharging = it }
     prefs.skipForegroundApp =
         rememberSettingState(settingsState, SettingsData::skipForegroundApp) { value ->
-            if (value && !HSystem.checkOpUsageStats(context)) {
+            if (value && !YukiSystem.checkOpUsageStats(context)) {
                 context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } else {
                 YukiSettings.skipForegroundApp = value
@@ -401,8 +401,8 @@ private fun rememberAutoFreezePreferenceStates(
     prefs.dynamicShortcutAction =
         rememberSettingState(settingsState, SettingsData::dynamicShortcutAction) { value ->
             YukiSettings.dynamicShortcutAction = value
-            HShortcuts.removeAllDynamicShortcuts()
-            HShortcuts.addDynamicShortcutAction(value)
+            YukiShortcuts.removeAllDynamicShortcuts()
+            YukiShortcuts.addDynamicShortcutAction(value)
         }
 }
 
@@ -732,8 +732,8 @@ private fun options(
 }
 
 private fun resetDynamicShortcuts() {
-    HShortcuts.removeAllDynamicShortcuts()
-    HShortcuts.addDynamicShortcutAction(YukiSettings.dynamicShortcutAction)
+    YukiShortcuts.removeAllDynamicShortcuts()
+    YukiShortcuts.addDynamicShortcutAction(YukiSettings.dynamicShortcutAction)
 }
 
 private fun iconPackName(
@@ -770,7 +770,7 @@ private fun rememberIconPackState(scope: CoroutineScope): Pair<MutableState<List
                             Intent(Intent.ACTION_MAIN)
                                 .addCategory("com.anddoes.launcher.THEME")
                                 .let {
-                                    if (HTarget.T) {
+                                    if (YukiTarget.T) {
                                         app.packageManager.queryIntentActivities(
                                             it,
                                             PackageManager.ResolveInfoFlags.of(0),
@@ -786,7 +786,7 @@ private fun rememberIconPackState(scope: CoroutineScope): Pair<MutableState<List
                         if (pack == YukiData.ACTION_NONE) {
                             app.getString(R.string.action_none)
                         } else {
-                            HPackages.getApplicationInfoOrNull(pack)?.loadLabel(app.packageManager)?.toString() ?: pack
+                            YukiPackages.getApplicationInfoOrNull(pack)?.loadLabel(app.packageManager)?.toString() ?: pack
                         }
                     }
                 withContext(Dispatchers.Main) {

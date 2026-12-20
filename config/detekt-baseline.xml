@@ -4,9 +4,9 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
     <ID>CyclomaticComplexMethod:AppsViewModel.kt$AppsViewModel$private suspend fun filterList( appList: List&lt;ApplicationInfo&gt;, query: String?, ): List&lt;ApplicationInfo&gt;</ID>
-    <ID>CyclomaticComplexMethod:HShortcuts.kt$HShortcuts$fun addDynamicShortcutAction(action: String)</ID>
+    <ID>CyclomaticComplexMethod:YukiShortcuts.kt$YukiShortcuts$fun addDynamicShortcutAction(action: String)</ID>
     <ID>LongMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
-    <ID>LongMethod:HShizuku.kt$HShizuku$fun setAppSuspended( packageName: String, suspended: Boolean, ): Boolean</ID>
+    <ID>LongMethod:YukiShizuku.kt$YukiShizuku$fun setAppSuspended( packageName: String, suspended: Boolean, ): Boolean</ID>
     <ID>MagicNumber:AppIconCache.kt$AppIconCache$100</ID>
     <ID>MagicNumber:AppIconCache.kt$AppIconCache$1024</ID>
     <ID>MagicNumber:AppIconCache.kt$AppIconCache$4</ID>
@@ -65,12 +65,12 @@
     <ID>MagicNumber:Color.kt$0xFFFFB4AB</ID>
     <ID>MagicNumber:Color.kt$0xFFFFDAD6</ID>
     <ID>MagicNumber:Color.kt$0xFFFFFFFF</ID>
-    <ID>MagicNumber:HIsland.kt$HIsland$100</ID>
-    <ID>MagicNumber:HIsland.kt$HIsland$5</ID>
-    <ID>MagicNumber:HPackages.kt$HPackages$8</ID>
-    <ID>MagicNumber:HPackages.kt$HPackages$8192</ID>
-    <ID>MagicNumber:HSystem.kt$HSystem$1000</ID>
-    <ID>MagicNumber:HSystem.kt$HSystem$60</ID>
+    <ID>MagicNumber:YukiIsland.kt$YukiIsland$100</ID>
+    <ID>MagicNumber:YukiIsland.kt$YukiIsland$5</ID>
+    <ID>MagicNumber:YukiPackages.kt$YukiPackages$8</ID>
+    <ID>MagicNumber:YukiPackages.kt$YukiPackages$8192</ID>
+    <ID>MagicNumber:YukiSystem.kt$YukiSystem$1000</ID>
+    <ID>MagicNumber:YukiSystem.kt$YukiSystem$60</ID>
     <ID>MagicNumber:LaunchAppHook.kt$LaunchAppHook$300</ID>
     <ID>MagicNumber:LaunchAppHook.kt$LaunchAppHook$6</ID>
     <ID>MagicNumber:LaunchAppHook.kt$LaunchAppHook$75</ID>
@@ -81,7 +81,7 @@
     <ID>ReturnCount:AppIconCache.kt$AppIconCache$@SuppressLint("NewApi") suspend fun getOrLoadBitmap( context: Context, info: ApplicationInfo, userId: Int, size: Int, ): Bitmap</ID>
     <ID>ReturnCount:AutoFreezeWorker.kt$AutoFreezeWorker$override fun doWork(): Result</ID>
     <ID>ReturnCount:FuzzySearch.kt$FuzzySearch$fun search( raw: String?, query: String?, ): Boolean</ID>
-    <ID>ReturnCount:HShizuku.kt$HShizuku$fun setAppSuspended( packageName: String, suspended: Boolean, ): Boolean</ID>
+    <ID>ReturnCount:YukiShizuku.kt$YukiShizuku$fun setAppSuspended( packageName: String, suspended: Boolean, ): Boolean</ID>
     <ID>ReturnCount:PinyinSearch.kt$PinyinSearch$fun searchPinyinAll( raw: String?, query: String?, ): Boolean</ID>
     <ID>ReturnCount:PinyinSearch.kt$PinyinSearch$private fun searchAllSpell( raw: String, pinyinAll: String, ): Boolean</ID>
     <ID>ReturnCount:PinyinSearch.kt$PinyinSearch$private fun searchCap( raw: String, pinyinCap: String, ): Boolean</ID>
@@ -90,9 +90,9 @@
     <ID>ThrowsCount:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
     <ID>TooGenericExceptionCaught:AppIconCache.kt$AppIconCache$e: Throwable</ID>
     <ID>TooManyFunctions:AppMetaCache.kt$AppMetaCache</ID>
-    <ID>TooManyFunctions:HPackages.kt$HPackages</ID>
-    <ID>TooManyFunctions:HShell.kt$HShell</ID>
-    <ID>TooManyFunctions:HShizuku.kt$HShizuku</ID>
+    <ID>TooManyFunctions:YukiPackages.kt$YukiPackages</ID>
+    <ID>TooManyFunctions:YukiShell.kt$YukiShell</ID>
+    <ID>TooManyFunctions:YukiShizuku.kt$YukiShizuku</ID>
     <ID>UseCheckOrError:ApiActivity.kt$ApiActivity$throw IllegalStateException("Tag unavailable:\n$it")</ID>
     <ID>UseRequire:ApiActivity.kt$ApiActivity$throw IllegalArgumentException("Unknown scheme:\n${uri?.scheme}")</ID>
   </CurrentIssues>

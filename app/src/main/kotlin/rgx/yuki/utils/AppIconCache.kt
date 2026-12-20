@@ -310,7 +310,7 @@ object AppIconCache : CoroutineScope {
                 if (bitmap != null) {
                     view.setImageBitmap(bitmap)
                 } else {
-                    view.setImageDrawable(if (HTarget.O) context.packageManager.defaultActivityIcon else null)
+                    view.setImageDrawable(if (YukiTarget.O) context.packageManager.defaultActivityIcon else null)
                 }
                 view.colorFilter = if (setColorFilter) cf else null
             }

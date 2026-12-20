@@ -55,10 +55,10 @@ import rgx.yuki.ui.icons.SelectAll
 import rgx.yuki.ui.main.MainViewModel
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.HFiles
-import rgx.yuki.utils.HPackages
-import rgx.yuki.utils.HPolicy
-import rgx.yuki.utils.HUI
+import rgx.yuki.utils.YukiFiles
+import rgx.yuki.utils.YukiPackages
+import rgx.yuki.utils.YukiPolicy
+import rgx.yuki.utils.YukiUI
 import java.io.FileInputStream
 
 @Composable
@@ -182,9 +182,9 @@ private fun AppsDialogs(
                         withContext(Dispatchers.IO) { AppManager.uninstallApp(target.pkg) }
                     if (success) {
                         model.updateAppList(true)
-                        HUI.showToast(R.string.msg_uninstalled, target.name)
+                        YukiUI.showToast(R.string.msg_uninstalled, target.name)
                     } else {
-                        HUI.showToast(
+                        YukiUI.showToast(
                             R.string.operation_failed,
                             error?.takeIf { it.isNotBlank() } ?: target.name,
                         )
@@ -231,7 +231,7 @@ private fun AppsModelObserver(
         if (ui.showEmptyToast) {
             ui.showEmptyToast = false
             if (empty) {
-                HUI.showToast(R.string.msg_no_apps_match)
+                YukiUI.showToast(R.string.msg_no_apps_match)
             }
         }
     }
@@ -257,9 +257,9 @@ private suspend fun exportApkToUri(
     pkg: String,
 ) {
     val applicationInfo =
-        withContext(Dispatchers.IO) { HPackages.getApplicationInfoOrNull(pkg) }
+        withContext(Dispatchers.IO) { YukiPackages.getApplicationInfoOrNull(pkg) }
             ?: run {
-                HUI.showToast(R.string.operation_failed, pkg)
+                YukiUI.showToast(R.string.operation_failed, pkg)
                 return
             }
     runCatching {
@@ -267,14 +267,14 @@ private suspend fun exportApkToUri(
             FileInputStream(applicationInfo.sourceDir).use { source ->
                 context.contentResolver.openOutputStream(uri, "rwt").use { target ->
                     if (target == null) return@withContext
-                    HFiles.copy(source, target)
+                    YukiFiles.copy(source, target)
                 }
             }
         }
     }.onSuccess {
-        HUI.showToast(R.string.msg_extract_apk, uri.toString())
+        YukiUI.showToast(R.string.msg_extract_apk, uri.toString())
     }.onFailure {
-        HUI.showToast(R.string.operation_failed, it.localizedMessage ?: "Unknown", true)
+        YukiUI.showToast(R.string.operation_failed, it.localizedMessage ?: "Unknown", true)
     }
 }
 
@@ -297,12 +297,12 @@ private fun rememberAppsActions(
             handleAppAction(env, info, action)
         },
         onCopyText = { text ->
-            HUI.copyText(text)
-            HUI.showToast(R.string.msg_text_copied, text)
+            YukiUI.copyText(text)
+            YukiUI.showToast(R.string.msg_text_copied, text)
         },
         onExtractApk = { info ->
             val pkg = info.packageName
-            val fileName = HPackages.getUnhiddenPackageInfoOrNull(pkg)?.exportFileName ?: pkg
+            val fileName = YukiPackages.getUnhiddenPackageInfoOrNull(pkg)?.exportFileName ?: pkg
             onLaunchExportApk(pkg, fileName)
         },
     )
@@ -317,9 +317,9 @@ private fun handleAppAction(
     val pkg = info.packageName
     when (action) {
         AppAction.DETAILS -> {
-            HUI.startActivity(
+            YukiUI.startActivity(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                HPackages.packageUri(pkg),
+                YukiPackages.packageUri(pkg),
             )
         }
 
@@ -331,9 +331,9 @@ private fun handleAppAction(
             env.scope.launch {
                 val success = withContext(Dispatchers.IO) { AppManager.forceStopApp(pkg) }
                 if (success) {
-                    HUI.showToast(R.string.msg_force_stopped, name)
+                    YukiUI.showToast(R.string.msg_force_stopped, name)
                 } else {
-                    HUI.showToast(R.string.operation_failed, name)
+                    YukiUI.showToast(R.string.operation_failed, name)
                 }
             }
         }
@@ -343,9 +343,9 @@ private fun handleAppAction(
                 val (success, error) = withContext(Dispatchers.IO) { AppManager.reinstallApp(pkg) }
                 if (success) {
                     env.model.updateAppList(true)
-                    HUI.showToast(R.string.msg_reinstalled, name)
+                    YukiUI.showToast(R.string.msg_reinstalled, name)
                 } else {
-                    HUI.showToast(R.string.operation_failed, error?.takeIf { it.isNotBlank() } ?: name)
+                    YukiUI.showToast(R.string.operation_failed, error?.takeIf { it.isNotBlank() } ?: name)
                 }
             }
         }
@@ -376,22 +376,22 @@ private fun uninstallApp(
     onShowUninstallDialog: (String, String) -> Unit,
 ) {
     when {
-        HPackages.isAppUninstalled(pkg) -> {
-            HUI.showToast(R.string.app_not_installed)
+        YukiPackages.isAppUninstalled(pkg) -> {
+            YukiUI.showToast(R.string.app_not_installed)
         }
 
         pkg == app.packageName -> {
             when {
-                HPolicy.isDeviceOwnerActive -> {
+                YukiPolicy.isDeviceOwnerActive -> {
                     mainViewModel.ownerRemoveDialog()
                 }
 
-                HPolicy.isProfileOwner -> {
-                    HPolicy.removeProfileOwner()
+                YukiPolicy.isProfileOwner -> {
+                    YukiPolicy.removeProfileOwner()
                 }
 
-                HPolicy.isAdminActive -> {
-                    HPolicy.removeActiveAdmin()
+                YukiPolicy.isAdminActive -> {
+                    YukiPolicy.removeActiveAdmin()
                 }
 
                 else -> {

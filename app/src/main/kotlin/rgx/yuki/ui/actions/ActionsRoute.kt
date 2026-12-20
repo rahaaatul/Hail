@@ -17,9 +17,9 @@ import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.ActionExecutor
 import rgx.yuki.utils.ActionsRepository
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.HShortcuts
-import rgx.yuki.utils.HUI
 import rgx.yuki.utils.LaunchAction
+import rgx.yuki.utils.YukiShortcuts
+import rgx.yuki.utils.YukiUI
 
 @Composable
 fun ActionsRoute() {
@@ -44,7 +44,7 @@ fun ActionsRoute() {
             ActionExecutor
                 .prepare(action)
                 .onSuccess { context.startActivity(it) }
-                .onFailure { HUI.showToast(it.message ?: context.getString(R.string.action_unavailable), true) }
+                .onFailure { YukiUI.showToast(it.message ?: context.getString(R.string.action_unavailable), true) }
         }
     }
 
@@ -109,7 +109,7 @@ fun ActionsRoute() {
                         loadActions()
                     }
                 },
-                onCreateShortcut = { action -> HShortcuts.addActionShortcut(action) },
+                onCreateShortcut = { action -> YukiShortcuts.addActionShortcut(action) },
                 onSaveAction = { existingId, launchPackage, unfreezePackages ->
                     scope.launch {
                         val saved =
@@ -120,7 +120,7 @@ fun ActionsRoute() {
                                 launchPackage,
                                 unfreezePackages,
                             )
-                        HShortcuts.updateActionShortcut(saved)
+                        YukiShortcuts.updateActionShortcut(saved)
                         clearDraft()
                         loadActions()
                     }

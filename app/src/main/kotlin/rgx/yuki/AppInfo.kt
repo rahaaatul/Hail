@@ -2,7 +2,7 @@ package rgx.yuki
 
 import android.content.pm.ApplicationInfo
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.HPackages
+import rgx.yuki.utils.YukiPackages
 
 class AppInfo(
     val packageName: String,
@@ -35,9 +35,9 @@ class AppInfo(
                 }
     }
 
-    val applicationInfo: ApplicationInfo? get() = HPackages.getApplicationInfoOrNull(packageName)
+    val applicationInfo: ApplicationInfo? get() = YukiPackages.getApplicationInfoOrNull(packageName)
     val name get() = AppMetaCache.displayName(packageName)
-    val isInstalled get() = HPackages.isInstalled(packageName)
+    val isInstalled get() = YukiPackages.isInstalled(packageName)
     val state get() = AppMetaCache.get(packageName)?.state ?: State.UNKNOWN
 
     override fun equals(other: Any?): Boolean = other is AppInfo && other.packageName == packageName

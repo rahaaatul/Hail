@@ -23,9 +23,9 @@ import rgx.yuki.YukiApi
 import rgx.yuki.YukiData
 import rgx.yuki.utils.AppIconCache
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.HPolicy
-import rgx.yuki.utils.HShortcuts
-import rgx.yuki.utils.HUI
+import rgx.yuki.utils.YukiPolicy
+import rgx.yuki.utils.YukiShortcuts
+import rgx.yuki.utils.YukiUI
 
 private const val PIN_FREEZE_TAG = 0
 private const val PIN_UNFREEZE_TAG = 1
@@ -45,7 +45,7 @@ internal fun SettingsDialogs(
         DeviceOwnerDialog(
             onDismiss = { state.showDeviceOwnerDialog = false },
             onCopyCommand = {
-                HUI.copyText(HPolicy.ADB_COMMAND)
+                YukiUI.copyText(YukiPolicy.ADB_COMMAND)
                 state.showDeviceOwnerDialog = false
             },
         )
@@ -94,7 +94,7 @@ private fun TerminalDialogs(
             msg = msg,
             onDismiss = { state.terminalResult = null },
             onCopy = {
-                msg?.let { HUI.copyText(it) }
+                msg?.let { YukiUI.copyText(it) }
                 state.terminalResult = null
             },
         )
@@ -144,7 +144,7 @@ private fun DeviceOwnerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.title_set_owner)) },
-        text = { Text(text = stringResource(R.string.msg_set_owner, HPolicy.ADB_COMMAND)) },
+        text = { Text(text = stringResource(R.string.msg_set_owner, YukiPolicy.ADB_COMMAND)) },
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(text = stringResource(android.R.string.ok))
@@ -353,7 +353,7 @@ private fun addPinShortcut(
     @StringRes labelRes: Int,
     intent: Intent,
 ) {
-    HShortcuts.addPinShortcut(
+    YukiShortcuts.addPinShortcut(
         ContextCompat.getDrawable(context, iconRes)!!,
         action,
         context.getString(labelRes),
@@ -367,7 +367,7 @@ private fun addTagShortcut(
     tag: String,
     iconRes: Int,
 ) {
-    HShortcuts.addPinShortcut(
+    YukiShortcuts.addPinShortcut(
         ContextCompat.getDrawable(context, iconRes)!!,
         action + tag,
         tag,

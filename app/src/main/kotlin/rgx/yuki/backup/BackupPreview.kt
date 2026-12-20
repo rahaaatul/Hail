@@ -4,10 +4,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import rgx.yuki.utils.ACTIONS_ENTRY
 import rgx.yuki.utils.APPS_ENTRY
-import rgx.yuki.utils.HLog
 import rgx.yuki.utils.SETTINGS_ENTRY
 import rgx.yuki.utils.TAGS_ENTRY
 import rgx.yuki.utils.WHITELIST_ENTRY
+import rgx.yuki.utils.YukiLog
 import java.io.File
 import java.io.IOException
 import java.nio.charset.StandardCharsets
@@ -205,7 +205,7 @@ private fun countSettingsItems(bytes: ByteArray): Int =
             ).count { it }
         }
     } catch (e: IOException) {
-        HLog.e(e)
+        YukiLog.e(e)
         0
     }
 

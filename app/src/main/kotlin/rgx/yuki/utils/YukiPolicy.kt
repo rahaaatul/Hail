@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.receiver.DeviceAdminReceiver
 
-object HPolicy {
+object YukiPolicy {
     private val dpm = app.getSystemService<DevicePolicyManager>()!!
     private val admin = ComponentName(app, DeviceAdminReceiver::class.java)
     private val DPM_COMMAND = "dpm set-device-owner ${admin.flattenToShortString()}"
@@ -37,7 +37,7 @@ object HPolicy {
         packageName: String,
         suspended: Boolean,
     ): Boolean =
-        isDeviceOwnerActive && HTarget.N &&
+        isDeviceOwnerActive && YukiTarget.N &&
             dpm
                 .setPackagesSuspended(
                     admin,
@@ -67,7 +67,7 @@ object HPolicy {
         }
 
     fun enableBackupService() {
-        if (isDeviceOwnerActive && HTarget.O && !dpm.isBackupServiceEnabled(admin)) {
+        if (isDeviceOwnerActive && YukiTarget.O && !dpm.isBackupServiceEnabled(admin)) {
             dpm.setBackupServiceEnabled(
                 admin,
                 true,
@@ -76,7 +76,7 @@ object HPolicy {
     }
 
     fun setOrganizationName(name: String? = null) {
-        if (isDeviceOwnerActive && HTarget.O) dpm.setOrganizationName(admin, name)
+        if (isDeviceOwnerActive && YukiTarget.O) dpm.setOrganizationName(admin, name)
     }
 
     fun removeActiveAdmin() {

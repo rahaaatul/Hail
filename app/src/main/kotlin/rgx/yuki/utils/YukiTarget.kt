@@ -3,7 +3,7 @@ package rgx.yuki.utils
 import android.os.Build
 import androidx.annotation.ChecksSdkIntAtLeast
 
-object HTarget {
+object YukiTarget {
     @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.N)
     val N = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
 
