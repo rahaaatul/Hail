@@ -99,7 +99,7 @@ class HomeViewModel : ViewModel() {
                 else -> HailData.tags.firstOrNull { it.first == inputs.tag }?.second ?: -1
             }
         val query = inputs.query.trim()
-        val filtered = HomeSectionBuilder.filterHomeApps(HailData.checkedList, tagId, query)
+        val filtered = HomeSectionBuilder.filterHomeApps(HailData.checkedList, tagId, query, settings)
         return HomeUiState(
             sections = HomeSectionBuilder.buildSections(filtered, settings),
             selection = inputs.selection,

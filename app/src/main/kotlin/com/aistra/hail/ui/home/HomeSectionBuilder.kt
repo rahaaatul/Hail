@@ -3,7 +3,6 @@ package com.aistra.hail.ui.home
 import android.content.pm.ApplicationInfo
 import com.aistra.hail.app.AppInfo
 import com.aistra.hail.app.HailData
-import com.aistra.hail.app.HailSettings
 import com.aistra.hail.app.SettingsData
 import com.aistra.hail.ui.apps.StatusFilter
 import com.aistra.hail.ui.apps.matchesStatusFilter
@@ -183,15 +182,16 @@ internal object HomeSectionBuilder {
         apps: List<AppInfo>,
         tagId: Int?,
         query: String,
+        settings: SettingsData = SettingsData(),
     ): List<AppInfo> {
         val statusFilter =
             StatusFilter(
-                enabled = HailSettings.filterEnabledApps,
-                disabled = HailSettings.filterDisabledApps,
-                suspended = HailSettings.filterSuspendedApps,
-                hidden = HailSettings.filterHiddenApps,
-                stopped = HailSettings.filterStoppedApps,
-                uninstalled = HailSettings.filterUninstalledApps,
+                enabled = settings.filterEnabledApps,
+                disabled = settings.filterDisabledApps,
+                suspended = settings.filterSuspendedApps,
+                hidden = settings.filterHiddenApps,
+                stopped = settings.filterStoppedApps,
+                uninstalled = settings.filterUninstalledApps,
             )
         return apps.filter { app ->
             val tagOk = tagId == null || app.tagIdList.contains(tagId)
@@ -204,8 +204,8 @@ internal object HomeSectionBuilder {
                 metadata?.isSystemApp
                     ?: ((app.applicationInfo?.flags ?: 0) and ApplicationInfo.FLAG_SYSTEM == ApplicationInfo.FLAG_SYSTEM)
             val typeOk =
-                (HailSettings.filterUserApps && !isSystemApp) ||
-                    (HailSettings.filterSystemApps && isSystemApp)
+                (settings.filterUserApps && !isSystemApp) ||
+                    (settings.filterSystemApps && isSystemApp)
             val statusOk =
                 matchesStatusFilter(app.state, metadata?.enabled, isSystemApp, statusFilter)
             tagOk && queryOk && typeOk && statusOk
