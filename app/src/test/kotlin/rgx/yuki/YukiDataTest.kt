@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 import rgx.yuki.YukiApp
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.AppMetadataDatabase
+import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.SettingsDataStore
 import java.util.concurrent.CopyOnWriteArrayList
 

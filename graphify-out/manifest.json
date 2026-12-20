@@ -990,9 +990,9 @@
     "semantic_hash": "86df52270f524fc9eca577b0309c12e0"
   },
   "app/src/main/kotlin/rgx/yuki/ui/licenses/LicensesScreen.kt": {
-    "mtime": 1797799633.194786,
-    "seen": 1797799655.8238251,
-    "ast_hash": "0d7a3fdddd8f1ae806f0d7a97be66e45",
+    "mtime": 1797800472.616318,
+    "seen": 1797800550.2301693,
+    "ast_hash": "b9d50c904cdddc338642fdb6383d244e",
     "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/main/MainActivity.kt": {
