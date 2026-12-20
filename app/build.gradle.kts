@@ -19,7 +19,7 @@ android {
         commandLine = "git log -1 --pretty=%s".split(" ")
     }.standardOutput.asText.get().trim()
 
-    namespace = "com.aistra.hail"
+    namespace = "rgx.yuki"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -33,7 +33,7 @@ android {
         ?.toInt()
 
     defaultConfig {
-        applicationId = "com.aistra.hail"
+        applicationId = "rgx.yuki"
         minSdk = 24
         targetSdk = 36
         versionCode = versionCodeFromProperties ?: 43

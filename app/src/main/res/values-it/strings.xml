@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">Freezedom!</string>
     <string name="title_home">Home</string>
     <string name="title_apps">Applicazioni</string>
@@ -169,7 +169,7 @@
     <string name="state_hidden">Hidden</string>
     <string name="state_suspended">Suspended</string>
     <string name="state_uninstalled">Uninstalled</string>
-    <string name="summary_background_activity">Allow auto-freeze to continue when Hail is not open</string>
+    <string name="summary_background_activity">Allow auto-freeze to continue when Yuki is not open</string>
     <string name="summary_rebuild_cache">Remove cached app data and rebuild it in the background</string>
     <string name="title_actions">Actions</string>
     <string name="title_cache">Cache</string>

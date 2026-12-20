@@ -12,9 +12,9 @@
         <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
     </style>
 
-    <style name="Theme.Hail" parent="Theme.Base"/>
+    <style name="Theme.Yuki" parent="Theme.Base"/>
 
-    <style name="Theme.Hail.Translucent">
+    <style name="Theme.Yuki.Translucent">
         <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:windowAnimationStyle">@null</item>
         <item name="android:windowBackground">@android:color/transparent</item>

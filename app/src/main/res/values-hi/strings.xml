@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">जमाव-मुक्ति!</string>
     <string name="title_home">मुख्य पृष्ठ</string>
     <string name="title_apps">ऐप्स</string>
@@ -129,7 +129,7 @@
     <string name="msg_freeze">फ्रीज़ किया: %s</string>
     <string name="msg_guide">ऐप्स फ्रीज़ करने से पहले, सेटिंग्स में वर्किंग मोड चुनें।</string>
     <string name="msg_imported">आयातित: %s</string>
-    <string name="msg_remove_owner">यदि Hail को डिवाइस ओनर से हटाया जाता है, तो हटाने के बाद ऐप्स पुनर्व्यवस्थित करने में कठिनाई हो सकती है।
+    <string name="msg_remove_owner">यदि Yuki को डिवाइस ओनर से हटाया जाता है, तो हटाने के बाद ऐप्स पुनर्व्यवस्थित करने में कठिनाई हो सकती है।
 \nफ्रीज़ ऐप्स हटाने के बाद भी फ्रीज़ रहेंगे, कृपया सुनिश्चित करें कि आपने महत्वपूर्ण ऐप्स अनफ्रीज़ कर दिए हैं।</string>
     <string name="msg_selected">चयनित: %s</string>
     <string name="msg_set_owner">adb से कमांड जारी करें:
@@ -156,7 +156,7 @@
     <string name="state_hidden">छिपा हुआ</string>
     <string name="state_suspended">निलंबित</string>
     <string name="state_uninstalled">अनइंस्टॉल</string>
-    <string name="summary_background_activity">Hail खुला न होने पर ऑटो-फ्रीज़ जारी रखने की अनुमति दें</string>
+    <string name="summary_background_activity">Yuki खुला न होने पर ऑटो-फ्रीज़ जारी रखने की अनुमति दें</string>
     <string name="summary_rebuild_cache">कैश ऐप डेटा हटाएँ और बैकग्राउंड में पुनर्निर्माण करें</string>
     <string name="synthesize_adaptive_icons">अडैप्टिव आइकन संश्लेषित करें</string>
     <string name="tag">टैग</string>

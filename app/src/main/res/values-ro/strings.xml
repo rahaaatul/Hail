@@ -63,7 +63,7 @@
     <string name="action_unpin">Anulează fixarea</string>
     <string name="activity_not_found">Activitatea de lansare nu a fost găsită</string>
     <string name="allow_background_activity">Permite activitate în fundal</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_not_installed">Aplicația nu este instalată</string>
     <string name="app_slogan">Freezedom!</string>
     <string name="app_theme">Tema aplicației</string>
@@ -124,7 +124,7 @@
     <string name="msg_freeze">Înghețate: %s</string>
     <string name="msg_guide">Înainte de a îngheța aplicațiile, selectați un mod de funcționare în setări.</string>
     <string name="msg_imported">Importate: %s</string>
-    <string name="msg_remove_owner">Dacă Hail este eliminat ca proprietar al dispozitivului, pot apărea dificultăți la reorganizarea aplicațiilor după eliminarea Hail.
+    <string name="msg_remove_owner">Dacă Yuki este eliminat ca proprietar al dispozitivului, pot apărea dificultăți la reorganizarea aplicațiilor după eliminarea Yuki.
 \nAplicațiile înghețate vor rămâne înghețate după eliminare; asigurați-vă că ați dezghețat aplicațiile importante.</string>
     <string name="msg_selected">Selectate: %s</string>
     <string name="msg_set_owner">Executați comanda din adb:\n%s</string>
@@ -150,7 +150,7 @@
     <string name="state_hidden">Ascunsă</string>
     <string name="state_suspended">Suspendată</string>
     <string name="state_uninstalled">Dezinstalată</string>
-    <string name="summary_background_activity">Permite înghețării automate să continue când Hail nu este deschis</string>
+    <string name="summary_background_activity">Permite înghețării automate să continue când Yuki nu este deschis</string>
     <string name="summary_rebuild_cache">Elimină datele cache ale aplicațiilor și le reconstruiește în fundal</string>
     <string name="synthesize_adaptive_icons">Sintetizează pictograme adaptive</string>
     <string name="tag">Etichetă</string>

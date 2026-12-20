@@ -13,7 +13,7 @@
     <string name="action_donate">Doner</string>
     <string name="action_github">GitHub</string>
     <string name="action_licenses">Lisenser</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="action_tag_remove">Fjern etikett</string>
     <string name="title_apps">Programmer</string>
     <string name="title_about">Om</string>
@@ -115,7 +115,7 @@
     <string name="action_import_frozen">Importer fryst program</string>
     <string name="skip_notifying_app">Hopp over varselsprogram</string>
     <string name="msg_guide">Sett et arbeidsmodus i innstillingene før frysing av programmer.</string>
-    <string name="msg_remove_owner">Hvis Hail fjernes som enhetseier, kan det være vanskelig å organisere apper på nytt etter avinstallering og reinstallering.
+    <string name="msg_remove_owner">Hvis Yuki fjernes som enhetseier, kan det være vanskelig å organisere apper på nytt etter avinstallering og reinstallering.
 \nFryste programmer forblir fryste etter fjerning. Forsikre deg om at viktige programmer er tint.</string>
     <string name="action_select_all">Velg alt</string>
     <string name="mode_dhizuku_hide">Dhizuku — skjul</string>
@@ -165,7 +165,7 @@
     <string name="state_hidden">Skjult</string>
     <string name="state_suspended">Hviler</string>
     <string name="state_uninstalled">Avinstallert</string>
-    <string name="summary_background_activity">Tillat autofrysing å fortsette når Hail ikke er åpen</string>
+    <string name="summary_background_activity">Tillat autofrysing å fortsette når Yuki ikke er åpen</string>
     <string name="summary_rebuild_cache">Fjern hurtiglagret programdata og bygg den opp igjen i bakgrunnen</string>
     <string name="tag">Etikett</string>
     <string name="theme_dark">Mørk</string>

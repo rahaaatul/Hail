@@ -4,7 +4,7 @@
     <string name="label_default">기본</string>
     <string name="label_version">버전</string>
     <string name="action_translate">번역 참여하기</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">Freezedom!</string>
     <string name="title_home">홈</string>
     <string name="title_apps">앱</string>
@@ -90,7 +90,7 @@
     <string name="app_theme">앱 테마</string>
     <string name="tap_to_select">여러 개 선택</string>
     <string name="sort_name">앱 이름 순</string>
-    <string name="msg_remove_owner">Hail이 기기 관리자 권한을 해제하면 앱 제거 후 앱 재설치시 재정리하는 데 어려움이 있을 수 있습니다.\n동결된 앱은 제거 후에도 동결된 상태로 유지되므로 중요한 앱은 동결을 해제했는지 확인하세요.</string>
+    <string name="msg_remove_owner">Yuki이 기기 관리자 권한을 해제하면 앱 제거 후 앱 재설치시 재정리하는 데 어려움이 있을 수 있습니다.\n동결된 앱은 제거 후에도 동결된 상태로 유지되므로 중요한 앱은 동결을 해제했는지 확인하세요.</string>
     <string name="filter_user_apps">사용자 앱</string>
     <string name="action_reinstall">재설치</string>
     <string name="activity_not_found">실행 액티비티가 없습니다.</string>
@@ -168,7 +168,7 @@
     <string name="msg_confirm_rebuild_cache">메타데이터와 아이콘을 지우고 설치된 모든 앱을 다시 로드합니다. 계속하시겠습니까?</string>
     <string name="no_items_to_select">선택할 항목 없음</string>
     <string name="save">저장</string>
-    <string name="summary_background_activity">Hail이 열려 있지 않을 때 자동 동결이 계속 실행되도록 허용</string>
+    <string name="summary_background_activity">Yuki이 열려 있지 않을 때 자동 동결이 계속 실행되도록 허용</string>
     <string name="summary_rebuild_cache">캐시된 앱 데이터를 제거하고 백그라운드에서 다시 빌드</string>
     <string name="title_actions">작업</string>
     <string name="title_cache">캐시</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">Freezedom!</string>
     <string name="title_home">Home</string>
     <string name="title_apps">Apps</string>
@@ -32,7 +32,7 @@
     <string name="summary_rebuild_cache">Remove cached app data and rebuild it in the background</string>
     <string name="msg_confirm_rebuild_cache">This clears metadata and icons, then reloads every installed app. Continue?</string>
     <string name="allow_background_activity">Allow background activity</string>
-    <string name="summary_background_activity">Allow auto-freeze to continue when Hail is not open</string>
+    <string name="summary_background_activity">Allow auto-freeze to continue when Yuki is not open</string>
     <string name="title_about">About</string>
     <string name="label_default">Default</string>
     <string name="label_version">Version</string>
@@ -86,7 +86,7 @@
     <string name="title_set_owner">Set Device Owner</string>
     <string name="msg_set_owner">Issue the command from adb:\n%s</string>
     <string name="title_remove_owner">Remove Device Owner</string>
-    <string name="msg_remove_owner">If Hail is removed as the device owner, there may be difficulties reorganizing Apps after Hail removal.
+    <string name="msg_remove_owner">If Yuki is removed as the device owner, there may be difficulties reorganizing Apps after Yuki removal.
 \nFrozen apps will remain frozen after removal, please make sure you have unfrozen the important apps.</string>
     <string name="tap_to_select">Tap to multiselect</string>
     <string name="no_items_to_select">No items to select</string>

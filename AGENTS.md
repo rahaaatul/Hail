@@ -37,13 +37,13 @@
 - `version` in `gradle.properties` is the release name, rewritten by `.github/scripts/prepare-release.sh`.
 - Room `AppMetadataDatabase` v8, `exportSchema = false`, no destructive fallback: bump and add a `Migration` in `AppMetaCache.kt`.
 - `settings.proto`: new fields `optional` with fresh tags; never reuse/remove tags.
-- Debug applicationId `com.aistra.hail.debug`, version suffix `-g<commit>`.
+- Debug applicationId `rgx.yuki.debug`, version suffix `-g<commit>`.
 - `noCompress += "dex"` required for privileged install.
 - Release signing reads `signing.properties`; fallback debug keystore.
 
 ## Patterns
 
-- Tests in `app/src/test/kotlin/<same package>`; `HailApp.setAppForTest(...)`; `unmockkAll()` in `@After`.
+- Tests in `app/src/test/kotlin/<same package>`; `YukiApp.setAppForTest(...)`; `unmockkAll()` in `@After`.
 
 ## graphify
 

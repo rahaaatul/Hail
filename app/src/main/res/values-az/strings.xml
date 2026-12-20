@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">Mütləq Azadlıq!</string>
     <string name="title_home">Ev</string>
     <string name="title_apps">Tətbiqlər</string>
@@ -129,7 +129,7 @@
     <string name="msg_freeze">Donduruldu: %s</string>
     <string name="msg_guide">Tətbiqləri dondurmadan əvvəl tənzimləmələrdə iş rejimini seçin.</string>
     <string name="msg_imported">İdxal edildi: %s</string>
-    <string name="msg_remove_owner">Hail cihaz sahibi kimi silinərsə, silindikdən sonra tətbiqləri yenidən təşkil etməkdə çətinliklər ola bilər.
+    <string name="msg_remove_owner">Yuki cihaz sahibi kimi silinərsə, silindikdən sonra tətbiqləri yenidən təşkil etməkdə çətinliklər ola bilər.
 
 Dondurulmuş tətbiqlər silindikdən sonra dondurulmuş qalacaq, vacib tətbiqlərin dondurmasını çıxardığınızdan əmin olun.</string>
     <string name="msg_selected">Seçildi: %s</string>
@@ -157,7 +157,7 @@ Dondurulmuş tətbiqlər silindikdən sonra dondurulmuş qalacaq, vacib tətbiql
     <string name="state_hidden">Gizli</string>
     <string name="state_suspended">Dayandırılıb</string>
     <string name="state_uninstalled">Silinib</string>
-    <string name="summary_background_activity">Hail açıq olmadıqda avtomatik dondurmanın davam etməsinə icazə ver</string>
+    <string name="summary_background_activity">Yuki açıq olmadıqda avtomatik dondurmanın davam etməsinə icazə ver</string>
     <string name="summary_rebuild_cache">Keşlənmiş tətbiq məlumatlarını sil və fon rejimində yenidən qur</string>
     <string name="synthesize_adaptive_icons">Adaptiv ikonları sintez et</string>
     <string name="tag">Etiket</string>

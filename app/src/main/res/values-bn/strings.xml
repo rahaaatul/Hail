@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">ফ্রিজেই মুক্তি!</string>
     <string name="title_home">হোম</string>
     <string name="title_apps">অ্যাপস</string>
@@ -131,7 +131,7 @@
     <string name="msg_freeze">ফ্রিজ করা হয়েছে: %s</string>
     <string name="msg_guide">অ্যাপ ফ্রিজ করার আগে সেটিংসে একটি কাজের ধরণ নির্বাচন করুন।</string>
     <string name="msg_imported">ইম্পোর্ট করা হয়েছে: %s</string>
-    <string name="msg_remove_owner">Hail ডিভাইস মালিক হিসেবে সরানো হলে অ্যাপ পুনর্বিন্যাসে সমস্যা হতে পারে।
+    <string name="msg_remove_owner">Yuki ডিভাইস মালিক হিসেবে সরানো হলে অ্যাপ পুনর্বিন্যাসে সমস্যা হতে পারে।
 \nসরানোর পর ফ্রিজ করা অ্যাপগুলো ফ্রিজ থাকবে, গুরুত্বপূর্ণ অ্যাপগুলো আনফ্রিজ করে নিন।</string>
     <string name="msg_selected">নির্বাচিত: %s</string>
     <string name="msg_set_owner">adb থেকে কমান্ড দিন:\n%s</string>
@@ -156,7 +156,7 @@
     <string name="state_hidden">লুকানো</string>
     <string name="state_suspended">স্থগিত</string>
     <string name="state_uninstalled">আনইন্সটল করা</string>
-    <string name="summary_background_activity">Hail খোলা না থাকলেও অটো-ফ্রিজ চলতে দিন</string>
+    <string name="summary_background_activity">Yuki খোলা না থাকলেও অটো-ফ্রিজ চলতে দিন</string>
     <string name="summary_rebuild_cache">ক্যাশ করা অ্যাপ ডেটা মুছে ব্যাকগ্রাউন্ডে পুনর্নির্মাণ করুন</string>
     <string name="synthesize_adaptive_icons">অ্যাডাপ্টিভ আইকন তৈরি করুন</string>
     <string name="tag">ট্যাগ</string>

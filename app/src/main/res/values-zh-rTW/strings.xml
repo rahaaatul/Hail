@@ -169,7 +169,7 @@
     <string name="msg_confirm_rebuild_cache">這會清除中繼資料與圖示，然後重新載入每個已安裝的應用程式。繼續嗎?</string>
     <string name="no_items_to_select">沒有可選擇的項目</string>
     <string name="save">儲存</string>
-    <string name="summary_background_activity">允許自動凍結在 Hail 未開啟時繼續運行</string>
+    <string name="summary_background_activity">允許自動凍結在 Yuki 未開啟時繼續運行</string>
     <string name="summary_rebuild_cache">移除應用程式快取資料並在背景重建</string>
     <string name="title_actions">動作</string>
     <string name="title_cache">快取</string>
