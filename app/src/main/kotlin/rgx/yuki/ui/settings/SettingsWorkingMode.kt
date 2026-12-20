@@ -20,7 +20,6 @@ import rgx.yuki.utils.IslandPolicy
 import rgx.yuki.utils.Log
 import rgx.yuki.utils.Packages
 import rgx.yuki.utils.ShellPolicy
-import rgx.yuki.utils.ShizukuPolicy
 import rgx.yuki.utils.Target
 import rgx.yuki.utils.UI
 import rikka.shizuku.Shizuku
@@ -110,15 +109,15 @@ private fun handleShizukuMode(
 ): Boolean =
     runCatching {
         when {
-            ShizukuPolicy.isPreV11() -> {
+            Shizuku.isPreV11() -> {
                 error("unsupported shizuku version")
             }
 
-            ShizukuPolicy.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> {
+            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> {
                 true
             }
 
-            ShizukuPolicy.shouldShowRequestPermissionRationale() -> {
+            Shizuku.shouldShowRequestPermissionRationale() -> {
                 UI.showToast(R.string.permission_denied)
                 false
             }
@@ -129,14 +128,14 @@ private fun handleShizukuMode(
                         callbackFlow {
                             val shizukuRequestCode = 0
                             val listener =
-                                ShizukuPolicy.OnRequestPermissionResultListener { requestCode, grantResult ->
+                                Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
                                     if (requestCode != shizukuRequestCode) return@OnRequestPermissionResultListener
                                     trySendBlocking(grantResult == PackageManager.PERMISSION_GRANTED)
                                 }
-                            ShizukuPolicy.addRequestPermissionResultListener(listener)
-                            ShizukuPolicy.requestPermission(shizukuRequestCode)
+                            Shizuku.addRequestPermissionResultListener(listener)
+                            Shizuku.requestPermission(shizukuRequestCode)
                             awaitClose {
-                                ShizukuPolicy.removeRequestPermissionResultListener(listener)
+                                Shizuku.removeRequestPermissionResultListener(listener)
                             }
                         }.first()
                     if (result) rememberState.value = mode

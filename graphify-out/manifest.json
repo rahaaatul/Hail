@@ -180,10 +180,10 @@
     "semantic_hash": "4aebaa56f69d3a6fa100d142c457c2ea"
   },
   "app/src/main/kotlin/rgx/yuki/YukiApp.kt": {
-    "mtime": 1797784268.229743,
-    "seen": 1797787902.2199914,
-    "ast_hash": "4f381a21a2cb2be10b93f0656eedf8a2",
-    "semantic_hash": "4f381a21a2cb2be10b93f0656eedf8a2"
+    "mtime": 1797797839.3679194,
+    "seen": 1797798234.1756814,
+    "ast_hash": "a12d4f48562848de1803c775aa17725a",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/YukiAppInfo.kt": {
     "mtime": 1797784199.2930403,
@@ -192,10 +192,10 @@
     "semantic_hash": "4f7b7408003b3f6b3d9447b368fd7542"
   },
   "app/src/main/kotlin/rgx/yuki/YukiAppManager.kt": {
-    "mtime": 1797784218.666648,
-    "seen": 1797787902.2199993,
-    "ast_hash": "02b5da048dad3fe5413f2f1193c28e9f",
-    "semantic_hash": "02b5da048dad3fe5413f2f1193c28e9f"
+    "mtime": 1797798184.73972,
+    "seen": 1797798234.1756868,
+    "ast_hash": "9a185a7ebbb9728c80e6ccd91aaf042c",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/YukiData.kt": {
     "mtime": 1797784199.2945745,
@@ -210,16 +210,16 @@
     "semantic_hash": "dea64a0da89bc2f511dc5a8ff80908da"
   },
   "app/src/main/kotlin/rgx/yuki/YukiFrozenDispatch.kt": {
-    "mtime": 1797784199.325399,
-    "seen": 1797787902.2200115,
-    "ast_hash": "bc61e96f35caf7449dcc238826b26218",
-    "semantic_hash": "bc61e96f35caf7449dcc238826b26218"
+    "mtime": 1797798184.921716,
+    "seen": 1797798234.1756938,
+    "ast_hash": "f33f968d2017d70eb466964f45dc8630",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/YukiSettings.kt": {
-    "mtime": 1797784215.8077002,
-    "seen": 1797787902.2200153,
-    "ast_hash": "380e09314c5328fcdb45de7d5c3d0a89",
-    "semantic_hash": "380e09314c5328fcdb45de7d5c3d0a89"
+    "mtime": 1797797220.8487604,
+    "seen": 1797798234.1756988,
+    "ast_hash": "85bc16b3ddcc0061a4cfb5c4afa82212",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/backup/BackupPreview.kt": {
     "mtime": 1797784199.3165665,
@@ -234,10 +234,10 @@
     "semantic_hash": "26b68d836927bee27284868e7e5b1d2d"
   },
   "app/src/main/kotlin/rgx/yuki/receiver/DeviceAdminReceiver.kt": {
-    "mtime": 1797784199.294934,
-    "seen": 1797787902.2200272,
-    "ast_hash": "50fb1684f2aa607d121f747cb2222370",
-    "semantic_hash": "50fb1684f2aa607d121f747cb2222370"
+    "mtime": 1797798161.3531291,
+    "seen": 1797798234.175706,
+    "ast_hash": "7323238f596293c37a6aafbf87698929",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/receiver/ScreenOffReceiver.kt": {
     "mtime": 1797784199.295353,
@@ -246,10 +246,10 @@
     "semantic_hash": "0100faf74d18f68bce892c207f96d352"
   },
   "app/src/main/kotlin/rgx/yuki/receiver/UnsuspendedReceiver.kt": {
-    "mtime": 1797784199.2951589,
-    "seen": 1797787902.2200348,
-    "ast_hash": "13bab5ed251bfc4757f1797e35714291",
-    "semantic_hash": "13bab5ed251bfc4757f1797e35714291"
+    "mtime": 1797797827.6067083,
+    "seen": 1797798234.175711,
+    "ast_hash": "6f12ef5405459adf501b1076de7e55e4",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/services/AutoFreezeService.kt": {
     "mtime": 1797784199.3257313,
@@ -372,10 +372,10 @@
     "semantic_hash": "095cd81b1b14e5ac95707ff7444c2c19"
   },
   "app/src/main/kotlin/rgx/yuki/ui/api/ApiActivity.kt": {
-    "mtime": 1797784199.3087184,
-    "seen": 1797787902.220116,
-    "ast_hash": "a08e7c50635fde0a3de1bbc6c533fcea",
-    "semantic_hash": "a08e7c50635fde0a3de1bbc6c533fcea"
+    "mtime": 1797797839.3519268,
+    "seen": 1797798234.1757712,
+    "ast_hash": "09086e2f902b0e61bf6a13a7dcbfb294",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/apps/AppAction.kt": {
     "mtime": 1797784199.3131566,
@@ -414,10 +414,10 @@
     "semantic_hash": "89cc29ec9480dee6a96bdc96e07390c8"
   },
   "app/src/main/kotlin/rgx/yuki/ui/apps/AppsRoute.kt": {
-    "mtime": 1797784199.313786,
-    "seen": 1797787902.2201426,
-    "ast_hash": "4ee335a1c644193325d097228a0d64eb",
-    "semantic_hash": "4ee335a1c644193325d097228a0d64eb"
+    "mtime": 1797798185.436707,
+    "seen": 1797798234.1757843,
+    "ast_hash": "b72c412e295c8be10e2e70872c296e4e",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/apps/AppsScreen.kt": {
     "mtime": 1797784199.31358,
@@ -438,10 +438,10 @@
     "semantic_hash": "1e20e1daabdee04d8dacd2f5128096ed"
   },
   "app/src/main/kotlin/rgx/yuki/ui/apps/FilterBottomSheetContent.kt": {
-    "mtime": 1797784199.3128922,
-    "seen": 1797787902.2201588,
-    "ast_hash": "ef4cd2f09fd1cf6c46f6e29999c898f4",
-    "semantic_hash": "ef4cd2f09fd1cf6c46f6e29999c898f4"
+    "mtime": 1797797637.017941,
+    "seen": 1797798234.175793,
+    "ast_hash": "3a8bedd81bb8d2398b6b44dcc1e2330f",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/backup/BackupRestoreScreen.kt": {
     "mtime": 1797792594.2243652,
@@ -564,10 +564,10 @@
     "semantic_hash": "4c298b3d0cdbf18e1cb9405796ad6443"
   },
   "app/src/main/kotlin/rgx/yuki/ui/home/HomeSectionBuilder.kt": {
-    "mtime": 1797784199.307915,
-    "seen": 1797787902.2202404,
-    "ast_hash": "e075f496f76cc0a8b4454e6c76bcd2d3",
-    "semantic_hash": "e075f496f76cc0a8b4454e6c76bcd2d3"
+    "mtime": 1797797297.566313,
+    "seen": 1797798234.175837,
+    "ast_hash": "371f2c17ad3a57af71992ddfbd0bec4d",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/home/HomeSegmentedList.kt": {
     "mtime": 1797784199.3080635,
@@ -600,10 +600,10 @@
     "semantic_hash": "60ff091fc04d04d082f570d8e643dc01"
   },
   "app/src/main/kotlin/rgx/yuki/ui/home/HomeViewModel.kt": {
-    "mtime": 1797784268.848732,
-    "seen": 1797787902.220262,
-    "ast_hash": "6612a69b4556b478d871924e188f6f5a",
-    "semantic_hash": "6612a69b4556b478d871924e188f6f5a"
+    "mtime": 1797797297.814308,
+    "seen": 1797798234.1758497,
+    "ast_hash": "d2892c924bbea6c58db4ff5706cbf837",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/home/OverflowTargets.kt": {
     "mtime": 1797784199.3067336,
@@ -990,16 +990,16 @@
     "semantic_hash": "86df52270f524fc9eca577b0309c12e0"
   },
   "app/src/main/kotlin/rgx/yuki/ui/licenses/LicensesScreen.kt": {
-    "mtime": 1797789343.789928,
-    "seen": 1797789382.9104555,
-    "ast_hash": "251f0b903c74000f58e49b52c49d5009",
+    "mtime": 1797799633.194786,
+    "seen": 1797799655.8238251,
+    "ast_hash": "0d7a3fdddd8f1ae806f0d7a97be66e45",
     "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/main/MainActivity.kt": {
-    "mtime": 1797787372.816797,
-    "seen": 1797787902.2205174,
-    "ast_hash": "fa7326c56f3c7dd687bab0d4d75b62ad",
-    "semantic_hash": "fa7326c56f3c7dd687bab0d4d75b62ad"
+    "mtime": 1797798161.355176,
+    "seen": 1797798234.1759787,
+    "ast_hash": "106d3eed9c9b9111d77b4ab0ce66a785",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/main/MainViewModel.kt": {
     "mtime": 1797784199.3057373,
@@ -1026,28 +1026,28 @@
     "semantic_hash": "843c97d9dc3c95744f4c7dd1adc47755"
   },
   "app/src/main/kotlin/rgx/yuki/ui/settings/SettingsDialogs.kt": {
-    "mtime": 1797784199.312057,
-    "seen": 1797787902.2205393,
-    "ast_hash": "37f137874be2ce442353c286f92ff41e",
-    "semantic_hash": "37f137874be2ce442353c286f92ff41e"
+    "mtime": 1797798161.357137,
+    "seen": 1797798234.1759892,
+    "ast_hash": "e02c6a54345a20c1370a227cd86a370a",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/settings/SettingsRoute.kt": {
-    "mtime": 1797792594.229365,
-    "seen": 1797792972.9284573,
-    "ast_hash": "89303ffb6605009b4e07b7c77c239b70",
+    "mtime": 1797798186.31369,
+    "seen": 1797798234.175994,
+    "ast_hash": "e8815a0fc6198d73f3645345932622d7",
     "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/settings/SettingsState.kt": {
-    "mtime": 1797784199.3118205,
-    "seen": 1797787902.2205489,
-    "ast_hash": "0ee00da44c7258f70eaa3cec725b350e",
-    "semantic_hash": "0ee00da44c7258f70eaa3cec725b350e"
+    "mtime": 1797797225.561039,
+    "seen": 1797798234.1759987,
+    "ast_hash": "089d6b9c352bd1c79f5712f60d595a84",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/settings/SettingsWorkingMode.kt": {
-    "mtime": 1797784199.3123546,
-    "seen": 1797787902.2205532,
-    "ast_hash": "3ad8e144d197f4341849bc9342e7d104",
-    "semantic_hash": "3ad8e144d197f4341849bc9342e7d104"
+    "mtime": 1797799890.7510002,
+    "seen": 1797799919.1963441,
+    "ast_hash": "caf814f5a84880cb3976c6c8de78bc3e",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/ui/settings/WorkingModeContext.kt": {
     "mtime": 1797784199.311708,
@@ -1104,10 +1104,10 @@
     "semantic_hash": "42cf7ccc9fa8b979e50aca49651247d2"
   },
   "app/src/main/kotlin/rgx/yuki/utils/AppActions.kt": {
-    "mtime": 1797784269.389722,
-    "seen": 1797787902.2205915,
-    "ast_hash": "77e3ba40a1d5d497a511cb090c4cddcd",
-    "semantic_hash": "77e3ba40a1d5d497a511cb090c4cddcd"
+    "mtime": 1797797839.35616,
+    "seen": 1797798234.1760228,
+    "ast_hash": "7ead6eee2a71005428bc85db87da0d07",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/utils/AppIconCache.kt": {
     "mtime": 1797784199.3251412,
@@ -1140,10 +1140,10 @@
     "semantic_hash": "b900a200fff5afa605f4710ca5deb58f"
   },
   "app/src/main/kotlin/rgx/yuki/utils/Backup.kt": {
-    "mtime": 1797784270.002711,
-    "seen": 1797787902.2206151,
-    "ast_hash": "62fd8de0a022c583c27cfc1a7f59d783",
-    "semantic_hash": "62fd8de0a022c583c27cfc1a7f59d783"
+    "mtime": 1797797614.9343553,
+    "seen": 1797798234.1760352,
+    "ast_hash": "adc5175826f7501d61a42f273dab7827",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/utils/BatchResult.kt": {
     "mtime": 1797784199.3200068,
@@ -1169,12 +1169,6 @@
     "ast_hash": "0b02688fbe36c745bc7f745f9e21a589",
     "semantic_hash": "0b02688fbe36c745bc7f745f9e21a589"
   },
-  "app/src/main/kotlin/rgx/yuki/utils/Dhizuku.kt": {
-    "mtime": 1797784199.3169322,
-    "seen": 1797787902.2206352,
-    "ast_hash": "94494f75374d40475250b749e2d10728",
-    "semantic_hash": "94494f75374d40475250b749e2d10728"
-  },
   "app/src/main/kotlin/rgx/yuki/utils/Files.kt": {
     "mtime": 1797784199.3193898,
     "seen": 1797787902.2206392,
@@ -1192,12 +1186,6 @@
     "seen": 1797787902.2206464,
     "ast_hash": "6f70552ccece08087e0683e5fbbae71f",
     "semantic_hash": "6f70552ccece08087e0683e5fbbae71f"
-  },
-  "app/src/main/kotlin/rgx/yuki/utils/Island.kt": {
-    "mtime": 1797784199.3183856,
-    "seen": 1797787902.2206502,
-    "ast_hash": "929251e37f788c2c1ea33b1d0de3c245",
-    "semantic_hash": "929251e37f788c2c1ea33b1d0de3c245"
   },
   "app/src/main/kotlin/rgx/yuki/utils/Log.kt": {
     "mtime": 1797784199.3228796,
@@ -1229,12 +1217,6 @@
     "ast_hash": "868b0e1a4e5fd52332bd4837bd434833",
     "semantic_hash": "868b0e1a4e5fd52332bd4837bd434833"
   },
-  "app/src/main/kotlin/rgx/yuki/utils/Policy.kt": {
-    "mtime": 1797784199.3186116,
-    "seen": 1797787902.2206738,
-    "ast_hash": "58934f330e1d1ca4b7d4d3ef1e8c70e5",
-    "semantic_hash": "58934f330e1d1ca4b7d4d3ef1e8c70e5"
-  },
   "app/src/main/kotlin/rgx/yuki/utils/Repository.kt": {
     "mtime": 1797784199.3194795,
     "seen": 1797787902.2206776,
@@ -1242,22 +1224,10 @@
     "semantic_hash": "25e6dca87c393526c9f1b2e30444d306"
   },
   "app/src/main/kotlin/rgx/yuki/utils/SettingsDataStore.kt": {
-    "mtime": 1797784199.319831,
-    "seen": 1797787902.2206814,
-    "ast_hash": "15dd0ae908eb92e1ed1482785cd0ac01",
-    "semantic_hash": "15dd0ae908eb92e1ed1482785cd0ac01"
-  },
-  "app/src/main/kotlin/rgx/yuki/utils/Shell.kt": {
-    "mtime": 1797784199.3179574,
-    "seen": 1797787902.2206857,
-    "ast_hash": "a5380213ce9724abe18134ee6678f0a2",
-    "semantic_hash": "a5380213ce9724abe18134ee6678f0a2"
-  },
-  "app/src/main/kotlin/rgx/yuki/utils/Shizuku.kt": {
-    "mtime": 1797784199.3226573,
-    "seen": 1797787902.2206893,
-    "ast_hash": "67a418cf4b9863ec783731d5b8b2aa00",
-    "semantic_hash": "67a418cf4b9863ec783731d5b8b2aa00"
+    "mtime": 1797797206.6280289,
+    "seen": 1797798234.1760724,
+    "ast_hash": "18927eb6292afe56107092eae40218b6",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/utils/Shortcuts.kt": {
     "mtime": 1797784199.3188725,
@@ -1276,12 +1246,6 @@
     "seen": 1797787902.2207015,
     "ast_hash": "a0ca9319e44ea3230ee5f4ce39cea383",
     "semantic_hash": "a0ca9319e44ea3230ee5f4ce39cea383"
-  },
-  "app/src/main/kotlin/rgx/yuki/utils/System.kt": {
-    "mtime": 1797784199.3249664,
-    "seen": 1797787902.220705,
-    "ast_hash": "ef24d5582b95e80de99ede8d4d85cb53",
-    "semantic_hash": "ef24d5582b95e80de99ede8d4d85cb53"
   },
   "app/src/main/kotlin/rgx/yuki/utils/TagDao.kt": {
     "mtime": 1797784199.319009,
@@ -1308,10 +1272,10 @@
     "semantic_hash": "04d3d8539bbfeec25d20e0e5f25896f1"
   },
   "app/src/main/kotlin/rgx/yuki/work/AutoFreezeWorker.kt": {
-    "mtime": 1797784199.326324,
-    "seen": 1797787902.220725,
-    "ast_hash": "dce62faa9e29d84661265736e227acc5",
-    "semantic_hash": "dce62faa9e29d84661265736e227acc5"
+    "mtime": 1797797611.100427,
+    "seen": 1797798234.1761026,
+    "ast_hash": "828ef3cb5bb40f0b9182de9f12d47ef7",
+    "semantic_hash": ""
   },
   "app/src/main/kotlin/rgx/yuki/work/Work.kt": {
     "mtime": 1797784199.326165,
@@ -1374,10 +1338,10 @@
     "semantic_hash": "f22820c8fef970ceedba55957395a55b"
   },
   "app/src/test/kotlin/rgx/yuki/YukiFrozenDispatchTest.kt": {
-    "mtime": 1797784199.3273454,
-    "seen": 1797787902.2207808,
-    "ast_hash": "56ae321deacee65172ab660d5b21dcfc",
-    "semantic_hash": "56ae321deacee65172ab660d5b21dcfc"
+    "mtime": 1797798186.542686,
+    "seen": 1797798234.1761236,
+    "ast_hash": "a07056ac7ff30f13018fb9dffa1edbb7",
+    "semantic_hash": ""
   },
   "app/src/test/kotlin/rgx/yuki/backup/BackupPreviewTest.kt": {
     "mtime": 1797784199.3294578,
@@ -1410,10 +1374,10 @@
     "semantic_hash": "da9319d67984a88062674d1cf7a28067"
   },
   "app/src/test/kotlin/rgx/yuki/ui/home/HomeViewModelTest.kt": {
-    "mtime": 1797784270.712698,
-    "seen": 1797787902.2208045,
-    "ast_hash": "2dedc7226c68c080df0b12b7f4ef38f4",
-    "semantic_hash": "2dedc7226c68c080df0b12b7f4ef38f4"
+    "mtime": 1797797301.374241,
+    "seen": 1797798234.1761348,
+    "ast_hash": "1b064b023617a09fdd0cf20ce883c9f0",
+    "semantic_hash": ""
   },
   "app/src/test/kotlin/rgx/yuki/utils/ActionExecutorTest.kt": {
     "mtime": 1797784199.3303444,
@@ -1428,8 +1392,8 @@
     "semantic_hash": "86f80ae3aa885ac2ef04890f0daa2e33"
   },
   "app/src/test/kotlin/rgx/yuki/utils/AppIconCacheTest.kt": {
-    "mtime": 1797784199.3309255,
-    "seen": 1797787902.2208166,
+    "mtime": 1797797618.8966033,
+    "seen": 1797798234.176142,
     "ast_hash": "1701e5ec8425dde1c5d646fcfa328ca9",
     "semantic_hash": "1701e5ec8425dde1c5d646fcfa328ca9"
   },
@@ -1446,16 +1410,16 @@
     "semantic_hash": "b5c045705952f5097f1feb71bedff3da"
   },
   "app/src/test/kotlin/rgx/yuki/utils/BackupRoundtripTest.kt": {
-    "mtime": 1797784271.092691,
-    "seen": 1797787902.2208285,
+    "mtime": 1797797618.8912811,
+    "seen": 1797798234.1761487,
     "ast_hash": "af79f7d9855af528fc50303a5aea8d60",
     "semantic_hash": "af79f7d9855af528fc50303a5aea8d60"
   },
   "app/src/test/kotlin/rgx/yuki/utils/BackupSuspendTest.kt": {
-    "mtime": 1797784199.3316681,
-    "seen": 1797787902.2208328,
-    "ast_hash": "d8f10cbde25ff82544ca8b9de4d6f2e0",
-    "semantic_hash": "d8f10cbde25ff82544ca8b9de4d6f2e0"
+    "mtime": 1797797618.8943458,
+    "seen": 1797798234.1761534,
+    "ast_hash": "6e98c16404cc40166f6e1f665b220306",
+    "semantic_hash": ""
   },
   "app/src/test/kotlin/rgx/yuki/utils/BackupTest.kt": {
     "mtime": 1797784199.3310673,
@@ -1464,10 +1428,10 @@
     "semantic_hash": "055ede891046ba71e232dedb7e058fa6"
   },
   "app/src/test/kotlin/rgx/yuki/utils/FilesTest.kt": {
-    "mtime": 1797785519.511275,
-    "seen": 1797787902.2208395,
-    "ast_hash": "af54caceb2ca1b50c4aa9379f28b83c7",
-    "semantic_hash": "af54caceb2ca1b50c4aa9379f28b83c7"
+    "mtime": 1797797618.8893104,
+    "seen": 1797798234.1761577,
+    "ast_hash": "dbc78611de3def88c98eaa2765cdc248",
+    "semantic_hash": ""
   },
   "app/src/test/kotlin/rgx/yuki/utils/FuzzySearchTest.kt": {
     "mtime": 1797784199.3313763,
@@ -1809,6 +1773,42 @@
     "mtime": 1790276614.0,
     "seen": 1797789382.9108331,
     "ast_hash": "887629eea8299e365b9139790bc768d6",
+    "semantic_hash": ""
+  },
+  "app/src/main/kotlin/rgx/yuki/utils/DevicePolicy.kt": {
+    "mtime": 1797798161.3177643,
+    "seen": 1797798234.1760457,
+    "ast_hash": "9a2f4dfbd4b4f0bd41a782b90c5e2d07",
+    "semantic_hash": ""
+  },
+  "app/src/main/kotlin/rgx/yuki/utils/DhizukuPolicy.kt": {
+    "mtime": 1797797069.968088,
+    "seen": 1797798234.1760502,
+    "ast_hash": "8ff9265d5d4615a7317200946d896694",
+    "semantic_hash": ""
+  },
+  "app/src/main/kotlin/rgx/yuki/utils/IslandPolicy.kt": {
+    "mtime": 1797797973.8686502,
+    "seen": 1797798234.1760585,
+    "ast_hash": "2393ea4be6f682341fbadea02ab1742b",
+    "semantic_hash": ""
+  },
+  "app/src/main/kotlin/rgx/yuki/utils/ShellPolicy.kt": {
+    "mtime": 1797799890.7460003,
+    "seen": 1797799919.1964462,
+    "ast_hash": "ddf4aa375e3aa6390a0d04c5008a2bc1",
+    "semantic_hash": ""
+  },
+  "app/src/main/kotlin/rgx/yuki/utils/ShizukuPolicy.kt": {
+    "mtime": 1797797821.7524886,
+    "seen": 1797798234.176082,
+    "ast_hash": "4a0d8ebf1539722c50be323643e58afc",
+    "semantic_hash": ""
+  },
+  "app/src/main/kotlin/rgx/yuki/utils/YukiSystem.kt": {
+    "mtime": 1797797749.715834,
+    "seen": 1797798234.176098,
+    "ast_hash": "90e63be1584f8fe6ead82028ef79ceb6",
     "semantic_hash": ""
   },
   "package-lock.json": {

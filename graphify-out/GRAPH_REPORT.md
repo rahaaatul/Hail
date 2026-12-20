@@ -1,18 +1,18 @@
 # Graph Report - hail  (2026-12-21)
 
 ## Corpus Check
-- 273 files · ~103,953 words
+- 273 files · ~103,971 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 109 file(s) not represented in the graph (top: .xml 82, (none) 11, .ttf 4)
 - WARNING: 109 of 411 files seen (27%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 3320 nodes · 7801 edges · 228 communities (163 shown, 65 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 217 edges (avg confidence: 0.85)
+- 3321 nodes · 7807 edges · 230 communities (158 shown, 72 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 210 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0df44ca9`
+- Built from commit: `27adb9da`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,6 +22,7 @@
 - ActionEntity
 - AppIconCache.kt
 - AppRow.kt
+- MainActivity.kt
 - app
 - Backup.kt
 - SettingsDataStoreTest.kt
@@ -29,10 +30,11 @@
 - exceptions
 - steps
 - YukiAppInfo
+- YukiData
 - BiometricGateTest
 - .search
-- HomeRoute.kt
-- AutoFreezeWorker.kt
+- HomeHostUi
+- app
 - package.json
 - updates
 - FilterBottomSheetContent.kt
@@ -50,22 +52,22 @@
 - .setAppFrozen
 - Changelog
 - HomeAppSheet
-- AppMetaCacheStateTest
+- AppMetaCache
 - comments
 - steps
 - BackupSuspendTest.kt
 - MainActivity
 - dispatchers
 - download-release-apks/action.yml
-- BackupPreview.kt
-- BackupRestoreViewModelTest.kt
+- BackupSuspendTest.kt
+- AppIconCacheTest.kt
 - AppMetadataDatabase
 - YukiDataTest
 - env
 - AppPickerContent.kt
 - SettingsDialogs.kt
-- Shell
-- AutoFreezeService.kt
+- ShellPolicy
+- AutoFreezeWorker.kt
 - matchesStatusFilter
 - HomeSnack.kt
 - LaunchAppHook.kt
@@ -78,33 +80,33 @@
 - YukiDataStore.kt
 - with
 - ActionsDismissLogicTest
-- AppsScreen.kt
+- padding
 - YukiAppManager
-- AppMetadataDatabase
+- BackupCategory
 - FuzzySearchTest
 - .e
 - performance
 - coroutines
 - with
-- AppIconCacheTest.kt
+- TagEntity
 - YukiAppManagerTest
 - potential-bugs
 - find-release-apks/action.yml
-- AppMetaCache
+- HomeRoute
 - AppsViewModel.kt
-- YukiAppInfo
+- .compare
+- Files
 - AppMetadataMigrationTest.kt
 - BackupRestoreScreenTest
 - BackupTest
-- CheckedAppEntity
-- TagEntity
-- .isChecked
-- RestoreOptions
+- YukiAppManager
+- AppMetadataDatabase
+- StateFlagEntity
 - detekt.yml
-- AboutRoute
-- Policy
-- DataRoute.kt
-- Files
+- AppAction
+- DevicePolicy
+- BroadcastReceiver
+- CheckedAppDao
 - complexity
 - steps
 - naming
@@ -115,20 +117,20 @@
 - message
 - outputs
 - release
-- LicensesScreen.kt
-- BackupPreviewTest
+- CastNullableToNonNullableType
+- HomeSegmentedList
+- BackupPreview.kt
 - gradle-args
 - steps
 - env
-- SearchAppBar
-- StateFlagDao
-- YukiApi
+- DontDowncastCollectionTypes
+- EqualsAlwaysReturnsTrueOrFalse
 - steps
 - release.yml
 - build_pull_request.yml
 - unit-tests
 - steps
-- Test
+- EqualsWithHashCodeExist
 - pmSuspendCommand
 - CyclomaticComplexMethod
 - LongParameterList
@@ -144,18 +146,18 @@
 - ComplexInterface
 - DoubleNegativeLambda
 - FunctionNaming
-- LaunchActionTest.kt
+- AutoFreezeService.kt
 - annotations
 - feature.md
 - AppTheme
 - ConstructorParameterNaming
 - methods
 - FunctionOnlyReturningConstant
-- ObjectPropertyNaming
+- IslandPolicy
 - TopLevelPropertyNaming
 - VariableNaming
 - on
-- r
+- LicensesScreen.kt
 - BracesOnIfStatements
 - BracesOnWhenStatements
 - NamedArguments
@@ -163,7 +165,7 @@
 - DataClassContainsFunctions
 - ForbiddenImport
 - ForbiddenVoid
-- FunctionParameterNaming
+- ExitOutsideMain
 - InvalidPackageDeclaration
 - LateinitUsage
 - ratchet-base
@@ -180,9 +182,9 @@
 - keystore-password
 - persist-credentials
 - checks
-- AppMetaCache.kt
+- HasPlatformType
 - AvoidReferentialEquality
-- BooleanPropertyNaming
+- IteratorHasNextCallsNextMethod
 - CascadingCallWrapping
 - ClassNaming
 - CognitiveComplexMethod
@@ -198,23 +200,25 @@
 - ExpressionBodySyntax
 - ForbiddenClassName
 - ForbiddenSuppress
-- FunctionMaxLength
+- NullableToStringCall
 - ImplicitUnitReturnType
 - LambdaParameterNaming
 - LoopWithTooManyJumpStatements
-- MemberNameEqualsClassName
+- BooleanPropertyNaming
 - MissingPackageDeclaration
 - PackageNaming
 - VariableMaxLength
-- VariableMinLength
+- NullCheckOnMutableProperty
 - UnsafeCallOnNullableType
-- .displayName
-- overflowTargets
-- HomeListCallbacks
-- IteratorNotThrowingNoSuchElementException
-- UselessPostfixExpression
+- UnnecessaryNotNullCheck
+- UnnecessaryNotNullOperator
+- UnreachableCatchBlock
+- WrongEqualsTypeParameter
+- .shouldSkip
+- LaunchActionTest.kt
 - ImplicitDefaultLocale
 - InvalidRange
+- Test
 - MapGetWithNotNullAssertionOperator
 - PropertyUsedBeforeDeclaration
 - UnconditionalJumpStatementInLoop
@@ -236,51 +240,51 @@
 ## God Nodes (most connected - your core abstractions)
 1. `YukiAppInfo` - 76 edges
 2. `AppMetaCache` - 53 edges
-3. `YukiData` - 47 edges
+3. `YukiData` - 48 edges
 4. `YukiApp` - 45 edges
 5. `potential-bugs` - 37 edges
 6. `Packages` - 34 edges
-7. `HomeViewModel` - 32 edges
-8. `YukiSettings` - 31 edges
-9. `SettingsData` - 29 edges
+7. `HomeViewModel` - 33 edges
+8. `SettingsData` - 32 edges
+9. `YukiSettings` - 31 edges
 10. `LaunchAction` - 29 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Non-obvious` --references--> `AppMetadataDatabase`  [INFERRED]
   AGENTS.md → app/src/main/kotlin/rgx/yuki/utils/AppMetadataDatabase.kt
-- `AppsScreen()` --calls--> `AppActionsSheet()`  [INFERRED]
-  app/src/main/kotlin/rgx/yuki/ui/apps/AppsScreen.kt → app/src/main/kotlin/rgx/yuki/ui/apps/AppActionsSheet.kt
-- `AppActionsHeader()` --calls--> `AppIconStyle`  [INFERRED]
-  app/src/main/kotlin/rgx/yuki/ui/apps/AppActionsSheet.kt → app/src/main/kotlin/rgx/yuki/ui/apps/AppIconStyle.kt
-- `FilterBottomSheet()` --calls--> `FilterBottomSheetContent()`  [INFERRED]
-  app/src/main/kotlin/rgx/yuki/ui/apps/AppsScreen.kt → app/src/main/kotlin/rgx/yuki/ui/apps/FilterBottomSheetContent.kt
-- `AppItem()` --calls--> `AppIconStyle`  [INFERRED]
-  app/src/main/kotlin/rgx/yuki/ui/apps/AppsScreen.kt → app/src/main/kotlin/rgx/yuki/ui/apps/AppIconStyle.kt
+- `editorContentActions()` --calls--> `EditorContentActions`  [INFERRED]
+  app/src/main/kotlin/rgx/yuki/ui/actions/ActionEditorSheet.kt → app/src/main/kotlin/rgx/yuki/ui/actions/ActionEditorContent.kt
+- `ActionsRoute()` --calls--> `ActionsCallbacks`  [INFERRED]
+  app/src/main/kotlin/rgx/yuki/ui/actions/ActionsRoute.kt → app/src/main/kotlin/rgx/yuki/ui/actions/ActionsCallbacks.kt
+- `ActionsViewModel` --calls--> `ActionsUiState`  [INFERRED]
+  app/src/main/kotlin/rgx/yuki/ui/actions/ActionsViewModel.kt → app/src/main/kotlin/rgx/yuki/ui/actions/ActionsUiState.kt
+- `AppPickerSheet()` --calls--> `PickerActions`  [INFERRED]
+  app/src/main/kotlin/rgx/yuki/ui/actions/AppPickerSheet.kt → app/src/main/kotlin/rgx/yuki/ui/actions/AppPickerContent.kt
 
 ## Import Cycles
 - None detected.
 
-## Communities (228 total, 65 thin omitted)
+## Communities (230 total, 72 thin omitted)
 
 ### Community 0 - "SettingsRoute.kt"
 Cohesion: 0.08
-Nodes (38): appearanceSettings(), autoFreezeSettings(), cacheSettings(), generalSettings(), horizontalDivider(), iconPackName(), ListEntries, listPreference() (+30 more)
+Nodes (37): appearanceSettings(), autoFreezeSettings(), cacheSettings(), generalSettings(), horizontalDivider(), iconPackName(), ListEntries, listPreference() (+29 more)
 
 ### Community 1 - "AboutScreen.kt"
-Cohesion: 0.09
-Nodes (8): AboutCommunityCard(), AboutHeader(), AboutLinksCard(), AboutScreen(), AboutVersionCard(), ClickableItem(), AppBar(), UI
+Cohesion: 0.12
+Nodes (12): AboutRoute(), DonateDialog(), WechatDonateDialog(), AboutCommunityCard(), AboutHeader(), AboutLinksCard(), AboutScreen(), AboutVersionCard() (+4 more)
 
 ### Community 2 - "ActionEntity"
 Cohesion: 0.08
 Nodes (6): ActionDaoTest, ActionsRepositoryTest, ActionDao, ActionDependencyEntity, ActionEntity, ActionsRepository
 
 ### Community 5 - "AppRow.kt"
-Cohesion: 0.11
-Nodes (12): AppIconStyle, AppIcon(), AppIconFallback(), AppTexts(), AppTextsAppearance, AppTextsConfig, AppRow(), AppRowLeading() (+4 more)
+Cohesion: 0.08
+Nodes (14): AppItem(), AppItemPreview(), AppsGrid(), AppIcon(), AppIconFallback(), AppTexts(), AppTextsAppearance, AppTextsConfig (+6 more)
 
 ### Community 8 - "Backup.kt"
 Cohesion: 0.11
-Nodes (19): RestorePlan, applyActions(), applyApps(), applyPlan(), applySettings(), applyTags(), buildRestorePlan(), readJsonArray() (+11 more)
+Nodes (24): RestoreOptions, RestorePlan, applyActions(), applyApps(), applyPlan(), applySettings(), applyTags(), backup() (+16 more)
 
 ### Community 9 - "SettingsDataStoreTest.kt"
 Cohesion: 0.08
@@ -299,7 +303,7 @@ Cohesion: 0.05
 Nodes (40): concurrency, cancel-in-progress, group, env, MESSAGE, message, jobs, pull-request (+32 more)
 
 ### Community 13 - "YukiAppInfo"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (9): HomeImportExport, exportToClipboard(), HomeSectionBuilder, HomeUiState, Section, Item, SettingsData, YukiAppInfo (+1 more)
 
 ### Community 15 - "BiometricGateTest"
@@ -310,13 +314,9 @@ Nodes (3): BiometricGate, PromptInfoSpec, BiometricGateTest
 Cohesion: 0.10
 Nodes (4): NineKeySearch, PinyinSearch, NineKeySearchTest, PinyinSearchTest
 
-### Community 17 - "HomeRoute.kt"
-Cohesion: 0.11
-Nodes (23): ProgressDialog(), AppTagDialog(), createPinShortcut(), exportApkTo(), HomeContentList(), HomeDialogs(), HomeFilterSheet(), HomeHostActions (+15 more)
-
-### Community 18 - "AutoFreezeWorker.kt"
-Cohesion: 0.14
-Nodes (4): System, AutoFreezeDecision, AutoFreezeWorker, AutoFreezeDecisionTest
+### Community 17 - "HomeHostUi"
+Cohesion: 0.20
+Nodes (12): AppTagDialog(), HomeContentList(), HomeDialogs(), HomeHostActions, HomeHostBody(), HomeHostContent(), HomeHostScreen(), HomeHostSearchActions() (+4 more)
 
 ### Community 19 - "package.json"
 Cohesion: 0.08
@@ -327,32 +327,32 @@ Cohesion: 0.06
 Nodes (31): include, prefix, prefix-development, patterns, update-types, patterns, update-types, patterns (+23 more)
 
 ### Community 21 - "FilterBottomSheetContent.kt"
-Cohesion: 0.13
-Nodes (9): FilterBottomSheetContent(), SectionDivider(), SectionTitle(), SortItem(), SortSection(), StatusChip(), StatusSection(), toggleFilter() (+1 more)
+Cohesion: 0.11
+Nodes (10): FilterBottomSheetContent(), SectionDivider(), SectionTitle(), SortItem(), SortSection(), StatusChip(), StatusSection(), toggleFilter() (+2 more)
 
 ### Community 22 - "LaunchAction"
-Cohesion: 0.25
+Cohesion: 0.16
 Nodes (6): ActionExecutorTest, EditorTarget, Edit, New, LaunchAction, ActionExecutorTest
 
 ### Community 23 - "BackupRestoreViewModel.kt"
-Cohesion: 0.08
-Nodes (19): BackupCategory, ACTIONS, APPS, SETTINGS, TAGS, WHITELIST, checked(), backupCategoryList() (+11 more)
+Cohesion: 0.10
+Nodes (15): BackupEntry, backupCategoryList(), BackupDialog(), confirmRestoreDialog(), restoreCategoryItem(), restoreCategoryList(), RestoreDialog(), BackupRestoreViewModel (+7 more)
 
 ### Community 25 - "AppMetadataEntity"
 Cohesion: 0.16
 Nodes (3): AppMetadataDaoTest, AppMetadataDao, AppMetadataEntity
 
 ### Community 26 - "MenuActionItem.kt"
-Cohesion: 0.13
+Cohesion: 0.11
 Nodes (8): ActionEditorContent(), ActionEditorHeader(), EditorContentActions, EditorPickerRow(), CountBadge(), MenuActionItem(), segmentedColors(), segmentedPadding()
 
 ### Community 27 - "ActionsUiState"
 Cohesion: 0.09
-Nodes (20): ActionEditorSheet(), editorContentActions(), ActionMenuItems(), ActionMenuSheet(), MenuEntry, ActionsCallbacks, editorDraftValid(), resetEditor() (+12 more)
+Nodes (22): ActionEditorSheet(), editorContentActions(), ActionMenuItems(), ActionMenuSheet(), MenuEntry, ActionsCallbacks, editorDraftValid(), resetEditor() (+14 more)
 
 ### Community 28 - "HomeViewModel"
-Cohesion: 0.10
-Nodes (10): appShortcuts(), overflowShortcuts(), importFromClipboard(), importFrozenApps(), selectedTagId(), HomeTagChips(), TagChip(), HomeViewModel (+2 more)
+Cohesion: 0.12
+Nodes (7): appShortcuts(), overflowShortcuts(), HomeTagChips(), TagChip(), HomeViewModel, Inputs, SheetShortcut
 
 ### Community 29 - "ActionsUiState.kt"
 Cohesion: 0.19
@@ -367,16 +367,20 @@ Cohesion: 0.07
 Nodes (27): name, runs-on, steps, release-tag, jobs, attest, name, on (+19 more)
 
 ### Community 32 - "AppsRoute.kt"
-Cohesion: 0.19
-Nodes (12): ApkExportState, AppsActionEnv, AppsDialogs(), AppsModelObserver(), AppsRoute(), exportApkToUri(), handleAppAction(), rememberApkExportLauncher() (+4 more)
+Cohesion: 0.17
+Nodes (16): ApkExportState, AppsActionEnv, AppsAppBar(), AppsDialogs(), AppsHostScreen(), AppsModelObserver(), AppsRoute(), exportApkToUri() (+8 more)
 
 ### Community 34 - "Changelog"
 Cohesion: 0.05
 Nodes (42): [1.10.0] - 2026-07-15, [1.10.1] - 2026-08-18, [1.10.2] - 2026-08-18, [1.10.3] - 2026-08-18, [1.10.4] - 2026-08-21, [1.11.0] - 2026-08-26, [1.11.1] - 2026-08-27, [1.11.2] - 2026-08-27 (+34 more)
 
 ### Community 35 - "HomeAppSheet"
-Cohesion: 0.15
-Nodes (11): exportRows(), HomeAppSheet(), HomeAppSheetCallbacks, HomeOverflowCallbacks, exportRows(), HomeOverflowSheet(), importRows(), HomeSegmentedSectionRows() (+3 more)
+Cohesion: 0.13
+Nodes (14): exportRows(), HomeAppSheet(), HomeAppSheetCallbacks, HomeOverflowCallbacks, exportRows(), HomeOverflowSheet(), importRows(), overflowTargets() (+6 more)
+
+### Community 36 - "AppMetaCache"
+Cohesion: 0.06
+Nodes (7): commitPickerDraft(), filterPickerApps(), sortPickerApps(), ActionExecutor, AppMetaCache, Entry, AppMetaCacheStateTest
 
 ### Community 37 - "comments"
 Cohesion: 0.05
@@ -386,33 +390,41 @@ Nodes (39): active, licenseTemplateFile, licenseTemplateIsRegex, active, active,
 Cohesion: 0.08
 Nodes (25): default, description, required, description, CONFIG_FILE, default, description, required (+17 more)
 
+### Community 39 - "BackupSuspendTest.kt"
+Cohesion: 0.14
+Nodes (3): BackupOptions, canStartBackup(), BackupSuspendTest
+
 ### Community 40 - "MainActivity"
-Cohesion: 0.23
+Cohesion: 0.18
 Nodes (5): BiometricUnavailableDialog(), MainActivity, OwnerRemoveDialog(), UpdateSystemBarAppearance(), MainViewModel
 
 ### Community 42 - "download-release-apks/action.yml"
 Cohesion: 0.08
 Nodes (23): description, value, description, GH_TOKEN, GITHUB_REPOSITORY, RELEASE_TAG, inputs, release-tag (+15 more)
 
-### Community 43 - "BackupPreview.kt"
+### Community 43 - "BackupSuspendTest.kt"
+Cohesion: 0.24
+Nodes (5): canStartRestore(), categoryOf(), entriesOf(), fileNameOf(), BackupPreviewTest
+
+### Community 46 - "YukiDataTest"
 Cohesion: 0.11
-Nodes (12): countItems(), countItemsIn(), countSettingsItems(), Manifest, Phase, Done, Failed, Idle (+4 more)
+Nodes (4): toggleSelectAll(), applyTagSelection(), YukiData, YukiDataTest
 
 ### Community 47 - "env"
 Cohesion: 0.09
 Nodes (22): description, required, description, DEBUG_BUNDLE, GH_TOKEN, RELEASE_BUNDLE, RELEASE_TAG, inputs (+14 more)
 
 ### Community 48 - "AppPickerContent.kt"
-Cohesion: 0.21
-Nodes (6): AppPickerContent(), PickerActions, PickerAppList(), PickerConfirmButton(), PickerSearchField(), PickerSearchState
+Cohesion: 0.12
+Nodes (9): ActionsList(), ActionsScreen(), AppPickerContent(), PickerActions, PickerAppList(), PickerConfirmButton(), PickerSearchField(), PickerSearchState (+1 more)
 
 ### Community 49 - "SettingsDialogs.kt"
 Cohesion: 0.23
 Nodes (13): addPinShortcut(), addTagShortcut(), DeviceOwnerDialog(), onPinShortcutSelected(), PinShortcutDialog(), PinShortcutDialogs(), PinTagDialog(), RebuildCacheDialog() (+5 more)
 
-### Community 51 - "AutoFreezeService.kt"
-Cohesion: 0.09
-Nodes (5): ScreenOffReceiver, UnsuspendedReceiver, AutoFreezeService, BroadcastReceiver, Work
+### Community 51 - "AutoFreezeWorker.kt"
+Cohesion: 0.20
+Nodes (3): YukiSystem, AutoFreezeDecision, AutoFreezeWorker
 
 ### Community 52 - "matchesStatusFilter"
 Cohesion: 0.30
@@ -422,16 +434,20 @@ Nodes (4): matchesKnownState(), matchesStatusFilter(), StatusFilter, AppStatusFi
 Cohesion: 0.13
 Nodes (12): HomeSnack, HomeSnackAction, FilterPin, SelectSettings, UnfreezeDirect, HomeSnackHost(), HomeSnackSpec, showHomeSnack() (+4 more)
 
+### Community 54 - "LaunchAppHook.kt"
+Cohesion: 0.14
+Nodes (3): createPinShortcut(), LaunchAppHook, YukiApi
+
 ### Community 55 - "style"
 Cohesion: 0.10
 Nodes (20): active, active, active, active, active, active, active, active (+12 more)
 
 ### Community 56 - "SettingsWorkingMode.kt"
-Cohesion: 0.12
-Nodes (12): workingModeChangeHandler(), handleDhizukuMode(), DhizukuRequestPermissionListener, handleIslandMode(), handleJailbreakMode(), handleOwnerMode(), handlePrivAppMode(), handleShizukuMode() (+4 more)
+Cohesion: 0.16
+Nodes (11): workingModeChangeHandler(), MutableState, handleDhizukuMode(), DhizukuRequestPermissionListener, handleJailbreakMode(), handleOwnerMode(), handlePrivAppMode(), handleShizukuMode() (+3 more)
 
 ### Community 58 - "YukiSettings"
-Cohesion: 0.24
+Cohesion: 0.18
 Nodes (3): applyFilterToSettings(), persistFilter(), YukiSettings
 
 ### Community 59 - "QSTileService.kt"
@@ -450,13 +466,13 @@ Nodes (18): with, cache, config-file, debug-bundle, distribution, fetch-depth, g
 Cohesion: 0.26
 Nodes (4): seedDraftForPicker(), shouldClearOnDismiss(), shouldCommitDraftOnDismiss(), ActionsDismissLogicTest
 
-### Community 65 - "AppsScreen.kt"
-Cohesion: 0.18
-Nodes (4): AppItem(), AppItemPreview(), AppsGrid(), FilterBottomSheet()
-
 ### Community 66 - "YukiAppManager"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (3): AppActions, BatchResult, AppActionsTest
+
+### Community 67 - "BackupCategory"
+Cohesion: 0.11
+Nodes (8): BackupCategory, ACTIONS, APPS, SETTINGS, TAGS, WHITELIST, checked(), BackupRestoreViewModelTest
 
 ### Community 70 - "performance"
 Cohesion: 0.12
@@ -471,40 +487,36 @@ Cohesion: 0.12
 Nodes (17): with, config-file, distribution, fetch-depth, gradle-cache, java-version, key-alias, key-password (+9 more)
 
 ### Community 75 - "potential-bugs"
-Cohesion: 0.05
-Nodes (38): active, active, active, active, active, active, active, active (+30 more)
+Cohesion: 0.12
+Nodes (16): active, active, active, active, potential-bugs, active, CastToNullableType, Deprecation (+8 more)
 
 ### Community 76 - "find-release-apks/action.yml"
 Cohesion: 0.12
 Nodes (15): description, value, description, name, outputs, debugApkPath, releaseApkPath, description (+7 more)
 
-### Community 78 - "AppsViewModel.kt"
-Cohesion: 0.14
-Nodes (5): AppsAppBar(), AppsHostScreen(), AppsScreen(), AppsUiState, AppsViewModel
+### Community 77 - "HomeRoute"
+Cohesion: 0.21
+Nodes (9): exportApkTo(), homeHostActions(), HomeHostEnv, HomeRoute(), importFromClipboard(), importFrozenApps(), launchApp(), selectedTagId() (+1 more)
 
-### Community 79 - "YukiAppInfo"
-Cohesion: 0.17
-Nodes (3): AppsActions, NameComparator, NameComparatorTest
+### Community 78 - "AppsViewModel.kt"
+Cohesion: 0.13
+Nodes (3): AppsActions, AppsScreen(), AppsViewModel
 
 ### Community 83 - "BackupTest"
 Cohesion: 0.31
 Nodes (4): isMagnitudeTooWide(), isTooWideInteger(), toExactLongOrNull(), BackupTest
 
-### Community 86 - ".isChecked"
-Cohesion: 0.31
-Nodes (3): toggleSelectAll(), applyTagSelection(), YukiData
-
-### Community 87 - "RestoreOptions"
-Cohesion: 0.36
-Nodes (6): BackupOptions, RestoreOptions, backup(), restore(), writeSettingsEntry(), BackupRoundtripTest
-
 ### Community 88 - "detekt.yml"
 Cohesion: 0.11
 Nodes (18): build, excludeCorrectable, maxIssues, weights, config, checkExhaustiveness, excludes, validation (+10 more)
 
-### Community 89 - "AboutRoute"
-Cohesion: 0.18
-Nodes (8): AboutRoute(), DonateDialog(), WechatDonateDialog(), AppAction, DETAILS, FORCE_STOP, REINSTALL, UNINSTALL
+### Community 89 - "AppAction"
+Cohesion: 0.33
+Nodes (5): AppAction, DETAILS, FORCE_STOP, REINSTALL, UNINSTALL
+
+### Community 91 - "BroadcastReceiver"
+Cohesion: 0.20
+Nodes (4): ScreenOffReceiver, UnsuspendedReceiver, BroadcastReceiver, Work
 
 ### Community 93 - "complexity"
 Cohesion: 0.15
@@ -515,8 +527,8 @@ Cohesion: 0.15
 Nodes (13): runs, steps, using, id, if, name, run, shell (+5 more)
 
 ### Community 95 - "naming"
-Cohesion: 0.17
-Nodes (12): active, minimumFunctionNameLength, active, mustBeFirst, naming, active, FunctionMinLength, MatchingDeclarationName (+4 more)
+Cohesion: 0.07
+Nodes (30): active, maximumFunctionNameLength, active, minimumFunctionNameLength, active, excludeClassPattern, parameterPattern, active (+22 more)
 
 ### Community 96 - "inputs"
 Cohesion: 0.17
@@ -542,13 +554,13 @@ Nodes (10): description, value, outputs, debugApkPath, releaseApkPath, releaseMa
 Cohesion: 0.20
 Nodes (10): release, attestations, contents, id-token, packages, environment, if, name (+2 more)
 
-### Community 104 - "LicensesScreen.kt"
-Cohesion: 0.13
-Nodes (5): AppRowCallbacks, HomeSegmentedList(), LicenseEntry, LicenseRow(), LicensesScreen()
+### Community 104 - "HomeSegmentedList"
+Cohesion: 0.29
+Nodes (3): AppRowCallbacks, HomeListCallbacks, HomeSegmentedList()
 
-### Community 105 - "BackupPreviewTest"
-Cohesion: 0.20
-Nodes (7): BackupEntry, canStartBackup(), canStartRestore(), categoryOf(), entriesOf(), fileNameOf(), BackupPreviewTest
+### Community 105 - "BackupPreview.kt"
+Cohesion: 0.11
+Nodes (12): countItems(), countItemsIn(), countSettingsItems(), Manifest, Phase, Done, Failed, Idle (+4 more)
 
 ### Community 106 - "gradle-args"
 Cohesion: 0.22
@@ -642,10 +654,6 @@ Nodes (5): reason, value, active, annotations, ForbiddenAnnotation
 Cohesion: 0.13
 Nodes (14): API Changes, Architecture, Checklist, Database Changes, Deployment Notes, Description, Edge Cases Considered, Feature Flag (+6 more)
 
-### Community 136 - "AppTheme"
-Cohesion: 0.16
-Nodes (4): ActionsRoute(), LicensesRoute(), AppTheme(), rememberAppDarkTheme()
-
 ### Community 137 - "ConstructorParameterNaming"
 Cohesion: 0.40
 Nodes (5): active, excludeClassPattern, parameterPattern, privateParameterPattern, ConstructorParameterNaming
@@ -657,10 +665,6 @@ Nodes (5): active, methods, reason, value, ForbiddenMethodCall
 ### Community 139 - "FunctionOnlyReturningConstant"
 Cohesion: 0.40
 Nodes (5): active, excludedFunctions, ignoreActualFunction, ignoreOverridableFunction, FunctionOnlyReturningConstant
-
-### Community 140 - "ObjectPropertyNaming"
-Cohesion: 0.40
-Nodes (5): ObjectPropertyNaming, active, constantPattern, privatePropertyPattern, propertyPattern
 
 ### Community 141 - "TopLevelPropertyNaming"
 Cohesion: 0.40
@@ -674,9 +678,9 @@ Nodes (5): VariableNaming, active, excludeClassPattern, privateVariablePattern, 
 Cohesion: 0.40
 Nodes (5): on, push, workflow_dispatch, branches, paths
 
-### Community 144 - "r"
-Cohesion: 0.10
-Nodes (4): ActionsList(), ActionsScreen(), HomeFab(), SectionHeader()
+### Community 144 - "LicensesScreen.kt"
+Cohesion: 0.07
+Nodes (6): AppBar(), SearchAppBar(), SearchLeadingIcon(), LicenseEntry, LicenseRow(), LicensesScreen()
 
 ### Community 145 - "BracesOnIfStatements"
 Cohesion: 0.50
@@ -705,10 +709,6 @@ Nodes (4): active, forbiddenPatterns, imports, ForbiddenImport
 ### Community 151 - "ForbiddenVoid"
 Cohesion: 0.50
 Nodes (4): active, ignoreOverridden, ignoreUsageInGenerics, ForbiddenVoid
-
-### Community 152 - "FunctionParameterNaming"
-Cohesion: 0.50
-Nodes (4): active, excludeClassPattern, parameterPattern, FunctionParameterNaming
 
 ### Community 153 - "InvalidPackageDeclaration"
 Cohesion: 0.50
@@ -778,10 +778,6 @@ Nodes (4): name, runs-on, timeout-minutes, checks
 Cohesion: 0.67
 Nodes (3): active, forbiddenTypePatterns, AvoidReferentialEquality
 
-### Community 171 - "BooleanPropertyNaming"
-Cohesion: 0.67
-Nodes (3): active, allowedPattern, BooleanPropertyNaming
-
 ### Community 172 - "CascadingCallWrapping"
 Cohesion: 0.67
 Nodes (3): active, includeElvis, CascadingCallWrapping
@@ -842,10 +838,6 @@ Nodes (3): active, forbiddenName, ForbiddenClassName
 Cohesion: 0.67
 Nodes (3): active, rules, ForbiddenSuppress
 
-### Community 187 - "FunctionMaxLength"
-Cohesion: 0.67
-Nodes (3): active, maximumFunctionNameLength, FunctionMaxLength
-
 ### Community 188 - "ImplicitUnitReturnType"
 Cohesion: 0.67
 Nodes (3): active, allowExplicitReturnType, ImplicitUnitReturnType
@@ -858,9 +850,9 @@ Nodes (3): active, parameterPattern, LambdaParameterNaming
 Cohesion: 0.67
 Nodes (3): active, maxJumpCount, LoopWithTooManyJumpStatements
 
-### Community 191 - "MemberNameEqualsClassName"
+### Community 191 - "BooleanPropertyNaming"
 Cohesion: 0.67
-Nodes (3): active, ignoreOverridden, MemberNameEqualsClassName
+Nodes (3): active, allowedPattern, BooleanPropertyNaming
 
 ### Community 192 - "MissingPackageDeclaration"
 Cohesion: 0.67
@@ -874,17 +866,9 @@ Nodes (3): PackageNaming, active, packagePattern
 Cohesion: 0.67
 Nodes (3): VariableMaxLength, active, maximumVariableNameLength
 
-### Community 195 - "VariableMinLength"
-Cohesion: 0.67
-Nodes (3): VariableMinLength, active, minimumVariableNameLength
-
 ### Community 196 - "UnsafeCallOnNullableType"
 Cohesion: 0.67
 Nodes (3): UnsafeCallOnNullableType, active, excludes
-
-### Community 197 - ".displayName"
-Cohesion: 0.53
-Nodes (3): commitPickerDraft(), filterPickerApps(), sortPickerApps()
 
 ### Community 229 - "GitHub Reusable Actions"
 Cohesion: 0.18
@@ -915,24 +899,24 @@ Cohesion: 0.33
 Nodes (5): Credits, Download, Features, License, Preview
 
 ## Knowledge Gaps
-- **31 isolated node(s):** `NOT_FOUND`, `ENABLED`, `DISABLED`, `SUSPENDED`, `HIDDEN` (+26 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1086 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **65 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **31 isolated node(s):** `Multi`, `Single`, `Empty`, `New`, `DISABLED` (+26 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1084 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **72 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `YukiData` connect `.isChecked` to `SettingsRoute.kt`, `AboutScreen.kt`, `BottomSheet.kt`, `AppIconCache.kt`, `AppRow.kt`, `app`, `Backup.kt`, `SettingsDataStoreTest.kt`, `YukiAppInfo`, `YukiData`, `HomeRoute.kt`, `AutoFreezeWorker.kt`, `FilterBottomSheetContent.kt`, `HomeViewModel`, `AppsRoute.kt`, `HomeAppSheet`, `BackupSuspendTest.kt`, `BackupRestoreViewModelTest.kt`, `SettingsDialogs.kt`, `AutoFreezeService.kt`, `SettingsWorkingMode.kt`, `QSTileService.kt`, `Shortcuts.kt`, `YukiDataStore.kt`, `AppsScreen.kt`, `YukiAppManager`, `AppsViewModel.kt`, `YukiAppInfo`, `BackupRoundtripTest.kt`, `.onCreate`, `YukiApi`, `Test`, `AppTheme`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
-- **What connects `NOT_FOUND`, `ENABLED`, `DISABLED` to the rest of the system?**
+- **Why does `YukiApp` connect `YukiData` to `MainActivity.kt`, `app`, `Backup.kt`, `SettingsDataStoreTest.kt`, `.get`, `.setAppFrozen`, `AppMetaCache`, `BackupSuspendTest.kt`, `AppIconCacheTest.kt`, `AppMetadataDatabase`, `YukiDataTest`, `ShellPolicy`, `YukiSettings`, `YukiAppManager`, `BackupCategory`, `FuzzySearchTest`, `YukiAppManagerTest`, `AppsViewModel.kt`, `AppMetadataMigrationTest.kt`, `BackupRestoreScreenTest`, `AppMetadataDatabase`, `BackupRoundtripTest.kt`?**
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+- **What connects `Multi`, `Single`, `Empty` to the rest of the system?**
   _31 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `SettingsRoute.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.08073941562313655 - nodes in this community are weakly interconnected._
-- **Why does `AppMetaCache` connect `AppMetaCache` to `ActionEntity`, `AppRow.kt`, `app`, `YukiAppInfo`, `YukiData`, `HomeRoute.kt`, `HomeViewModel`, `ActionsUiState.kt`, `AppsRoute.kt`, `HomeAppSheet`, `AppMetaCacheStateTest`, `AppMetadataDatabase`, `YukiDataTest`, `AppPickerContent.kt`, `SettingsDialogs.kt`, `YukiDataStore.kt`, `AppsScreen.kt`, `AppMetadataDatabase`, `AppsViewModel.kt`, `YukiAppInfo`, `BackupRoundtripTest.kt`, `YukiApi`, `AppMetaCache.kt`, `AppActionsSheet.kt`, `.displayName`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _Cohesion score 0.08223972003499562 - nodes in this community are weakly interconnected._
+- **Why does `YukiData` connect `YukiDataTest` to `SettingsRoute.kt`, `AboutScreen.kt`, `AppIconCache.kt`, `AppRow.kt`, `app`, `Backup.kt`, `SettingsDataStoreTest.kt`, `YukiAppInfo`, `YukiData`, `FilterBottomSheetContent.kt`, `ActionsUiState`, `HomeViewModel`, `AppsRoute.kt`, `BackupSuspendTest.kt`, `SettingsDialogs.kt`, `AutoFreezeWorker.kt`, `SettingsWorkingMode.kt`, `YukiSettings`, `QSTileService.kt`, `Shortcuts.kt`, `YukiDataStore.kt`, `YukiAppManager`, `AppsViewModel.kt`, `.compare`, `BackupRoundtripTest.kt`, `DevicePolicy`, `Work.kt`, `AutoFreezeService.kt`, `AppTheme`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `AboutScreen.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.08536585365853659 - nodes in this community are weakly interconnected._
-- **Why does `YukiAppInfo` connect `YukiAppInfo` to `SettingsRoute.kt`, `BottomSheet.kt`, `AppRow.kt`, `Backup.kt`, `YukiData`, `HomeRoute.kt`, `AutoFreezeWorker.kt`, `.get`, `HomeViewModel`, `HomeAppSheet`, `AppMetaCacheStateTest`, `BackupRestoreViewModelTest.kt`, `matchesStatusFilter`, `ApiActivity`, `Shortcuts.kt`, `YukiDataStore.kt`, `AppsScreen.kt`, `AppMetaCache`, `YukiAppInfo`, `BackupRoundtripTest.kt`, `.isChecked`, `RestoreOptions`, `AppTheme`, `AppMetaCache.kt`, `HomeListCallbacks`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+  _Cohesion score 0.11561561561561562 - nodes in this community are weakly interconnected._
+- **Why does `YukiAppInfo` connect `YukiAppInfo` to `SettingsRoute.kt`, `AboutScreen.kt`, `AppRow.kt`, `Backup.kt`, `YukiData`, `HomeHostUi`, `.get`, `ActionsUiState`, `HomeViewModel`, `HomeAppSheet`, `AppMetaCache`, `dispatchers`, `YukiDataTest`, `AutoFreezeWorker.kt`, `matchesStatusFilter`, `LaunchAppHook.kt`, `ApiActivity`, `Shortcuts.kt`, `YukiDataStore.kt`, `HomeRoute`, `.compare`, `YukiAppManager`, `BackupRoundtripTest.kt`, `HomeSegmentedList`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `ActionEntity` be split into smaller, more focused modules?**
   _Cohesion score 0.07836538461538461 - nodes in this community are weakly interconnected._
