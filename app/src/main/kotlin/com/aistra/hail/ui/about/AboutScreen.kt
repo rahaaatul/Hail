@@ -46,6 +46,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.LinkInteractionListener
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
@@ -152,6 +153,11 @@ private fun LicenseDialog(onDismiss: () -> Unit) =
                                         LinkAnnotation.Url(
                                             it.substringAfter(": "),
                                             TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary)),
+                                            object : LinkInteractionListener {
+                                                override fun onClick(link: LinkAnnotation) {
+                                                    HUI.openLink((link as LinkAnnotation.Url).url)
+                                                }
+                                            },
                                         ),
                                     ) {
                                         append(it.substringBefore(": "))
