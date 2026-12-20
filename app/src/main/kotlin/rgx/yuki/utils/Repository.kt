@@ -5,7 +5,7 @@ import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 
-object YukiRepository {
+object Repository {
     suspend fun request(url: String): Result<String> =
         runCatching {
             withContext(Dispatchers.IO) {

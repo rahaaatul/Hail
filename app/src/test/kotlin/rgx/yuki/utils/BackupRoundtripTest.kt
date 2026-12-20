@@ -34,7 +34,7 @@ import java.util.zip.ZipOutputStream
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = YukiApp::class)
-class YukiBackupRoundtripTest {
+class BackupRoundtripTest {
     private lateinit var context: Context
     private lateinit var db: AppMetadataDatabase
 

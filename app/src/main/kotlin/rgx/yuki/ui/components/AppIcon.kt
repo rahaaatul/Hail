@@ -28,7 +28,7 @@ import rgx.yuki.R
 import rgx.yuki.ui.apps.AppIconStyle
 import rgx.yuki.ui.icons.Android
 import rgx.yuki.utils.AppIconCache
-import rgx.yuki.utils.YukiPackages
+import rgx.yuki.utils.Packages
 
 private val grayscaleColorFilter: ColorFilter =
     ColorFilter.colorMatrix(
@@ -56,7 +56,7 @@ internal fun AppIcon(
     val revision = style.revision
     var loaded by remember(info.packageName, iconSizePx, revision) { mutableStateOf(false) }
     val bitmap by produceState<ImageBitmap?>(initialValue = null, info.packageName, iconSizePx, revision) {
-        value = AppIconCache.loadIconBitmap(context, info, YukiPackages.myUserId, iconSizePx)?.asImageBitmap()
+        value = AppIconCache.loadIconBitmap(context, info, Packages.myUserId, iconSizePx)?.asImageBitmap()
         loaded = true
     }
     Box(modifier = modifier.size(size).padding(internalPadding)) {

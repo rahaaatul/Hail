@@ -12,7 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
-import rgx.yuki.utils.YukiTarget
+import rgx.yuki.utils.Target
 
 private val lightScheme =
     lightColorScheme(
@@ -113,7 +113,7 @@ fun AppTheme(
 ) {
     val colorScheme =
         when {
-            dynamicColor && YukiTarget.S -> {
+            dynamicColor && Target.S -> {
                 val context = LocalContext.current
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             }

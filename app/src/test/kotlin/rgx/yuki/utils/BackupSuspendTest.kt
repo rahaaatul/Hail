@@ -31,7 +31,7 @@ import java.util.zip.ZipFile
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = YukiApp::class)
-class YukiBackupSuspendTest {
+class BackupSuspendTest {
     private lateinit var tempDir: File
 
     @Before

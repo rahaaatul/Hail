@@ -15,10 +15,10 @@ import org.json.JSONObject
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.CheckedAppEntity
+import rgx.yuki.utils.Files
+import rgx.yuki.utils.Log
 import rgx.yuki.utils.StateFlagEntity
 import rgx.yuki.utils.TagEntity
-import rgx.yuki.utils.YukiFiles
-import rgx.yuki.utils.YukiLog
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -45,7 +45,7 @@ internal object YukiDataStore {
                 Dispatchers.IO +
                 // A write is best-effort: log and drop a failed background save instead of letting
                 // it escape as an uncaught exception (which would also fail unrelated runTest tests).
-                CoroutineExceptionHandler { _, throwable -> YukiLog.e(throwable) },
+                CoroutineExceptionHandler { _, throwable -> Log.e(throwable) },
         )
     private val writeMutex = Mutex()
 
@@ -138,7 +138,7 @@ internal object YukiDataStore {
     }
 
     private fun readTagsFromJson(): List<TagEntity> {
-        val raw = YukiFiles.read(tagsPath)?.takeIf { it.isNotBlank() }
+        val raw = Files.read(tagsPath)?.takeIf { it.isNotBlank() }
         val json = raw?.let { runCatching { JSONArray(it) }.getOrNull() }
         val tags =
             json?.let { source ->
@@ -159,7 +159,7 @@ internal object YukiDataStore {
     }
 
     private fun readAppsFromJson(): List<CheckedAppEntity> {
-        val raw = YukiFiles.read(appsPath)?.takeIf { it.isNotBlank() }
+        val raw = Files.read(appsPath)?.takeIf { it.isNotBlank() }
         val json = raw?.let { runCatching { JSONArray(it) }.getOrNull() }
         val apps =
             json?.let { source ->

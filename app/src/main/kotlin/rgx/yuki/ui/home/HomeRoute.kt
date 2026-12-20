@@ -87,10 +87,10 @@ import rgx.yuki.ui.icons.SelectAll
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.AppActions
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.YukiFiles
-import rgx.yuki.utils.YukiPackages
-import rgx.yuki.utils.YukiShortcuts
-import rgx.yuki.utils.YukiUI
+import rgx.yuki.utils.Files
+import rgx.yuki.utils.Packages
+import rgx.yuki.utils.Shortcuts
+import rgx.yuki.utils.UI
 import java.io.FileInputStream
 
 @Composable
@@ -216,7 +216,7 @@ private fun homeHostActions(
         onExportClipboard = { info -> exportToClipboard(listOf(info)) },
         onExportApk = { info ->
             val fileName =
-                YukiPackages.getUnhiddenPackageInfoOrNull(info.packageName)?.exportFileName
+                Packages.getUnhiddenPackageInfoOrNull(info.packageName)?.exportFileName
                     ?: info.packageName
             exportApkLauncher(info.packageName, fileName)
         },
@@ -547,10 +547,10 @@ private fun launchApp(
         AppActions
             .getLaunchIntent(pkg)
             .onSuccess { intent ->
-                YukiShortcuts.addDynamicShortcut(pkg)
+                Shortcuts.addDynamicShortcut(pkg)
                 context.startActivity(intent)
             }.onFailure {
-                YukiUI.showToast(R.string.activity_not_found)
+                UI.showToast(R.string.activity_not_found)
             }
     }
 }
@@ -621,7 +621,7 @@ private fun applyTagSelection(
 
 private fun createPinShortcut(info: AppInfo) {
     val pkg = info.packageName
-    YukiShortcuts.addPinShortcut(
+    Shortcuts.addPinShortcut(
         info,
         pkg,
         info.name,
@@ -630,9 +630,9 @@ private fun createPinShortcut(info: AppInfo) {
 }
 
 private fun openAppInfo(info: AppInfo) {
-    YukiUI.startActivity(
+    UI.startActivity(
         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-        YukiPackages.packageUri(info.packageName),
+        Packages.packageUri(info.packageName),
     )
 }
 
@@ -640,11 +640,11 @@ private fun importFromClipboard(
     context: Context,
     viewModel: HomeViewModel,
 ) {
-    val text = YukiUI.pasteText()
+    val text = UI.pasteText()
     if (text == null) return
     val names = HomeImportExport.parseImportText(text)
     val count = viewModel.importPackages(names, selectedTagId(viewModel))
-    YukiUI.showToast(context.getString(R.string.msg_imported, count.toString()))
+    UI.showToast(context.getString(R.string.msg_imported, count.toString()))
 }
 
 private suspend fun importFrozenApps(
@@ -654,13 +654,13 @@ private suspend fun importFrozenApps(
     val tagId = selectedTagId(viewModel)
     val names =
         withContext(Dispatchers.IO) {
-            YukiPackages
+            Packages
                 .getInstalledApplications()
                 .map { it.packageName }
                 .filter { AppManager.isAppFrozen(it) && !YukiData.isChecked(it) }
         }
     val count = viewModel.importPackages(names, tagId)
-    YukiUI.showToast(context.getString(R.string.msg_imported, count.toString()))
+    UI.showToast(context.getString(R.string.msg_imported, count.toString()))
     return count
 }
 
@@ -676,8 +676,8 @@ private fun visibleApps(viewModel: HomeViewModel): List<AppInfo> =
 
 private fun exportToClipboard(apps: List<AppInfo>) {
     if (apps.isEmpty()) return
-    YukiUI.copyText(HomeImportExport.exportText(apps))
-    YukiUI.showToast(
+    UI.copyText(HomeImportExport.exportText(apps))
+    UI.showToast(
         R.string.msg_exported,
         if (apps.size > 1) apps.size.toString() else apps[0].name,
     )
@@ -689,9 +689,9 @@ private suspend fun exportApkTo(
     packageName: String,
 ) {
     val applicationInfo =
-        withContext(Dispatchers.IO) { YukiPackages.getApplicationInfoOrNull(packageName) }
+        withContext(Dispatchers.IO) { Packages.getApplicationInfoOrNull(packageName) }
     if (applicationInfo == null) {
-        YukiUI.showToast(R.string.operation_failed, packageName)
+        UI.showToast(R.string.operation_failed, packageName)
         return
     }
     runCatching {
@@ -699,13 +699,13 @@ private suspend fun exportApkTo(
             FileInputStream(applicationInfo.sourceDir).use { source ->
                 context.contentResolver.openOutputStream(uri, "rwt").use { target ->
                     if (target == null) return@withContext
-                    YukiFiles.copy(source, target)
+                    Files.copy(source, target)
                 }
             }
         }
     }.onSuccess {
-        YukiUI.showToast(R.string.msg_extract_apk, uri.toString())
+        UI.showToast(R.string.msg_extract_apk, uri.toString())
     }.onFailure {
-        YukiUI.showToast(R.string.operation_failed, it.localizedMessage ?: "Unknown", true)
+        UI.showToast(R.string.operation_failed, it.localizedMessage ?: "Unknown", true)
     }
 }

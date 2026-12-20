@@ -10,7 +10,7 @@ import android.os.PowerManager
 import androidx.core.content.getSystemService
 import rgx.yuki.YukiSettings
 
-object YukiSystem {
+object System {
     fun isInteractive(context: Context): Boolean {
         val powerManger = context.getSystemService<PowerManager>()!!
         return powerManger.isInteractive

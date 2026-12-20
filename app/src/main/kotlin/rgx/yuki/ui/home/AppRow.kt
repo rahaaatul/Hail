@@ -34,7 +34,7 @@ import rgx.yuki.ui.components.AppTextsAppearance
 import rgx.yuki.ui.components.AppTextsConfig
 import rgx.yuki.ui.icons.MoreVert
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.YukiPackages
+import rgx.yuki.utils.Packages
 
 /**
  * One app row in the segmented Home list (T7): 48dp leading app icon, headline via
@@ -59,14 +59,14 @@ fun AppRow(
     val grayscale = YukiData.grayscaleIcon
     val name = AppMetaCache.displayName(packageName)
     val stateLabel = stringResource(stateLabelRes(state))
-    val cachedInfo = remember(packageName) { YukiPackages.getApplicationInfoOrNull(packageName) }
+    val cachedInfo = remember(packageName) { Packages.getApplicationInfoOrNull(packageName) }
     val androidInfoState =
         produceState<android.content.pm.ApplicationInfo?>(
             initialValue = cachedInfo,
             packageName,
         ) {
             if (value == null) {
-                value = withContext(Dispatchers.IO) { YukiPackages.getApplicationInfoOrNull(packageName) }
+                value = withContext(Dispatchers.IO) { Packages.getApplicationInfoOrNull(packageName) }
             }
         }
     val androidInfo = androidInfoState.value

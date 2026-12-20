@@ -67,8 +67,8 @@ import rgx.yuki.ui.icons.Send
 import rgx.yuki.ui.icons.Translate
 import rgx.yuki.ui.icons.Update
 import rgx.yuki.ui.theme.AppTheme
-import rgx.yuki.utils.YukiPackages
-import rgx.yuki.utils.YukiUI
+import rgx.yuki.utils.Packages
+import rgx.yuki.utils.UI
 import java.text.SimpleDateFormat
 
 @Composable
@@ -155,7 +155,7 @@ private fun LicenseDialog(onDismiss: () -> Unit) =
                                             TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary)),
                                             object : LinkInteractionListener {
                                                 override fun onClick(link: LinkAnnotation) {
-                                                    YukiUI.openLink((link as LinkAnnotation.Url).url)
+                                                    UI.openLink((link as LinkAnnotation.Url).url)
                                                 }
                                             },
                                         ),
@@ -177,7 +177,7 @@ private fun LicenseDialog(onDismiss: () -> Unit) =
 @Composable
 private fun AboutHeader() {
     Card(
-        onClick = { YukiUI.openLink(YukiData.URL_WHY_FREE_SOFTWARE) },
+        onClick = { UI.openLink(YukiData.URL_WHY_FREE_SOFTWARE) },
         modifier =
             Modifier
                 .height(dimensionResource(R.dimen.header_height))
@@ -217,12 +217,12 @@ private fun AboutVersionCard(installTime: Long) {
             icon = Update,
             title = R.string.label_version,
             desc = YukiData.VERSION,
-        ) { YukiUI.openLink(YukiData.URL_RELEASES) }
+        ) { UI.openLink(YukiData.URL_RELEASES) }
         ClickableItem(
             icon = InstallMobile,
             title = R.string.label_time,
             desc = SimpleDateFormat.getDateInstance().format(installTime),
-        ) { YukiUI.showToast("\uD83E\uDD76\uD83D\uDCA8\uD83D\uDC09") }
+        ) { UI.showToast("\uD83E\uDD76\uD83D\uDCA8\uD83D\uDC09") }
     }
 }
 
@@ -233,15 +233,15 @@ private fun AboutCommunityCard(onDonate: () -> Unit) {
             icon = Send,
             title = R.string.action_telegram,
             mirrored = true,
-        ) { YukiUI.openLink(YukiData.URL_TELEGRAM) }
+        ) { UI.openLink(YukiData.URL_TELEGRAM) }
         ClickableItem(
             icon = Group,
             title = R.string.action_qq,
-        ) { YukiUI.openLink(YukiData.URL_QQ) }
+        ) { UI.openLink(YukiData.URL_QQ) }
         ClickableItem(
             icon = LocalMall,
             title = R.string.action_fdroid,
-        ) { YukiUI.openLink(YukiData.URL_FDROID) }
+        ) { UI.openLink(YukiData.URL_FDROID) }
         ClickableItem(
             icon = Coffee,
             title = R.string.action_donate,
@@ -256,11 +256,11 @@ private fun AboutLinksCard(onOpenLicenses: () -> Unit) {
         ClickableItem(
             icon = Code,
             title = R.string.action_github,
-        ) { YukiUI.openLink(YukiData.URL_GITHUB) }
+        ) { UI.openLink(YukiData.URL_GITHUB) }
         ClickableItem(
             icon = Translate,
             title = R.string.action_translate,
-        ) { YukiUI.openLink(YukiData.URL_TRANSLATE) }
+        ) { UI.openLink(YukiData.URL_TRANSLATE) }
         ClickableItem(
             icon = Description,
             title = R.string.action_licenses,

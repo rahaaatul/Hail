@@ -1,12 +1,12 @@
 package rgx.yuki
 
 import rgx.yuki.BuildConfig
-import rgx.yuki.utils.YukiDhizuku
-import rgx.yuki.utils.YukiIsland
-import rgx.yuki.utils.YukiPackages
-import rgx.yuki.utils.YukiPolicy
-import rgx.yuki.utils.YukiShell
-import rgx.yuki.utils.YukiShizuku
+import rgx.yuki.utils.Dhizuku
+import rgx.yuki.utils.Island
+import rgx.yuki.utils.Packages
+import rgx.yuki.utils.Policy
+import rgx.yuki.utils.Shell
+import rgx.yuki.utils.Shizuku
 
 /**
  * Applies the freeze/unfreeze mode selected in [YukiSettings.workingMode] to a single package.
@@ -26,7 +26,7 @@ internal object AppFrozenDispatch {
             workingMode.startsWith(YukiData.DHIZUKU) -> setDhizukuFrozen(packageName, frozen, workingMode)
             workingMode.startsWith(YukiData.ISLAND) -> setIslandFrozen(packageName, frozen, workingMode)
             workingMode.startsWith(YukiData.PRIVAPP) -> setPrivilegedFrozen(packageName, frozen, workingMode)
-            workingMode.startsWith(YukiData.JAILBREAK) -> YukiPackages.setAppDisabled(packageName, frozen)
+            workingMode.startsWith(YukiData.JAILBREAK) -> Packages.setAppDisabled(packageName, frozen)
             workingMode.startsWith(YukiData.SU) -> setShellFrozen(packageName, frozen, workingMode)
             workingMode.startsWith(YukiData.SHIZUKU) -> setShizukuFrozen(packageName, frozen, workingMode)
             else -> false
@@ -39,8 +39,8 @@ internal object AppFrozenDispatch {
         workingMode: String,
     ): Boolean =
         when (workingMode) {
-            YukiData.MODE_OWNER_HIDE -> YukiPolicy.setAppHidden(packageName, frozen)
-            YukiData.MODE_OWNER_SUSPEND -> YukiPolicy.setAppSuspended(packageName, frozen)
+            YukiData.MODE_OWNER_HIDE -> Policy.setAppHidden(packageName, frozen)
+            YukiData.MODE_OWNER_SUSPEND -> Policy.setAppSuspended(packageName, frozen)
             else -> false
         }
 
@@ -50,8 +50,8 @@ internal object AppFrozenDispatch {
         workingMode: String,
     ): Boolean =
         when (workingMode) {
-            YukiData.MODE_DHIZUKU_HIDE -> YukiDhizuku.setAppHidden(packageName, frozen)
-            YukiData.MODE_DHIZUKU_SUSPEND -> YukiDhizuku.setAppSuspended(packageName, frozen)
+            YukiData.MODE_DHIZUKU_HIDE -> Dhizuku.setAppHidden(packageName, frozen)
+            YukiData.MODE_DHIZUKU_SUSPEND -> Dhizuku.setAppSuspended(packageName, frozen)
             else -> false
         }
 
@@ -61,8 +61,8 @@ internal object AppFrozenDispatch {
         workingMode: String,
     ): Boolean =
         when (workingMode) {
-            YukiData.MODE_ISLAND_HIDE -> YukiIsland.setAppHidden(packageName, frozen)
-            YukiData.MODE_ISLAND_SUSPEND -> YukiIsland.setAppSuspended(packageName, frozen)
+            YukiData.MODE_ISLAND_HIDE -> Island.setAppHidden(packageName, frozen)
+            YukiData.MODE_ISLAND_SUSPEND -> Island.setAppSuspended(packageName, frozen)
             else -> false
         }
 
@@ -73,7 +73,7 @@ internal object AppFrozenDispatch {
     ): Boolean =
         when (workingMode) {
             YukiData.MODE_PRIVAPP_STOP -> !frozen || AppManager.forceStopApp(packageName)
-            YukiData.MODE_PRIVAPP_DISABLE -> YukiPackages.setAppDisabled(packageName, frozen)
+            YukiData.MODE_PRIVAPP_DISABLE -> Packages.setAppDisabled(packageName, frozen)
             else -> false
         }
 
@@ -84,9 +84,9 @@ internal object AppFrozenDispatch {
     ): Boolean =
         when (workingMode) {
             YukiData.MODE_SU_STOP -> !frozen || AppManager.forceStopApp(packageName)
-            YukiData.MODE_SU_DISABLE -> YukiShell.setAppDisabled(packageName, frozen)
-            YukiData.MODE_SU_HIDE -> YukiShell.setAppHidden(packageName, frozen)
-            YukiData.MODE_SU_SUSPEND -> YukiShell.setAppSuspended(packageName, frozen)
+            YukiData.MODE_SU_DISABLE -> Shell.setAppDisabled(packageName, frozen)
+            YukiData.MODE_SU_HIDE -> Shell.setAppHidden(packageName, frozen)
+            YukiData.MODE_SU_SUSPEND -> Shell.setAppSuspended(packageName, frozen)
             else -> false
         }
 
@@ -97,9 +97,9 @@ internal object AppFrozenDispatch {
     ): Boolean =
         when (workingMode) {
             YukiData.MODE_SHIZUKU_STOP -> !frozen || AppManager.forceStopApp(packageName)
-            YukiData.MODE_SHIZUKU_DISABLE -> YukiShizuku.setAppDisabled(packageName, frozen)
-            YukiData.MODE_SHIZUKU_HIDE -> YukiShizuku.setAppHidden(packageName, frozen)
-            YukiData.MODE_SHIZUKU_SUSPEND -> YukiShizuku.setAppSuspended(packageName, frozen)
+            YukiData.MODE_SHIZUKU_DISABLE -> Shizuku.setAppDisabled(packageName, frozen)
+            YukiData.MODE_SHIZUKU_HIDE -> Shizuku.setAppHidden(packageName, frozen)
+            YukiData.MODE_SHIZUKU_SUSPEND -> Shizuku.setAppSuspended(packageName, frozen)
             else -> false
         }
 }

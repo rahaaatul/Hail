@@ -28,7 +28,7 @@ class AppActionsTest {
 
         mockkObject(YukiSettings)
         mockkObject(AppManager)
-        mockkObject(YukiPackages)
+        mockkObject(Packages)
     }
 
     @After
@@ -40,7 +40,7 @@ class AppActionsTest {
     fun `ensureUnfrozen returns failure when package not found`() =
         runTest {
             every { AppManager.isAppFrozen("missing") } returns false
-            every { YukiPackages.getApplicationInfoOrNull("missing") } returns null
+            every { Packages.getApplicationInfoOrNull("missing") } returns null
 
             val result = AppActions.ensureUnfrozen("missing")
 
@@ -51,7 +51,7 @@ class AppActionsTest {
     fun `ensureUnfrozen returns failure when unfreeze fails`() =
         runTest {
             val pkg = "com.example.test"
-            every { YukiPackages.getApplicationInfoOrNull(pkg) } returns mockk<ApplicationInfo>()
+            every { Packages.getApplicationInfoOrNull(pkg) } returns mockk<ApplicationInfo>()
             every { AppManager.isAppFrozen(pkg) } returns true
             coEvery { AppManager.setAppFrozen(pkg, false) } returns false
 
@@ -64,7 +64,7 @@ class AppActionsTest {
     fun `ensureUnfrozen returns success when already unfrozen`() =
         runTest {
             val pkg = "com.example.test"
-            every { YukiPackages.getApplicationInfoOrNull(pkg) } returns mockk<ApplicationInfo>()
+            every { Packages.getApplicationInfoOrNull(pkg) } returns mockk<ApplicationInfo>()
             every { AppManager.isAppFrozen(pkg) } returns false
 
             val result = AppActions.ensureUnfrozen(pkg)

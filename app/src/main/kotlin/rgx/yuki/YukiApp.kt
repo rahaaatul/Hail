@@ -28,10 +28,10 @@ import rgx.yuki.YukiSettings
 import rgx.yuki.migrateSettingsFromSharedPreferences
 import rgx.yuki.services.AutoFreezeService
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.YukiDhizuku
-import rgx.yuki.utils.YukiLog
-import rgx.yuki.utils.YukiShell
-import rgx.yuki.utils.YukiTarget
+import rgx.yuki.utils.Dhizuku
+import rgx.yuki.utils.Log
+import rgx.yuki.utils.Shell
+import rgx.yuki.utils.Target
 
 class YukiApp : Application() {
     override fun onCreate() {
@@ -76,18 +76,18 @@ class YukiApp : Application() {
                         lastWorkingMode = settings.workingMode
                         syncRootShell()
                     }
-                    if (settings.workingMode.startsWith(YukiData.DHIZUKU)) YukiDhizuku.init()
+                    if (settings.workingMode.startsWith(YukiData.DHIZUKU)) Dhizuku.init()
                 }
             }
         }
 
-        if (YukiSettings.workingMode.startsWith(YukiData.DHIZUKU)) YukiDhizuku.init()
+        if (YukiSettings.workingMode.startsWith(YukiData.DHIZUKU)) Dhizuku.init()
     }
 
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun syncRootShell() {
-        if (YukiSettings.workingMode.startsWith(YukiData.SU)) YukiShell.start() else YukiShell.stop()
+        if (YukiSettings.workingMode.startsWith(YukiData.SU)) Shell.start() else Shell.stop()
     }
 
     fun setAutoFreezeService(
@@ -105,7 +105,7 @@ class YukiApp : Application() {
             // Background start limits (Android 12+) can reject this; a rejected start must not crash
             // the caller, and the next lifecycle event retries it.
             runCatching { ContextCompat.startForegroundService(context, intent) }
-                .onFailure { YukiLog.e(it) }
+                .onFailure { Log.e(it) }
         } else {
             stopService(intent)
             setAutoFreezeServiceEnabled(false)
@@ -179,7 +179,7 @@ class YukiApp : Application() {
     }
 
     fun setAppTheme(theme: String) {
-        if (YukiTarget.S) {
+        if (Target.S) {
             getSystemService<UiModeManager>()!!.setApplicationNightMode(
                 when (theme) {
                     YukiData.THEME_LIGHT -> UiModeManager.MODE_NIGHT_NO

@@ -13,12 +13,12 @@ import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import rgx.yuki.BuildConfig
 import rgx.yuki.YukiApi
-import rgx.yuki.utils.YukiTarget
+import rgx.yuki.utils.Target
 
 class LaunchAppHook : XposedModule() {
     @Throws(Throwable::class)
     override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
-        if (!YukiTarget.O || !param.isFirstPackage || param.packageName == BuildConfig.APPLICATION_ID) {
+        if (!Target.O || !param.isFirstPackage || param.packageName == BuildConfig.APPLICATION_ID) {
             return
         }
         hookLauncherApp()

@@ -21,7 +21,7 @@ import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import kotlin.coroutines.CoroutineContext
 
-object YukiShortcuts : CoroutineScope {
+object Shortcuts : CoroutineScope {
     override val coroutineContext: CoroutineContext get() = Dispatchers.Main
 
     private val iconLoader by lazy {
@@ -113,7 +113,7 @@ object YukiShortcuts : CoroutineScope {
                     .build()
             ShortcutManagerCompat.requestPinShortcut(app, shortcut, null)
         } else {
-            YukiUI.showToast(
+            UI.showToast(
                 R.string.operation_failed,
                 app.getString(R.string.action_add_pin_shortcut),
             )
@@ -122,7 +122,7 @@ object YukiShortcuts : CoroutineScope {
 
     fun addDynamicShortcut(packageName: String) {
         if (YukiSettings.biometricLogin) return
-        val applicationInfo = YukiPackages.getApplicationInfoOrNull(packageName)
+        val applicationInfo = Packages.getApplicationInfoOrNull(packageName)
         launch {
             val shortcut =
                 ShortcutInfoCompat

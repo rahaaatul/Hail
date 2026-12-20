@@ -4,8 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import rgx.yuki.YukiApp.Companion.app
-import rgx.yuki.utils.YukiShizuku.setAppRestricted
-import rgx.yuki.utils.YukiTarget
+import rgx.yuki.utils.Shizuku.setAppRestricted
+import rgx.yuki.utils.Target
 
 class UnsuspendedReceiver : BroadcastReceiver() {
     override fun onReceive(
@@ -14,7 +14,7 @@ class UnsuspendedReceiver : BroadcastReceiver() {
     ) {
         if (intent.action == ACTION_PACKAGE_UNSUSPENDED_MANUALLY) {
             runCatching {
-                if (YukiTarget.P) {
+                if (Target.P) {
                     setAppRestricted(
                         intent.getStringExtra(Intent.EXTRA_PACKAGE_NAME)!!,
                         false,

@@ -18,7 +18,7 @@ import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuBinderWrapper
 import rikka.shizuku.SystemServiceHelper
 
-object YukiShizuku {
+object Shizuku {
     val isRoot get() = Shizuku.getUid() == 0
     private val callerPackage get() = if (isRoot) BuildConfig.APPLICATION_ID else "com.android.shell"
 
@@ -27,7 +27,7 @@ object YukiShizuku {
         original: IBinder,
     ): Any =
         Class.forName("$className\$Stub").run {
-            if (YukiTarget.P) {
+            if (Target.P) {
                 HiddenApiBypass.invoke(this, null, "asInterface", ShizukuBinderWrapper(original))
             } else {
                 getMethod("asInterface", IBinder::class.java).invoke(null, ShizukuBinderWrapper(original))
@@ -62,20 +62,20 @@ object YukiShizuku {
                 )
                 true
             }.getOrElse {
-                YukiLog.e(it)
+                Log.e(it)
                 false
             }
 
     fun forceStopApp(packageName: String): Boolean =
         runCatching {
             asInterface("android.app.IActivityManager", Context.ACTIVITY_SERVICE).let {
-                if (YukiTarget.P) {
+                if (Target.P) {
                     HiddenApiBypass.invoke(
                         it::class.java,
                         it,
                         "forceStopPackage",
                         packageName,
-                        YukiPackages.myUserId,
+                        Packages.myUserId,
                     )
                 } else {
                     it::class.java
@@ -86,13 +86,13 @@ object YukiShizuku {
                         ).invoke(
                             it,
                             packageName,
-                            YukiPackages.myUserId,
+                            Packages.myUserId,
                         )
                 }
             }
             true
         }.getOrElse {
-            YukiLog.e(it)
+            Log.e(it)
             false
         }
 
@@ -100,7 +100,7 @@ object YukiShizuku {
         packageName: String,
         disabled: Boolean,
     ): Boolean {
-        YukiPackages.getApplicationInfoOrNull(packageName) ?: return false
+        Packages.getApplicationInfoOrNull(packageName) ?: return false
         if (disabled) forceStopApp(packageName)
         runCatching {
             val pm = asInterface("android.content.pm.IPackageManager", "package")
@@ -118,18 +118,18 @@ object YukiShizuku {
                     Int::class.java,
                     Int::class.java,
                     String::class.java,
-                ).invoke(pm, packageName, newState, 0, YukiPackages.myUserId, BuildConfig.APPLICATION_ID)
+                ).invoke(pm, packageName, newState, 0, Packages.myUserId, BuildConfig.APPLICATION_ID)
         }.onFailure {
-            YukiLog.e(it)
+            Log.e(it)
         }
-        return YukiPackages.isAppDisabled(packageName) == disabled
+        return Packages.isAppDisabled(packageName) == disabled
     }
 
     fun setAppHidden(
         packageName: String,
         hidden: Boolean,
     ): Boolean {
-        YukiPackages.getApplicationInfoOrNull(packageName) ?: return false
+        Packages.getApplicationInfoOrNull(packageName) ?: return false
         if (hidden) forceStopApp(packageName)
         return runCatching {
             val pm = asInterface("android.content.pm.IPackageManager", "package")
@@ -139,9 +139,9 @@ object YukiShizuku {
                     String::class.java,
                     Boolean::class.java,
                     Int::class.java,
-                ).invoke(pm, packageName, hidden, YukiPackages.myUserId) as Boolean
+                ).invoke(pm, packageName, hidden, Packages.myUserId) as Boolean
         }.getOrElse {
-            YukiLog.e(it)
+            Log.e(it)
             false
         }
     }
@@ -150,14 +150,14 @@ object YukiShizuku {
         packageName: String,
         suspended: Boolean,
     ): Boolean {
-        YukiPackages.getApplicationInfoOrNull(packageName) ?: return false
-        if (YukiTarget.P) setAppRestricted(packageName, suspended)
+        Packages.getApplicationInfoOrNull(packageName) ?: return false
+        if (Target.P) setAppRestricted(packageName, suspended)
         if (suspended) forceStopApp(packageName)
         return runCatching {
             val pm = asInterface("android.content.pm.IPackageManager", "package")
             (
                 when {
-                    YukiTarget.U -> {
+                    Target.U -> {
                         runCatching {
                             HiddenApiBypass.invoke(
                                 pm::class.java,
@@ -170,8 +170,8 @@ object YukiShizuku {
                                 if (suspended) suspendDialogInfo else null,
                                 0,
                                 callerPackage,
-                                YukiPackages.myUserId,
-                                YukiPackages.myUserId,
+                                Packages.myUserId,
+                                Packages.myUserId,
                             )
                         }.getOrElse {
                             if (it is NoSuchMethodException) {
@@ -182,7 +182,7 @@ object YukiShizuku {
                         }
                     }
 
-                    YukiTarget.Q -> {
+                    Target.Q -> {
                         runCatching {
                             setPackagesSuspendedAsUserSinceQ(pm, packageName, suspended)
                         }.getOrElse {
@@ -194,18 +194,18 @@ object YukiShizuku {
                         }
                     }
 
-                    YukiTarget.P -> {
+                    Target.P -> {
                         setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
                     }
 
-                    YukiTarget.N -> {
+                    Target.N -> {
                         pm::class.java
                             .getMethod(
                                 "setPackagesSuspendedAsUser",
                                 Array<String>::class.java,
                                 Boolean::class.java,
                                 Int::class.java,
-                            ).invoke(pm, arrayOf(packageName), suspended, YukiPackages.myUserId)
+                            ).invoke(pm, arrayOf(packageName), suspended, Packages.myUserId)
                     }
 
                     else -> {
@@ -214,7 +214,7 @@ object YukiShizuku {
                 } as Array<*>
             ).isEmpty()
         }.getOrElse {
-            YukiLog.e(it)
+            Log.e(it)
             false
         }
     }
@@ -235,7 +235,7 @@ object YukiShizuku {
             null,
             if (suspended) suspendDialogInfo else null,
             callerPackage,
-            YukiPackages.myUserId,
+            Packages.myUserId,
         )
 
     @RequiresApi(Build.VERSION_CODES.P)
@@ -254,7 +254,7 @@ object YukiShizuku {
             null,
             null,
             callerPackage,
-            YukiPackages.myUserId,
+            Packages.myUserId,
         )
 
     private val suspendDialogInfo: Any
@@ -282,20 +282,20 @@ object YukiShizuku {
                 appops,
                 "setMode",
                 HiddenApiBypass.invoke(AppOpsManager::class.java, null, "strOpToOp", "android:run_any_in_background"),
-                YukiPackages.packageUid(packageName),
+                Packages.packageUid(packageName),
                 packageName,
                 if (restricted) AppOpsManager.MODE_IGNORED else AppOpsManager.MODE_ALLOWED,
             )
             true
         }.getOrElse {
-            YukiLog.e(it)
+            Log.e(it)
             false
         }
 
     fun uninstallApp(packageName: String): Pair<Boolean, String?> {
         val result =
             execute(
-                "pm ${if (YukiPackages.canUninstallNormally(packageName)) "uninstall" else "uninstall --user current"} $packageName",
+                "pm ${if (Packages.canUninstallNormally(packageName)) "uninstall" else "uninstall --user current"} $packageName",
             )
         return (result.first == 0) to result.second
     }

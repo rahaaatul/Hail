@@ -17,7 +17,7 @@ object AppActions {
 
     suspend fun ensureUnfrozen(packageName: String): Result<Unit> =
         withContext(Dispatchers.IO) {
-            if (YukiPackages.getApplicationInfoOrNull(packageName) == null) {
+            if (Packages.getApplicationInfoOrNull(packageName) == null) {
                 return@withContext Result.failure(
                     IllegalArgumentException(app().getString(R.string.action_app_unavailable, packageName)),
                 )
@@ -38,7 +38,7 @@ object AppActions {
     suspend fun getLaunchIntent(packageName: String): Result<Intent> =
         withContext(Dispatchers.IO) {
             if (YukiSettings.workingMode == YukiData.MODE_ISLAND_HIDE) {
-                YukiIsland.ensureLaunchIntentExists(packageName)
+                Island.ensureLaunchIntentExists(packageName)
             }
             val launchIntent =
                 app().packageManager.getLaunchIntentForPackage(packageName)

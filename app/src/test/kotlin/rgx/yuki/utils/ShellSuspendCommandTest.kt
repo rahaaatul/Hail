@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
-class YukiShellSuspendCommandTest {
+class ShellSuspendCommandTest {
     @Test
     fun `suspend command runs as shell user`() {
         assertEquals(

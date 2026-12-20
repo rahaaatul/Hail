@@ -14,14 +14,14 @@ import kotlinx.coroutines.launch
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
-import rgx.yuki.utils.YukiDhizuku
-import rgx.yuki.utils.YukiIsland
-import rgx.yuki.utils.YukiLog
-import rgx.yuki.utils.YukiPackages
-import rgx.yuki.utils.YukiPolicy
-import rgx.yuki.utils.YukiShell
-import rgx.yuki.utils.YukiTarget
-import rgx.yuki.utils.YukiUI
+import rgx.yuki.utils.Dhizuku
+import rgx.yuki.utils.Island
+import rgx.yuki.utils.Log
+import rgx.yuki.utils.Packages
+import rgx.yuki.utils.Policy
+import rgx.yuki.utils.Shell
+import rgx.yuki.utils.Target
+import rgx.yuki.utils.UI
 import rikka.shizuku.Shizuku
 
 internal fun handleWorkingModeChange(
@@ -41,7 +41,7 @@ internal fun handleWorkingModeChange(
     }
 
 private fun handleOwnerMode(ctx: WorkingModeContext): Boolean =
-    if (YukiPolicy.isDeviceOwnerActive) {
+    if (Policy.isDeviceOwnerActive) {
         true
     } else {
         ctx.onShowDeviceOwnerDialog()
@@ -72,22 +72,22 @@ private fun handleDhizukuMode(
                     }.first()
                 if (result) {
                     rememberState.value = mode
-                    if (YukiTarget.O) YukiDhizuku.setDelegatedScopes()
+                    if (Target.O) Dhizuku.setDelegatedScopes()
                 }
             }
             false
         }
     }.getOrElse {
-        YukiLog.e(it)
-        YukiUI.showToast(R.string.permission_denied)
+        Log.e(it)
+        UI.showToast(R.string.permission_denied)
         false
     }
 
 private fun handleSuMode(): Boolean =
-    if (YukiShell.checkSU) {
+    if (Shell.checkSU) {
         true
     } else {
-        YukiUI.showToast(R.string.permission_denied)
+        UI.showToast(R.string.permission_denied)
         false
     }
 
@@ -95,9 +95,9 @@ private fun handleJailbreakMode(ctx: WorkingModeContext): Boolean {
     val granted =
         ContextCompat.checkSelfPermission(ctx.context, CHANGE_COMPONENT_ENABLED_STATE) ==
             PackageManager.PERMISSION_GRANTED ||
-            YukiShell.grantPermission(ctx.context.packageName, CHANGE_COMPONENT_ENABLED_STATE)
+            Shell.grantPermission(ctx.context.packageName, CHANGE_COMPONENT_ENABLED_STATE)
     if (!granted) {
-        YukiUI.showToast(R.string.permission_denied)
+        UI.showToast(R.string.permission_denied)
     }
     return granted
 }
@@ -118,7 +118,7 @@ private fun handleShizukuMode(
             }
 
             Shizuku.shouldShowRequestPermissionRationale() -> {
-                YukiUI.showToast(R.string.permission_denied)
+                UI.showToast(R.string.permission_denied)
                 false
             }
 
@@ -144,8 +144,8 @@ private fun handleShizukuMode(
             }
         }
     }.getOrElse {
-        YukiLog.e(it)
-        YukiUI.showToast(R.string.shizuku_missing)
+        Log.e(it)
+        UI.showToast(R.string.shizuku_missing)
         false
     }
 
@@ -155,11 +155,11 @@ private fun handleIslandMode(
 ): Boolean =
     runCatching {
         when {
-            mode == YukiData.MODE_ISLAND_HIDE && YukiIsland.freezePermissionGranted() -> {
+            mode == YukiData.MODE_ISLAND_HIDE && Island.freezePermissionGranted() -> {
                 true
             }
 
-            mode == YukiData.MODE_ISLAND_SUSPEND && YukiIsland.suspendPermissionGranted() -> {
+            mode == YukiData.MODE_ISLAND_SUSPEND && Island.suspendPermissionGranted() -> {
                 true
             }
 
@@ -167,9 +167,9 @@ private fun handleIslandMode(
                 ctx.scope.launch {
                     ctx.requestPermissionLauncher.launch(
                         if (mode == YukiData.MODE_ISLAND_HIDE) {
-                            YukiIsland.PERMISSION_FREEZE_PACKAGE
+                            Island.PERMISSION_FREEZE_PACKAGE
                         } else {
-                            YukiIsland.PERMISSION_SUSPEND_PACKAGE
+                            Island.PERMISSION_SUSPEND_PACKAGE
                         },
                     )
                 }
@@ -177,19 +177,19 @@ private fun handleIslandMode(
             }
         }
     }.getOrElse {
-        YukiLog.e(it)
-        YukiUI.showToast(R.string.permission_denied)
+        Log.e(it)
+        UI.showToast(R.string.permission_denied)
         false
     }.also {
         if (it) {
-            YukiIsland.checkOwnerApp()
+            Island.checkOwnerApp()
         }
     }
 
 private fun handlePrivAppMode(): Boolean =
-    if (YukiPackages.isPrivilegedApp(app.packageName)) {
+    if (Packages.isPrivilegedApp(app.packageName)) {
         true
     } else {
-        YukiUI.showToast(R.string.permission_denied)
+        UI.showToast(R.string.permission_denied)
         false
     }

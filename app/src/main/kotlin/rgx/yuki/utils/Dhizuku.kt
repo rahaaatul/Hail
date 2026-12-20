@@ -14,11 +14,11 @@ import com.rosan.dhizuku.shared.DhizukuVariables
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rgx.yuki.YukiApp.Companion.app
 
-object YukiDhizuku {
+object Dhizuku {
     private val dpm = app.getSystemService<DevicePolicyManager>()!!
 
     fun init() {
-        if (Dhizuku.init(app) && Dhizuku.isPermissionGranted() && YukiTarget.O) setDelegatedScopes()
+        if (Dhizuku.init(app) && Dhizuku.isPermissionGranted() && Target.O) setDelegatedScopes()
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -40,7 +40,7 @@ object YukiDhizuku {
         hidden: Boolean,
     ): Boolean =
         runCatching {
-            YukiTarget.O &&
+            Target.O &&
                 dpm::class.java
                     .getMethod(
                         "setApplicationHidden",
@@ -55,7 +55,7 @@ object YukiDhizuku {
         suspended: Boolean,
     ): Boolean =
         runCatching {
-            YukiTarget.O &&
+            Target.O &&
                 (
                     dpm::class.java
                         .getMethod(
@@ -71,7 +71,7 @@ object YukiDhizuku {
     fun uninstallApp(packageName: String): Boolean =
         runCatching {
             val installer = app.packageManager.packageInstaller
-            if (YukiTarget.P) HiddenApiBypass.setHiddenApiExemptions("")
+            if (Target.P) HiddenApiBypass.setHiddenApiExemptions("")
             val mPackageName = installer::class.java.getDeclaredField("mInstallerPackageName")
             mPackageName.isAccessible = true
             if (mPackageName.get(installer) != DhizukuVariables.OFFICIAL_PACKAGE_NAME) {

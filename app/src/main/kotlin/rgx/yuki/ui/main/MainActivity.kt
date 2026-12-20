@@ -63,8 +63,8 @@ import rgx.yuki.ui.settings.DataRoute
 import rgx.yuki.ui.settings.SettingsRoute
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.ui.theme.rememberAppDarkTheme
-import rgx.yuki.utils.YukiPolicy
-import rgx.yuki.utils.YukiUI
+import rgx.yuki.utils.Policy
+import rgx.yuki.utils.UI
 import androidx.compose.material3.AlertDialog as ComposeAlertDialog
 import rgx.yuki.ui.icons.Settings as SettingsIcon
 
@@ -94,7 +94,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     is AuthenticationResult.Error -> {
-                        YukiUI.showToast(result.errString)
+                        UI.showToast(result.errString)
                         finishAndRemoveTask()
                     }
 
@@ -299,7 +299,7 @@ class MainActivity : ComponentActivity() {
         try {
             startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            YukiUI.showToast(getString(R.string.msg_biometric_settings_not_found))
+            UI.showToast(getString(R.string.msg_biometric_settings_not_found))
             finishAndRemoveTask()
         }
     }
@@ -354,8 +354,8 @@ private fun OwnerRemoveDialog(
         text = { Text(text = stringResource(R.string.msg_remove_owner)) },
         confirmButton = {
             TextButton(onClick = {
-                YukiPolicy.setOrganizationName()
-                YukiPolicy.removeDeviceOwner()
+                Policy.setOrganizationName()
+                Policy.removeDeviceOwner()
                 onVisibilityChange(false)
             }) {
                 Text(text = stringResource(R.string.action_continue))

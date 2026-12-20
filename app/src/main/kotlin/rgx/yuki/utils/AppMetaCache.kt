@@ -124,7 +124,7 @@ object AppMetaCache {
         scope.launch {
             loadDatabaseIntoCache()
             cacheReadyDeferred.complete(Unit)
-            prefetch(YukiPackages.getInstalledApplications()).join()
+            prefetch(Packages.getInstalledApplications()).join()
         }
 
     fun prefetch(applicationInfo: Collection<ApplicationInfo>): Job =
@@ -171,7 +171,7 @@ object AppMetaCache {
 
     suspend fun getInstalledApplicationsCacheFirst(forceRefresh: Boolean = false): List<ApplicationInfo> {
         cachedApplications().takeIf { it.isNotEmpty() && !forceRefresh }?.let { return it }
-        val refreshed = withContext(Dispatchers.IO) { YukiPackages.getInstalledApplications() }
+        val refreshed = withContext(Dispatchers.IO) { Packages.getInstalledApplications() }
         // State is re-derived asynchronously; callers render UNKNOWN until the revision bumps.
         prefetch(refreshed)
         return refreshed
@@ -192,7 +192,7 @@ object AppMetaCache {
             packageLocks.clear()
             database.appMetadataDao().deleteAll()
             revisionState.value++
-            val applicationInfo = YukiPackages.getInstalledApplications()
+            val applicationInfo = Packages.getInstalledApplications()
             val installedPackages = applicationInfo.mapTo(HashSet()) { it.packageName }
             applicationInfo
                 .map { info ->
@@ -215,7 +215,7 @@ object AppMetaCache {
             val changed =
                 withContext(Dispatchers.IO) {
                     packageNames.mapNotNull { packageName ->
-                        val info = YukiPackages.getApplicationInfoOrNull(packageName)
+                        val info = Packages.getApplicationInfoOrNull(packageName)
                         cache.computeIfPresent(packageName) { _, entry ->
                             entry.withFreshState(info)
                         }
@@ -235,7 +235,7 @@ object AppMetaCache {
     fun invalidatePackage(packageName: String): Job =
         scope.launch {
             withContext(Dispatchers.IO) {
-                val info = YukiPackages.getApplicationInfoOrNull(packageName)
+                val info = Packages.getApplicationInfoOrNull(packageName)
                 if (info == null) {
                     installedApplications.remove(packageName)
                 } else {
@@ -259,8 +259,8 @@ object AppMetaCache {
     ) {
         val lock = packageLocks.getOrPut(packageName) { Mutex() }
         lock.withLock {
-            val info = knownInfo ?: YukiPackages.getApplicationInfoOrNull(packageName)
-            val packageInfo = YukiPackages.getUnhiddenPackageInfoOrNull(packageName)
+            val info = knownInfo ?: Packages.getApplicationInfoOrNull(packageName)
+            val packageInfo = Packages.getUnhiddenPackageInfoOrNull(packageName)
             val sourceSignature =
                 listOf(
                     info?.sourceDir,
@@ -300,7 +300,7 @@ object AppMetaCache {
     }
 
     internal fun installedFrom(info: ApplicationInfo?): Boolean {
-        // Mirrors YukiPackages.isInstalled: a broken record keeps FLAG_INSTALLED but its APK is gone.
+        // Mirrors Packages.isInstalled: a broken record keeps FLAG_INSTALLED but its APK is gone.
         return info != null &&
             info.flags and ApplicationInfo.FLAG_INSTALLED != 0 &&
             (info.sourceDir == null || File(info.sourceDir).exists())
@@ -332,9 +332,9 @@ object AppMetaCache {
         }
     }
 
-    // YukiPackages.isApp* re-query PackageManager for each flag; derive the same checks from a single
+    // Packages.isApp* re-query PackageManager for each flag; derive the same checks from a single
     // already-fetched ApplicationInfo so one lookup serves the whole state.
-    private fun isSuspended(info: ApplicationInfo): Boolean = YukiTarget.N && info.flags and ApplicationInfo.FLAG_SUSPENDED == ApplicationInfo.FLAG_SUSPENDED
+    private fun isSuspended(info: ApplicationInfo): Boolean = Target.N && info.flags and ApplicationInfo.FLAG_SUSPENDED == ApplicationInfo.FLAG_SUSPENDED
 
     // privateFlags is @hide and absent on some ApplicationInfo instances (test doubles, future
     // platforms); a missing field means the hidden bit cannot be read, so treat it as not hidden.

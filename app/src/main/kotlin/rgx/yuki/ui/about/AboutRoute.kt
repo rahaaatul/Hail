@@ -23,22 +23,22 @@ import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.ui.theme.AppTheme
-import rgx.yuki.utils.YukiPackages
-import rgx.yuki.utils.YukiUI
+import rgx.yuki.utils.Packages
+import rgx.yuki.utils.UI
 
 @Composable
 fun AboutRoute() {
     val context = LocalContext.current
     var showDonateDialog by remember { mutableStateOf(false) }
     var showWechatDialog by remember { mutableStateOf(false) }
-    val installTime = YukiPackages.getUnhiddenPackageInfoOrNull(app.packageName)!!.firstInstallTime
+    val installTime = Packages.getUnhiddenPackageInfoOrNull(app.packageName)!!.firstInstallTime
     val donateActions: List<() -> Unit> =
         listOf(
-            { if (YukiUI.openLink(YukiData.URL_ALIPAY_API).not()) YukiUI.openLink(YukiData.URL_ALIPAY) },
+            { if (UI.openLink(YukiData.URL_ALIPAY_API).not()) UI.openLink(YukiData.URL_ALIPAY) },
             { showWechatDialog = true },
-            { YukiUI.openLink(YukiData.URL_KOFI) },
-            { YukiUI.openLink(YukiData.URL_LIBERAPAY) },
-            { YukiUI.openLink(YukiData.URL_PAYPAL) },
+            { UI.openLink(YukiData.URL_KOFI) },
+            { UI.openLink(YukiData.URL_LIBERAPAY) },
+            { UI.openLink(YukiData.URL_PAYPAL) },
         )
     AppTheme {
         AboutScreen(installTime = installTime, onDonate = { showDonateDialog = true })
@@ -58,7 +58,7 @@ fun AboutRoute() {
                     showWechatDialog = false
                     val intent = context.packageManager.getLaunchIntentForPackage("com.tencent.mm")
                     if (intent == null) {
-                        YukiUI.showToast(R.string.app_not_installed)
+                        UI.showToast(R.string.app_not_installed)
                     } else {
                         intent.putExtra("LauncherUI.From.Scaner.Shortcut", true)
                         context.startActivity(intent)

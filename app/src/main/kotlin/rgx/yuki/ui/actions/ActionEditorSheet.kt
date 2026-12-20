@@ -14,7 +14,7 @@ import rgx.yuki.R
 import rgx.yuki.ui.components.BottomSheet
 import rgx.yuki.ui.components.SheetOptions
 import rgx.yuki.ui.components.animateHide
-import rgx.yuki.utils.YukiUI
+import rgx.yuki.utils.UI
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,7 +63,7 @@ private fun editorContentActions(
     EditorContentActions(
         onSave = {
             if (!editorDraftValid(ui)) {
-                YukiUI.showToast(R.string.action_required_unfreeze)
+                UI.showToast(R.string.action_required_unfreeze)
             } else {
                 val id = target.existing?.id
                 callbacks.onSaveAction(id, ui.editorLaunch, ui.editorUnfreeze)

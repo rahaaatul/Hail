@@ -2,7 +2,7 @@ package rgx.yuki.utils
 
 import android.util.Log
 
-object YukiLog {
+object Log {
     private const val TAG = "Yuki"
 
     fun i(
