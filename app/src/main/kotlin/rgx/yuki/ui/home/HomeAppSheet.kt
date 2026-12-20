@@ -8,7 +8,6 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,9 +15,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import rgx.yuki.AppInfo
 import rgx.yuki.R
+import rgx.yuki.YukiAppInfo
 import rgx.yuki.ui.components.BottomSheet
 import rgx.yuki.ui.components.SheetOptions
 import rgx.yuki.ui.components.animateHide
@@ -39,7 +39,7 @@ import rgx.yuki.utils.AppMetaCache
  */
 @Composable
 fun HomeAppSheet(
-    appInfo: AppInfo,
+    appInfo: YukiAppInfo,
     viewModel: HomeViewModel,
     callbacks: HomeAppSheetCallbacks,
     onDismissRequest: () -> Unit,
@@ -57,7 +57,7 @@ fun HomeAppSheet(
         scope.launch { animateHide(sheetState) { onDismissRequest() } }
     }
 
-    val revision = AppMetaCache.revision.collectAsState().value
+    val revision by AppMetaCache.revision.collectAsStateWithLifecycle()
     val frozen = remember(revision, appInfo.packageName) { AppMetaCache.get(appInfo.packageName)?.state?.isFrozen == true }
     var exportExpanded by rememberSaveable(appInfo.packageName) { mutableStateOf(false) }
 
@@ -68,7 +68,7 @@ fun HomeAppSheet(
                     icon = Info,
                     labelRes = R.string.action_details,
                     onClick = {
-                        callbacks.onAppInfo()
+                        callbacks.onYukiAppInfo()
                         dismiss()
                     },
                 ),
@@ -111,7 +111,7 @@ fun HomeAppSheet(
 }
 
 private fun appShortcuts(
-    appInfo: AppInfo,
+    appInfo: YukiAppInfo,
     frozen: Boolean,
     viewModel: HomeViewModel,
     callbacks: HomeAppSheetCallbacks,

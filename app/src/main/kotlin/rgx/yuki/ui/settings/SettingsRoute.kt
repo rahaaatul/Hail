@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -246,11 +245,11 @@ private fun SettingsAppBarActions(
     onOwnerRemoveDialog: () -> Unit,
     navController: androidx.navigation.NavController?,
 ) {
-    val settingsState = YukiSettings.settingsData.collectAsState()
+    val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
     val workingMode = settingsState.value.workingMode
     val showTerminal =
         workingMode.startsWith(YukiData.SU) || workingMode.startsWith(YukiData.SHIZUKU)
-    val isDeviceOwnerActive by Policy.isDeviceOwnerActiveState.collectAsState()
+    val isDeviceOwnerActive by Policy.isDeviceOwnerActiveState.collectAsStateWithLifecycle()
     val showRemoveOwner = !showTerminal && isDeviceOwnerActive
     if (showTerminal) {
         IconButton(onClick = showTerminalDialog) {
@@ -287,7 +286,7 @@ private fun SettingsScreen(
         }
     }
     val context = LocalContext.current
-    val settingsState = YukiSettings.settingsData.collectAsState()
+    val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
     val prefs = rememberSettingsPreferenceStates(settingsState, context)
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         generalSettings(callbacks, prefs, context)

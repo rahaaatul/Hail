@@ -13,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import rgx.yuki.R
 import rgx.yuki.ui.backup.BackupDialog
 import rgx.yuki.ui.backup.BackupRestoreViewModel
@@ -38,8 +38,8 @@ fun DataScreen(
     onChooseArchive: () -> Unit,
 ) {
     var showBackupDialog by remember { mutableStateOf(false) }
-    val backupState by viewModel.backupState.collectAsState()
-    val restoreState by viewModel.restoreState.collectAsState()
+    val backupState by viewModel.backupState.collectAsStateWithLifecycle()
+    val restoreState by viewModel.restoreState.collectAsStateWithLifecycle()
 
     observeBackupToast(backupState)
 
