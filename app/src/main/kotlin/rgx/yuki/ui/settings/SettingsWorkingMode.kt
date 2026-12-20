@@ -20,6 +20,7 @@ import rgx.yuki.utils.IslandPolicy
 import rgx.yuki.utils.Log
 import rgx.yuki.utils.Packages
 import rgx.yuki.utils.ShellPolicy
+import rgx.yuki.utils.ShizukuPolicy
 import rgx.yuki.utils.Target
 import rgx.yuki.utils.UI
 import rikka.shizuku.Shizuku

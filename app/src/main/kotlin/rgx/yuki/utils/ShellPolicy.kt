@@ -50,7 +50,7 @@ object ShellPolicy {
             warmupJob =
                 scope.launch {
                     executeRoot(":")
-                    synchronized(this@Shell) {
+                    synchronized(this@ShellPolicy) {
                         warmupJob = null
                         if (!isActive) Shell.getCachedShell()?.close()
                     }
