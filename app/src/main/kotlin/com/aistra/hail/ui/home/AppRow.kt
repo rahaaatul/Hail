@@ -14,6 +14,7 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -58,12 +59,15 @@ fun AppRow(
     val grayscale = HailData.grayscaleIcon
     val name = AppMetaCache.displayName(packageName)
     val stateLabel = stringResource(stateLabelRes(state))
+    val cachedInfo = remember(packageName) { HPackages.getApplicationInfoOrNull(packageName) }
     val androidInfoState =
         produceState<android.content.pm.ApplicationInfo?>(
-            initialValue = null,
+            initialValue = cachedInfo,
             packageName,
         ) {
-            value = withContext(Dispatchers.IO) { HPackages.getApplicationInfoOrNull(packageName) }
+            if (value == null) {
+                value = withContext(Dispatchers.IO) { HPackages.getApplicationInfoOrNull(packageName) }
+            }
         }
     val androidInfo = androidInfoState.value
     val colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
@@ -172,14 +176,12 @@ private fun HomeStateChip(state: AppInfo.State) {
         when (state) {
             AppInfo.State.ENABLED -> MaterialTheme.colorScheme.primaryContainer
             AppInfo.State.DISABLED -> MaterialTheme.colorScheme.secondaryContainer
-            AppInfo.State.UNINSTALLED -> MaterialTheme.colorScheme.errorContainer
             else -> MaterialTheme.colorScheme.surface
         }
     val labelColor =
         when (state) {
             AppInfo.State.ENABLED -> MaterialTheme.colorScheme.onPrimaryContainer
             AppInfo.State.DISABLED -> MaterialTheme.colorScheme.onSecondaryContainer
-            AppInfo.State.UNINSTALLED -> MaterialTheme.colorScheme.onErrorContainer
             else -> MaterialTheme.colorScheme.onSurface
         }
 
