@@ -13,7 +13,7 @@
     <string name="label_time">Date d\'installation</string>
     <string name="action_telegram">Groupe Telegram</string>
     <string name="action_qq">Groupe QQ</string>
-    <string name="action_freeze_non_whitelisted">Geler tout sauf la liste blanche</string>
+    <string name="action_freeze_unpinned">Geler tout sauf la liste blanche</string>
     <string name="action_lock">Verrouiller</string>
     <string name="action_lock_freeze">Verrouiller et geler</string>
     <string name="action_freeze">Geler</string>
@@ -51,13 +51,11 @@
     <string name="mode_su_suspend">Super Utilisateur - Suspendre</string>
     <string name="action_freeze_tag">Geler l\'étiquette</string>
     <string name="action_unfreeze_tag">Dégeler l\'étiquette</string>
-    <string name="action_remove_whitelist">Retirer de la liste blanche</string>
     <string name="nothing_here">Rien ici</string>
     <string name="donate_wechat">WeChat Pay</string>
     <string name="title_donate">Merci !</string>
     <string name="action_pin">Épingler</string>
     <string name="action_unpin">Désépingler</string>
-    <string name="action_whitelist">Ajouter à la liste blanche</string>
     <string name="action_biometric">Authentification biométrique</string>
     <string name="donate_alipay">Alipay</string>
     <string name="msg_biometric">Se connecter à l\'aide de votre identifiant biométrique</string>
@@ -70,11 +68,10 @@
     <string name="msg_imported">Importée : %s</string>
     <string name="msg_text_copied">Copiée : %s</string>
     <string name="msg_extract_apk">Extraite vers : %s</string>
-    <string name="msg_remove_owner">Si Hail est supprimé en tant que propriétaire de l\'appareil, il peut y avoir des problèmes d\'organisation des applications après la désinstallation de Hail. \nLes applications gelées resteront gelées après la désinstallation, merci de vous assurer d\'avoir dégelé les applications importantes.</string>
+    <string name="msg_remove_owner">Si Yuki est supprimé en tant que propriétaire de l\'appareil, il peut y avoir des problèmes d\'organisation des applications après la désinstallation de Yuki. \nLes applications gelées resteront gelées après la désinstallation, merci de vous assurer d\'avoir dégelé les applications importantes.</string>
     <string name="synthesize_adaptive_icons">Synthétiser les icônes adaptatives</string>
     <string name="title_remove_owner">Retirer le propriétaire de l\'appareil</string>
     <string name="msg_unfreeze">Dégelée : %s</string>
-    <string name="action_deferred_task">Tâche différée</string>
     <string name="mode_dhizuku_suspend">Dhizuku - Suspendre</string>
     <string name="action_clear_dynamic_shortcuts">Effacer tous les raccourcis dynamiques</string>
     <string name="action_import_app">Importation d\'application</string>
@@ -92,11 +89,6 @@
     <string name="msg_set_owner">Entrer la commande via adb : \n%s</string>
     <string name="action_import_frozen">Importation d\'application gelée</string>
     <string name="auto_freeze_after_lock">Après verrouillage de l\'écran</string>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s après %1$d minute : %3$s</item>
-        <item quantity="many">%2$s après %1$d minutes : %3$s</item>
-        <item quantity="other">%2$s après %1$d minutes : %3$s</item>
-    </plurals>
     <string name="action_export_current">Exporter celles sélectionnées</string>
     <string name="tile_action">Action pour Paramètres rapides</string>
     <string name="action_export_all">Tout exporter</string>
@@ -117,11 +109,6 @@
     <string name="filter_system_apps">Système</string>
     <string name="sort_install">Première installation</string>
     <string name="mode_shizuku_suspend">Shizuku - Suspendre</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d minute</item>
-        <item quantity="many">%d minutes</item>
-        <item quantity="other">%d minutes</item>
-    </plurals>
     <string name="mode_island_suspend">Island/Insular - Suspendre</string>
     <string name="action_fdroid">F-Droid</string>
     <string name="msg_guide">Avant de geler des applications, merci de sélectionner un mode de fonctionnement dans les paramètres.</string>
@@ -132,7 +119,7 @@
     <string name="mode_shizuku_disable">Shizuku - Désactiver</string>
     <string name="activity_not_found">Aucune activité de démarrage</string>
     <string name="title_set_owner">Définir le propriétaire de l\'appareil</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="dynamic_shortcut_action">Action du raccourci dynamique</string>
     <string name="auto_freeze_delay">Délai avant gel (minutes)</string>
     <string name="skip_notifying_app">Ignorer les notifications d\'application</string>
