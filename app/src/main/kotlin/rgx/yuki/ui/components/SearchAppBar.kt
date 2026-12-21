@@ -159,7 +159,7 @@ private fun SearchAppBarContent(spec: SearchBarSpec) {
                     },
                 )
             },
-            trailingIcon = { if (!isExpanded) Row { spec.actions() } },
+            trailingIcon = { if (!isExpanded) Row { spec.actions(this) } },
             colors = colors.inputFieldColors,
         )
     }
