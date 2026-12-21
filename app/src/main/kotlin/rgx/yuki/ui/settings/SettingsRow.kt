@@ -1,0 +1,164 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
+package rgx.yuki.ui.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import rgx.yuki.ui.actions.ChevronRightIcon
+
+@Composable
+internal fun SettingsRow(
+    row: SettingsRowModel,
+    darkTheme: Boolean,
+    shapeState: Int,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
+    val shape = settingsRowShape(shapeState)
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(
+                    start = SettingsTokens.RowOuterHorizontalPadding,
+                    end = SettingsTokens.RowOuterHorizontalPadding,
+                    top = SettingsTokens.RowOuterTopPadding,
+                    bottom = SettingsTokens.RowOuterBottomPadding,
+                ).clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (onClick != null) {
+                            Modifier.clickable(onClick = onClick)
+                        } else {
+                            Modifier
+                        },
+                    ).minimumInteractiveComponentSize()
+                    .padding(
+                        horizontal = SettingsTokens.RowInnerHorizontalPadding,
+                        vertical = SettingsTokens.RowInnerVerticalPadding,
+                    ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SettingsIconTile(
+                icon = row.icon,
+                color = row.iconColor.resolve(darkTheme),
+            )
+            Spacer(modifier = Modifier.width(SettingsTokens.RowContentGap))
+            Text(
+                modifier = Modifier.weight(1f),
+                text = stringResource(row.title),
+                style = MaterialTheme.typography.titleMedium,
+                color = LocalContentColor.current,
+            )
+            Spacer(modifier = Modifier.width(SettingsTokens.RowContentGap))
+            Icon(
+                modifier = Modifier.size(SettingsTokens.RowChevronSize),
+                imageVector = ChevronRightIcon,
+                contentDescription = null,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsIconTile(
+    icon: ImageVector,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier =
+            modifier
+                .size(SettingsTokens.IconTileSize)
+                .clip(SettingsTokens.IconTileShape)
+                .background(color),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            modifier = Modifier.size(SettingsTokens.IconTileIconSize),
+            imageVector = icon,
+            contentDescription = null,
+            tint = SettingsTokens.IconTileIconTint,
+        )
+    }
+}
+
+/**
+ * Shape positions inside a settings group. The first row has rounded top
+ * corners, the last row has rounded bottom corners, and the middle rows have
+ * small inner corners.
+ */
+internal object SettingsShapeState {
+    const val CENTER = 0
+    const val START = 1
+    const val END = 2
+    const val ALL = START or END
+}
+
+internal fun settingsShapeState(
+    index: Int,
+    count: Int,
+): Int {
+    var flags = 0
+    if (index == 0) flags = flags or SettingsShapeState.START
+    if (index == count - 1) flags = flags or SettingsShapeState.END
+    return flags
+}
+
+@Composable
+internal fun settingsRowShape(shapeState: Int): CornerBasedShape {
+    val large = MaterialTheme.shapes.large
+    val inner = CornerSize(SettingsTokens.RowInnerCornerSize)
+    return when (shapeState) {
+        SettingsShapeState.START -> {
+            large.copy(bottomStart = inner, bottomEnd = inner)
+        }
+
+        SettingsShapeState.CENTER -> {
+            large.copy(
+                topStart = inner,
+                topEnd = inner,
+                bottomStart = inner,
+                bottomEnd = inner,
+            )
+        }
+
+        SettingsShapeState.END -> {
+            large.copy(topStart = inner, topEnd = inner)
+        }
+
+        else -> {
+            large
+        }
+    }
+}

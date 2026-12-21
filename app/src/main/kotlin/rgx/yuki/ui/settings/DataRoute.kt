@@ -6,6 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import rgx.yuki.R
@@ -15,6 +17,9 @@ import rgx.yuki.ui.theme.AppTheme
 @Composable
 fun DataRoute() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val dialogState = remember { SettingsDialogState() }
+
     val viewModel: BackupRestoreViewModel = viewModel()
     val createBackupLauncher =
         rememberLauncherForActivityResult(CreateDocument("application/zip")) { uri ->
@@ -39,10 +44,12 @@ fun DataRoute() {
     AppTheme {
         DataScreen(
             viewModel = viewModel,
+            dialogState = dialogState,
             onCreateBackupClick = { createBackupLauncher.launch(backupFileName(context)) },
             onChooseArchive = { chooseArchiveLauncher.launch(arrayOf("application/zip")) },
         )
     }
+    SettingsDialogs(state = dialogState, context = context, scope = scope)
 }
 
 private fun backupFileName(context: Context): String {

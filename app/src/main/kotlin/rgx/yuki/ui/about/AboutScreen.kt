@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
-import rgx.yuki.ui.components.AppBar
+import rgx.yuki.ui.components.YukiBar
 import rgx.yuki.ui.icons.Code
 import rgx.yuki.ui.icons.Coffee
 import rgx.yuki.ui.icons.Description
@@ -65,7 +65,7 @@ fun AboutScreen(
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        topBar = { AppBar(title = { Text(text = stringResource(R.string.title_about)) }) },
+        topBar = { YukiBar(title = { Text(text = stringResource(R.string.title_about)) }) },
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
     ) { padding ->
         Column(

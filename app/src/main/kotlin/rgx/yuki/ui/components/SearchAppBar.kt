@@ -43,24 +43,22 @@ import rgx.yuki.ui.icons.Search
 /**
  * Shared search app bar composable for home and other screens.
  *
- * Uses plain state (`query`, `onQueryChange`) and composable slots (`content`, `actions`,
- * `navigationIcon`) so it is home-independent. The bar hides its passed `actions` while
- * expanded; each screen supplies its own selection-aware actions.
+ * Uses plain state (`query`, `onQueryChange`) and composable slots (`content`, `actions`) so it is
+ * screen-independent. The bar hides its passed `actions` while expanded; each screen supplies its
+ * own selection-aware actions.
  *
  * Leading icon: Search (collapsed, non-empty query) -> ArrowBack (expanded, empty query,
  * collapses) -> Close (expanded with text, clears). App-bar actions hide while expanded.
  *
- * The `content` slot is the expanded full-screen results body. Home passes its results list
- * block with its own `rememberLazyListState()`.
+ * The `content` slot is the expanded full-screen results body.
  *
  * `scrollBehavior` is forwarded to `AppBarWithSearch`. For search mode, use
  * `SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()` in the host and add
  * `Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)` to the Scaffold modifier.
  *
  * The bar applies status-bar top insets internally so its background draws edge-to-edge;
- * callers should not add extra top padding for the status bar. There is no `navigationIcon` slot — the leading
- * Search/Back/Clear icon lives inside the input field. There is no `modifier` parameter —
- * the bar applies `Modifier` internally to `AppBarWithSearch`.
+ * callers should not add extra top padding for the status bar. There is no `modifier` parameter
+ * — the bar applies `Modifier` internally to `AppBarWithSearch`.
  */
 @Composable
 fun SearchAppBar(
@@ -70,7 +68,58 @@ fun SearchAppBar(
     content: @Composable ColumnScope.() -> Unit = {},
     scrollBehavior: SearchBarScrollBehavior? = null,
 ) {
-    val searchBarState = rememberContainedSearchBarState()
+    SearchAppBarContent(
+        SearchBarSpec(
+            query = query,
+            onQueryChange = onQueryChange,
+            actions = actions,
+            content = content,
+            scrollBehavior = scrollBehavior,
+        ),
+    )
+}
+
+/**
+ * Full-screen M3E search page that opens already expanded.
+ *
+ * The leading ArrowBack calls [onBack] instead of collapsing, so a screen that navigates here can
+ * pop back to its previous destination. [content] is the results body shown while expanded.
+ */
+@Composable
+fun SearchPage(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onBack: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
+    SearchAppBarContent(
+        SearchBarSpec(
+            query = query,
+            onQueryChange = onQueryChange,
+            actions = {},
+            content = content,
+            scrollBehavior = null,
+            initialValue = SearchBarValue.Expanded,
+            onBack = onBack,
+            collapseOnSearch = false,
+        ),
+    )
+}
+
+private data class SearchBarSpec(
+    val query: String,
+    val onQueryChange: (String) -> Unit,
+    val actions: @Composable RowScope.() -> Unit,
+    val content: @Composable ColumnScope.() -> Unit,
+    val scrollBehavior: SearchBarScrollBehavior?,
+    val initialValue: SearchBarValue = SearchBarValue.Collapsed,
+    val onBack: (() -> Unit)? = null,
+    val collapseOnSearch: Boolean = true,
+)
+
+@Composable
+private fun SearchAppBarContent(spec: SearchBarSpec) {
+    val searchBarState = rememberContainedSearchBarState(initialValue = spec.initialValue)
     val textFieldState = rememberTextFieldState()
     val scope = rememberCoroutineScope()
     val isExpanded = searchBarState.currentValue == SearchBarValue.Expanded
@@ -78,7 +127,7 @@ fun SearchAppBar(
 
     LaunchedEffect(textFieldState) {
         snapshotFlow { textFieldState.text }.collect { text ->
-            onQueryChange(text.toString())
+            spec.onQueryChange(text.toString())
         }
     }
 
@@ -86,7 +135,7 @@ fun SearchAppBar(
         SearchBarDefaults.InputField(
             textFieldState = textFieldState,
             searchBarState = searchBarState,
-            onSearch = { scope.launch { searchBarState.animateToCollapsed() } },
+            onSearch = { if (spec.collapseOnSearch) scope.launch { searchBarState.animateToCollapsed() } },
             placeholder = {
                 Text(
                     text = stringResource(R.string.action_search),
@@ -96,15 +145,21 @@ fun SearchAppBar(
             leadingIcon = {
                 SearchLeadingIcon(
                     isExpanded = isExpanded,
-                    queryEmpty = query.isEmpty(),
-                    onBack = { scope.launch { searchBarState.animateToCollapsed() } },
+                    queryEmpty = spec.query.isEmpty(),
+                    onBack = {
+                        if (spec.onBack != null) {
+                            spec.onBack()
+                        } else {
+                            scope.launch { searchBarState.animateToCollapsed() }
+                        }
+                    },
                     onClear = {
                         textFieldState.setTextAndPlaceCursorAtEnd("")
-                        onQueryChange("")
+                        spec.onQueryChange("")
                     },
                 )
             },
-            trailingIcon = { if (!isExpanded) Row { actions() } },
+            trailingIcon = { if (!isExpanded) Row { spec.actions() } },
             colors = colors.inputFieldColors,
         )
     }
@@ -116,13 +171,13 @@ fun SearchAppBar(
         colors = SearchBarDefaults.appBarWithSearchColors(searchBarColors = colors),
         contentPadding = PaddingValues(horizontal = 16.dp),
         windowInsets = WindowInsets.statusBars,
-        scrollBehavior = scrollBehavior,
+        scrollBehavior = spec.scrollBehavior,
     )
     ExpandedFullScreenContainedSearchBar(
         state = searchBarState,
         inputField = inputField,
         colors = colors,
-        content = content,
+        content = spec.content,
     )
 }
 

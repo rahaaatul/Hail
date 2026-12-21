@@ -34,7 +34,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import rgx.yuki.R
-import rgx.yuki.ui.components.AppBar
+import rgx.yuki.ui.components.YukiBar
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.utils.UI
 
@@ -79,7 +79,7 @@ fun LicensesScreen() {
         }
     androidx.compose.material3.Scaffold(
         modifier = Modifier.fillMaxSize(),
-        topBar = { AppBar(title = { Text(text = stringResource(R.string.action_licenses)) }) },
+        topBar = { YukiBar(title = { Text(text = stringResource(R.string.action_licenses)) }) },
         contentWindowInsets =
             androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(
                 androidx.compose.foundation.layout.WindowInsetsSides.Horizontal,

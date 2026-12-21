@@ -34,6 +34,13 @@
     <string name="allow_background_activity">Allow background activity</string>
     <string name="summary_background_activity">Allow auto-freeze to continue when Yuki is not open</string>
     <string name="title_about">About</string>
+    <string name="title_general">General</string>
+    <string name="title_appearance">Appearance</string>
+    <string name="title_security">Security</string>
+    <string name="title_privacy">Privacy</string>
+    <string name="title_advanced">Advanced</string>
+    <string name="title_automation">Automation</string>
+    <string name="title_developer">Developer</string>
     <string name="label_default">Default</string>
     <string name="label_version">Version</string>
     <string name="label_time">Install time</string>

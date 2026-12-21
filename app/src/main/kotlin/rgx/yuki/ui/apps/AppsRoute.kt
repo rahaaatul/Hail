@@ -47,8 +47,8 @@ import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.extensions.exportFileName
-import rgx.yuki.ui.components.AppBar
 import rgx.yuki.ui.components.ProgressDialog
+import rgx.yuki.ui.components.YukiBar
 import rgx.yuki.ui.icons.Close
 import rgx.yuki.ui.icons.FilterList
 import rgx.yuki.ui.icons.SelectAll
@@ -447,7 +447,7 @@ private fun AppsHostScreen(
                 .fillMaxSize()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            AppsAppBar(
+            AppsYukiBar(
                 model = model,
                 ui = ui,
                 scrollBehavior = scrollBehavior,
@@ -466,7 +466,7 @@ private fun AppsHostScreen(
 }
 
 @Composable
-private fun AppsAppBar(
+private fun AppsYukiBar(
     model: AppsViewModel,
     ui: AppsUiState,
     scrollBehavior: TopAppBarScrollBehavior?,
@@ -477,7 +477,7 @@ private fun AppsAppBar(
     val checkedPackages by YukiData.checkedPackages
     val allSelected =
         displayApps.isNotEmpty() && displayApps.all { it.packageName == selfPkg || it.packageName in checkedPackages }
-    AppBar(
+    YukiBar(
         title = { Text(text = stringResource(R.string.title_apps)) },
         navigationIcon = null,
         actions = {

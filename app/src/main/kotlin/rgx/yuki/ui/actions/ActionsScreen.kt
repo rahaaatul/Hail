@@ -35,8 +35,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import rgx.yuki.R
 import rgx.yuki.ui.apps.AppIconStyle
-import rgx.yuki.ui.components.AppBar
 import rgx.yuki.ui.components.AppIcon
+import rgx.yuki.ui.components.YukiBar
 import rgx.yuki.ui.icons.Add
 import rgx.yuki.utils.LaunchAction
 
@@ -48,7 +48,7 @@ fun ActionsScreen(
 ) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        topBar = { AppBar(title = { Text(text = stringResource(R.string.title_actions)) }) },
+        topBar = { YukiBar(title = { Text(text = stringResource(R.string.title_actions)) }) },
         floatingActionButton = {
             MediumFloatingActionButton(onClick = { callbacks.onEdit(null) }) {
                 Icon(

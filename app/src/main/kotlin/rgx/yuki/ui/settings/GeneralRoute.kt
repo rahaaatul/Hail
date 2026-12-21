@@ -1,0 +1,184 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
+package rgx.yuki.ui.settings
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import me.zhanghai.compose.preference.ListPreference
+import me.zhanghai.compose.preference.ListPreferenceType
+import me.zhanghai.compose.preference.ProvidePreferenceTheme
+import rgx.yuki.R
+import rgx.yuki.YukiApp.Companion.app
+import rgx.yuki.YukiData
+import rgx.yuki.YukiSettings
+import rgx.yuki.ui.components.YukiBarLarge
+import rgx.yuki.ui.icons.Adb
+import rgx.yuki.ui.icons.ArrowBack
+import rgx.yuki.ui.navigation.Navigator
+import rgx.yuki.ui.theme.AppTheme
+import rgx.yuki.utils.DevicePolicy
+import rgx.yuki.utils.SettingsData
+import rgx.yuki.utils.Target
+import rgx.yuki.utils.YukiSystem
+
+@Composable
+fun GeneralRoute(navigator: Navigator? = null) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
+    val workingModeState =
+        rememberSettingState(settingsState, SettingsData::workingMode) { YukiSettings.workingMode = it }
+
+    val requestPermissionLauncher =
+        rememberLauncherForActivityResult(RequestPermission()) {}
+
+    var showDeviceOwnerDialog by remember { mutableStateOf(false) }
+
+    val onWorkingModeChange: (MutableState<String>, String) -> Boolean = { state, mode ->
+        handleWorkingModeChange(
+            rememberState = state,
+            mode = mode,
+            ctx =
+                WorkingModeContext(
+                    context = context,
+                    scope = scope,
+                    requestPermissionLauncher = requestPermissionLauncher,
+                    onShowDeviceOwnerDialog = { showDeviceOwnerDialog = true },
+                ),
+        )
+    }
+
+    AppTheme {
+        ProvidePreferenceTheme {
+            GeneralScreen(
+                navigator = navigator,
+                workingModeState = workingModeState,
+                onWorkingModeChange = onWorkingModeChange,
+            )
+        }
+        if (showDeviceOwnerDialog) {
+            AlertDialog(
+                onDismissRequest = { showDeviceOwnerDialog = false },
+                title = { Text(text = stringResource(R.string.title_remove_owner)) },
+                text = { Text(text = stringResource(R.string.msg_remove_owner)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        DevicePolicy.setOrganizationName()
+                        DevicePolicy.removeDeviceOwner()
+                        showDeviceOwnerDialog = false
+                    }) {
+                        Text(text = stringResource(R.string.action_continue))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeviceOwnerDialog = false }) {
+                        Text(text = stringResource(android.R.string.cancel))
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun GeneralScreen(
+    navigator: Navigator?,
+    workingModeState: MutableState<String>,
+    onWorkingModeChange: (MutableState<String>, String) -> Boolean,
+) {
+    val context = LocalContext.current
+    val scrollBehavior =
+        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+            snapAnimationSpec =
+                spring(
+                    dampingRatio = 0.8f,
+                    stiffness = 380f,
+                ),
+        )
+    Scaffold(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            YukiBarLarge(
+                title = { Text(text = stringResource(R.string.title_general)) },
+                navigationIcon = {
+                    IconButton(onClick = { navigator?.goBack() }) {
+                        Icon(
+                            imageVector = ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                        )
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+        contentWindowInsets =
+            WindowInsets.safeDrawing.only(
+                WindowInsetsSides.Horizontal,
+            ),
+    ) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            ProvidePreferenceTheme {
+                androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    item(key = R.string.working_mode, contentType = "ListPreference") {
+                        val entries = context.resources.getStringArray(R.array.working_mode_entries)
+                        ListPreference(
+                            value = workingModeState.value,
+                            onValueChange = { if (onWorkingModeChange(workingModeState, it)) workingModeState.value = it },
+                            values = YukiData.WORKING_MODE_VALUES,
+                            title = { Text(text = stringResource(R.string.working_mode)) },
+                            icon = { Icon(imageVector = Adb, contentDescription = null) },
+                            summary = { Text(text = entries.getOrElse(YukiData.WORKING_MODE_VALUES.indexOf(workingModeState.value)) { workingModeState.value }) },
+                            type = ListPreferenceType.ALERT_DIALOG,
+                            valueToText = { AnnotatedString(it) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
