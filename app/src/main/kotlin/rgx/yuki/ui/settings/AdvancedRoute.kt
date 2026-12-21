@@ -195,24 +195,22 @@ private fun androidx.compose.foundation.lazy.LazyListScope.advancedShortcutPrefe
     dialogState: SettingsDialogState,
 ) {
     item { HorizontalDivider() }
-    item(key = "add_pin_shortcut", contentType = "Preference") {
-        preference(
-            key = "add_pin_shortcut",
-            title = { Text(text = stringResource(R.string.action_add_pin_shortcut)) },
-            icon = {
-                Icon(
-                    imageVector = Shortcut,
-                    contentDescription = null,
-                    modifier =
-                        Modifier.scale(
-                            scaleX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f,
-                            scaleY = 1f,
-                        ),
-                )
-            },
-            onClick = { dialogState.showPinShortcutDialog = true },
-        )
-    }
+    preference(
+        key = "add_pin_shortcut",
+        title = { Text(text = stringResource(R.string.action_add_pin_shortcut)) },
+        icon = {
+            Icon(
+                imageVector = Shortcut,
+                contentDescription = null,
+                modifier =
+                    Modifier.scale(
+                        scaleX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f,
+                        scaleY = 1f,
+                    ),
+            )
+        },
+        onClick = { dialogState.showPinShortcutDialog = true },
+    )
     item(key = R.string.dynamic_shortcut_action, contentType = "ListPreference") {
         val entries = context.resources.getStringArray(R.array.dynamic_shortcut_entries)
         ListPreference(
@@ -226,15 +224,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.advancedShortcutPrefe
             valueToText = { AnnotatedString(it) },
         )
     }
-    item(key = "clear_dynamic_shortcuts", contentType = "Preference") {
-        preference(
-            key = "clear_dynamic_shortcuts",
-            title = { Text(text = stringResource(R.string.action_clear_dynamic_shortcuts)) },
-            icon = { Icon(imageVector = CleaningServices, contentDescription = null) },
-            onClick = {
-                Shortcuts.removeAllDynamicShortcuts()
-                Shortcuts.addDynamicShortcutAction(YukiSettings.dynamicShortcutAction)
-            },
-        )
-    }
+    preference(
+        key = "clear_dynamic_shortcuts",
+        title = { Text(text = stringResource(R.string.action_clear_dynamic_shortcuts)) },
+        icon = { Icon(imageVector = CleaningServices, contentDescription = null) },
+        onClick = {
+            Shortcuts.removeAllDynamicShortcuts()
+            Shortcuts.addDynamicShortcutAction(YukiSettings.dynamicShortcutAction)
+        },
+    )
 }
