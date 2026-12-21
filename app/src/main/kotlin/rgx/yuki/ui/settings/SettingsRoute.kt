@@ -132,11 +132,11 @@ private data class SettingsCallbacks(
     val onWorkingModeChange: (MutableState<String>, String) -> Boolean,
     val showTerminalDialog: () -> Unit,
     val onOwnerRemoveDialog: () -> Unit,
-    val navController: androidx.navigation.NavController?,
+    val navigator: rgx.yuki.ui.navigation.Navigator?,
 )
 
 @Composable
-fun SettingsRoute(navController: androidx.navigation.NavController? = null) {
+fun SettingsRoute(navigator: rgx.yuki.ui.navigation.Navigator? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val mainViewModel: rgx.yuki.ui.main.MainViewModel = viewModel()
@@ -179,7 +179,7 @@ fun SettingsRoute(navController: androidx.navigation.NavController? = null) {
                         onWorkingModeChange = onWorkingModeChange,
                         showTerminalDialog = dialogState::openTerminal,
                         onOwnerRemoveDialog = { mainViewModel.ownerRemoveDialog() },
-                        navController = navController,
+                        navigator = navigator,
                     ),
             )
         }
@@ -208,7 +208,7 @@ private fun SettingsContent(
                     Text(text = stringResource(R.string.title_settings))
                 },
                 navigationIcon = {
-                    IconButton(onClick = { callbacks.navController?.popBackStack() }) {
+                    IconButton(onClick = { callbacks.navigator?.goBack() }) {
                         Icon(
                             imageVector = ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
@@ -219,7 +219,7 @@ private fun SettingsContent(
                     SettingsAppBarActions(
                         showTerminalDialog = callbacks.showTerminalDialog,
                         onOwnerRemoveDialog = callbacks.onOwnerRemoveDialog,
-                        navController = callbacks.navController,
+                        navigator = callbacks.navigator,
                     )
                 },
                 scrollBehavior = scrollBehavior,
@@ -243,7 +243,7 @@ private fun SettingsContent(
 private fun SettingsAppBarActions(
     showTerminalDialog: () -> Unit,
     onOwnerRemoveDialog: () -> Unit,
-    navController: androidx.navigation.NavController?,
+    navigator: rgx.yuki.ui.navigation.Navigator?,
 ) {
     val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
     val workingMode = settingsState.value.workingMode
@@ -267,7 +267,7 @@ private fun SettingsAppBarActions(
             )
         }
     }
-    IconButton(onClick = { navController?.navigate("nav_about") }) {
+    IconButton(onClick = { navigator?.navigate(rgx.yuki.ui.navigation.AboutKey) }) {
         Icon(
             imageVector = Info,
             contentDescription = stringResource(R.string.title_about),
@@ -461,7 +461,7 @@ private fun LazyListScope.generalSettings(
         title = { Text(text = stringResource(R.string.action_data)) },
         summary = { Text(text = stringResource(R.string.summary_data)) },
         icon = { Icon(imageVector = Storage, contentDescription = null) },
-        onClick = { callbacks.navController?.navigate("nav_data") },
+        onClick = { callbacks.navigator?.navigate(rgx.yuki.ui.navigation.DataKey) },
     )
 }
 

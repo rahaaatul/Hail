@@ -40,13 +40,9 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
-import androidx.navigation.NavHostController
-import androidx.navigation.NavOptions
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
 import rgx.yuki.R
 import rgx.yuki.YukiApp
 import rgx.yuki.YukiSettings
@@ -59,6 +55,16 @@ import rgx.yuki.ui.icons.AcUnit
 import rgx.yuki.ui.icons.AccountTree
 import rgx.yuki.ui.icons.SettingsOutline
 import rgx.yuki.ui.licenses.LicensesRoute
+import rgx.yuki.ui.navigation.AboutKey
+import rgx.yuki.ui.navigation.ActionsKey
+import rgx.yuki.ui.navigation.AppsKey
+import rgx.yuki.ui.navigation.DataKey
+import rgx.yuki.ui.navigation.HomeKey
+import rgx.yuki.ui.navigation.LicensesKey
+import rgx.yuki.ui.navigation.NavigationState
+import rgx.yuki.ui.navigation.Navigator
+import rgx.yuki.ui.navigation.SettingsKey
+import rgx.yuki.ui.navigation.rememberNavigationState
 import rgx.yuki.ui.settings.DataRoute
 import rgx.yuki.ui.settings.SettingsRoute
 import rgx.yuki.ui.theme.AppTheme
@@ -108,10 +114,9 @@ class MainActivity : ComponentActivity() {
             authenticateIfNeeded(launcher, mainViewModel)
         }
         ObserveResume(lifecycleOwner, launcher, mainViewModel)
-        val nc = rememberNavController()
-        val backStackEntry by nc.currentBackStackEntryAsState()
-        val currentRoute = backStackEntry?.destination?.route
-        val navVisible = currentRoute != "nav_about" && currentRoute != "nav_licenses"
+        val navigationState = rememberNavigationState(startRoute = HomeKey, topLevelRoutes = setOf(HomeKey, ActionsKey, SettingsKey))
+        val navigator = remember { Navigator(navigationState) }
+        val navVisible = navigationState.backStacks[navigationState.topLevelRoute]?.lastOrNull() !in setOf(AboutKey, LicensesKey)
 
         val darkTheme = rememberAppDarkTheme()
         UpdateSystemBarAppearance(darkTheme)
@@ -121,8 +126,8 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize())
             } else {
                 MainScaffold(
-                    nc = nc,
-                    currentRoute = currentRoute,
+                    navigationState = navigationState,
+                    navigator = navigator,
                     navVisible = navVisible,
                     mainViewModel = mainViewModel,
                 )
@@ -165,8 +170,8 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun MainScaffold(
-        nc: NavHostController,
-        currentRoute: String?,
+        navigationState: NavigationState,
+        navigator: Navigator,
         navVisible: Boolean,
         mainViewModel: MainViewModel,
     ) {
@@ -177,23 +182,23 @@ class MainActivity : ComponentActivity() {
         NavigationSuiteScaffold(
             navigationItems = {
                 NavigationSuiteItem(
-                    selected = currentRoute == "nav_home",
-                    onClick = { navigateTo(nc, "nav_home") },
+                    selected = navigationState.topLevelRoute == HomeKey,
+                    onClick = { navigator.navigate(HomeKey) },
                     icon = { Icon(imageVector = AcUnit, contentDescription = null) },
                     label = { Text(stringResource(R.string.title_home)) },
                 )
                 NavigationSuiteItem(
-                    selected = currentRoute == "nav_actions",
-                    onClick = { navigateTo(nc, "nav_actions") },
+                    selected = navigationState.topLevelRoute == ActionsKey,
+                    onClick = { navigator.navigate(ActionsKey) },
                     icon = { Icon(imageVector = AccountTree, contentDescription = null) },
                     label = { Text(stringResource(R.string.title_actions)) },
                 )
                 NavigationSuiteItem(
-                    selected = currentRoute == "nav_settings" || currentRoute == "nav_data",
-                    onClick = { navigateTo(nc, "nav_settings") },
+                    selected = navigationState.topLevelRoute == SettingsKey,
+                    onClick = { navigator.navigate(SettingsKey) },
                     icon = {
                         Icon(
-                            imageVector = if (currentRoute == "nav_settings" || currentRoute == "nav_data") SettingsIcon else SettingsOutline,
+                            imageVector = if (navigationState.topLevelRoute == SettingsKey) SettingsIcon else SettingsOutline,
                             contentDescription = null,
                         )
                     },
@@ -201,45 +206,30 @@ class MainActivity : ComponentActivity() {
                 )
             },
             state = state,
-            content = { AppNavHost(nc, mainViewModel) },
+            content = { AppNavHost(navigationState, navigator, mainViewModel) },
         )
     }
 
     @Composable
     private fun AppNavHost(
-        nc: NavHostController,
+        navigationState: NavigationState,
+        navigator: Navigator,
         mainViewModel: MainViewModel,
     ) {
         Box(Modifier.fillMaxSize()) {
-            NavHost(navController = nc, startDestination = "nav_home") {
-                composable("nav_home") { HomeRoute(navController = nc) }
-                composable("nav_actions") { ActionsRoute() }
-                composable("nav_apps") { AppsRoute(appsUi, mainViewModel) }
-                composable("nav_settings") { SettingsRoute(nc) }
-                composable("nav_data") { DataRoute() }
-                composable("nav_about") { AboutRoute(navController = nc) }
-                composable("nav_licenses") { LicensesRoute() }
-            }
-        }
-    }
-
-    private fun navigateTo(
-        nc: NavController,
-        route: String,
-    ) {
-        if (route == "nav_settings") {
-            nc.navigate(
-                route,
-                NavOptions
-                    .Builder()
-                    .setPopUpTo("nav_settings", true)
-                    .setLaunchSingleTop(true)
-                    .build(),
-            )
-        } else {
-            nc.navigate(
-                route,
-                NavOptions.Builder().setLaunchSingleTop(true).build(),
+            val entryProvider =
+                entryProvider<NavKey> {
+                    entry<HomeKey> { HomeRoute(navigator = navigator) }
+                    entry<ActionsKey> { ActionsRoute() }
+                    entry<AppsKey> { AppsRoute(appsUi, mainViewModel) }
+                    entry<SettingsKey> { SettingsRoute(navigator) }
+                    entry<DataKey> { DataRoute() }
+                    entry<AboutKey> { AboutRoute(navigator = navigator) }
+                    entry<LicensesKey> { LicensesRoute() }
+                }
+            NavDisplay(
+                entries = navigationState.toEntries(entryProvider),
+                onBack = { navigator.goBack() },
             )
         }
     }

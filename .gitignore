@@ -29,3 +29,6 @@ kilo.jsonc
 
 # Worktrees
 .worktrees/
+
+# graphify
+graphify-out/

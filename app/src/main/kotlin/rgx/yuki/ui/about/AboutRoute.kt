@@ -19,16 +19,16 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavHostController
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
+import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.Packages
 import rgx.yuki.utils.UI
 
 @Composable
-fun AboutRoute(navController: NavHostController) {
+fun AboutRoute(navigator: Navigator? = null) {
     val context = LocalContext.current
     var showDonateDialog by remember { mutableStateOf(false) }
     var showWechatDialog by remember { mutableStateOf(false) }
@@ -45,7 +45,7 @@ fun AboutRoute(navController: NavHostController) {
         AboutScreen(
             installTime = installTime,
             onDonate = { showDonateDialog = true },
-            onOpenLicenses = { navController.navigate("nav_licenses") },
+            onOpenLicenses = { navigator?.navigate(rgx.yuki.ui.navigation.LicensesKey) },
         )
         if (showDonateDialog) {
             DonateDialog(

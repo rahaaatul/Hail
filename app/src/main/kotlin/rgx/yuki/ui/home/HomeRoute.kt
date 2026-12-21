@@ -62,7 +62,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -84,6 +83,7 @@ import rgx.yuki.ui.icons.Close
 import rgx.yuki.ui.icons.FilterList
 import rgx.yuki.ui.icons.MoreVert
 import rgx.yuki.ui.icons.SelectAll
+import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.AppActions
 import rgx.yuki.utils.AppMetaCache
@@ -94,7 +94,7 @@ import rgx.yuki.utils.UI
 import java.io.FileInputStream
 
 @Composable
-fun HomeRoute(navController: NavController?) {
+fun HomeRoute(navigator: Navigator? = null) {
     val context = LocalContext.current
     val viewModel: HomeViewModel = viewModel()
     val scope = rememberCoroutineScope()
@@ -144,7 +144,7 @@ fun HomeRoute(navController: NavController?) {
                 exportApkPkg = pkg
                 exportApkLauncher.launch(fileName)
             },
-            navController = navController,
+            navigator = navigator,
         )
 
     AppTheme {
@@ -205,7 +205,7 @@ private fun homeHostActions(
     env: HomeHostEnv,
     onTag: (YukiAppInfo) -> Unit,
     exportApkLauncher: (String, String) -> Unit,
-    navController: NavController?,
+    navigator: Navigator?,
 ): HomeHostActions =
     HomeHostActions(
         onLaunch = { info -> launchApp(env.context, env.scope, info) },
@@ -224,7 +224,7 @@ private fun homeHostActions(
         onImportFrozen = { env.scope.launch { importFrozenApps(env.context, env.viewModel) } },
         onExportVisible = { exportToClipboard(visibleApps(env.viewModel)) },
         onExportAll = { exportToClipboard(YukiData.checkedList) },
-        onFabClick = { navController?.navigate("nav_apps") },
+        onFabClick = { navigator?.navigate(rgx.yuki.ui.navigation.AppsKey) },
     )
 
 @Composable
