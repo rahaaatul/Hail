@@ -13,7 +13,7 @@
     <string name="action_donate">Doner</string>
     <string name="action_github">GitHub</string>
     <string name="action_licenses">Lisenser</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="action_tag_remove">Fjern etikett</string>
     <string name="title_apps">Programmer</string>
     <string name="title_about">Om</string>
@@ -28,7 +28,7 @@
     <string name="action_freeze">Frys</string>
     <string name="action_tag_set">Sett etikett</string>
     <string name="action_import_clipboard">Importer fra utklippstavle</string>
-    <string name="action_freeze_non_whitelisted">Frys ikke-hvitlistede</string>
+    <string name="action_freeze_unpinned">Frys ikke-hvitlistede</string>
     <string name="action_lock_freeze">Lås og frys</string>
     <string name="action_launch">Kjør</string>
     <string name="action_unfreeze">Tin</string>
@@ -57,10 +57,6 @@
     <string name="app_not_installed">Programmet er ikke installert</string>
     <string name="msg_selected">Valgt: %s</string>
     <string name="msg_text_copied">Kopiert: %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d minutt</item>
-        <item quantity="other">%d minutter</item>
-    </plurals>
     <string name="compact_icon">Kompakt ikon</string>
     <string name="action_unpin">Løsne</string>
     <string name="action_export_all">Eksporter alle</string>
@@ -86,10 +82,6 @@
 \n%s</string>
     <string name="permission_denied">Tilgang nektet</string>
     <string name="operation_failed">Operasjonen mislyktes: %s</string>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s etter %1$d minutt: %3$s</item>
-        <item quantity="other">%2$s etter %1$d minutter: %3$s</item>
-    </plurals>
     <string name="action_biometric">Biometrisk innlogging</string>
     <string name="action_freeze_tag">Frysningsetikett</string>
     <string name="mode_su_disable">Superbruker — skru av</string>
@@ -112,7 +104,6 @@
     <string name="action_biometric_settings">Åpne innstillinger</string>
     <string name="msg_biometric_prompt">Bruk biometrien eller enhetslegitimasjonen din for å fortsette</string>
     <string name="msg_biometric_settings_not_found">Kunne ikke åpne innstillinger</string>
-    <string name="action_whitelist">Legg til på hvitliste</string>
     <string name="msg_unfreeze">Tint: %s</string>
     <string name="action_clear_dynamic_shortcuts">Tøm alle dynamiske snarveier</string>
     <string name="auto_freeze">Auto-frysing</string>
@@ -121,12 +112,10 @@
     <string name="skip_foreground_app">Hopp over forgrunnsprogram</string>
     <string name="synthesize_adaptive_icons">Syntetiser tilpassningsdyktige ikoner</string>
     <string name="action_unfreeze_tag">Tiningsetikett</string>
-    <string name="action_deferred_task">Utsatt gjøremål</string>
-    <string name="action_remove_whitelist">Fjern fra hvitliste</string>
     <string name="action_import_frozen">Importer fryst program</string>
     <string name="skip_notifying_app">Hopp over varselsprogram</string>
     <string name="msg_guide">Sett et arbeidsmodus i innstillingene før frysing av programmer.</string>
-    <string name="msg_remove_owner">Hvis Hail fjernes som enhetseier, kan det være vanskelig å organisere apper på nytt etter avinstallering og reinstallering.
+    <string name="msg_remove_owner">Hvis Yuki fjernes som enhetseier, kan det være vanskelig å organisere apper på nytt etter avinstallering og reinstallering.
 \nFryste programmer forblir fryste etter fjerning. Forsikre deg om at viktige programmer er tint.</string>
     <string name="action_select_all">Velg alt</string>
     <string name="mode_dhizuku_hide">Dhizuku — skjul</string>
@@ -176,7 +165,7 @@
     <string name="state_hidden">Skjult</string>
     <string name="state_suspended">Hviler</string>
     <string name="state_uninstalled">Avinstallert</string>
-    <string name="summary_background_activity">Tillat autofrysing å fortsette når Hail ikke er åpen</string>
+    <string name="summary_background_activity">Tillat autofrysing å fortsette når Yuki ikke er åpen</string>
     <string name="summary_rebuild_cache">Fjern hurtiglagret programdata og bygg den opp igjen i bakgrunnen</string>
     <string name="tag">Etikett</string>
     <string name="theme_dark">Mørk</string>

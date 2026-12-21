@@ -1,8 +1,8 @@
 <div align="center">
 
-[![Hail](.github/assets/banner.webp)](https://rahaaatul.github.io/Hail)
+[![Yuki](.github/assets/banner.webp)](https://rahaaatul.github.io/Yuki)
 
-<a href="https://github.com/rahaaatul/Hail/actions/workflows/build_pull_request.yml"><img src="https://img.shields.io/github/actions/workflow/status/rahaaatul/Hail/build_pull_request.yml?style=for-the-badge&labelColor=222831&link=https%3A%2F%2Fgithub.com%2Frahaaatul%2FHail%2Factions%2Fworkflows%2Fbuild_pull_request.yml" alt="GitHub Actions Workflow Status"></a> <a href="https://github.com/rahaaatul/Hail/releases"><img src="https://img.shields.io/github/downloads/rahaaatul/Hail/total?style=for-the-badge&labelColor=092328&color=12544F" alt="GitHub Downloads"></a> <a href="https://github.com/rahaaatul/Hail/releases"><img src="https://img.shields.io/github/v/tag/rahaaatul/Hail?include_prereleases&style=for-the-badge&label=LATEST&labelColor=211832&color=412B6B" alt="Latest GitHub Tag"></a>
+<a href="https://github.com/rahaaatul/Yuki/actions/workflows/build_pull_request.yml"><img src="https://img.shields.io/github/actions/workflow/status/rahaaatul/Yuki/build_pull_request.yml?style=for-the-badge&labelColor=222831&link=https%3A%2F%2Fgithub.com%2Frahaaatul%2FHail%2Factions%2Fworkflows%2Fbuild_pull_request.yml" alt="GitHub Actions Workflow Status"></a> <a href="https://github.com/rahaaatul/Yuki/releases"><img src="https://img.shields.io/github/downloads/rahaaatul/Yuki/total?style=for-the-badge&labelColor=092328&color=12544F" alt="GitHub Downloads"></a> <a href="https://github.com/rahaaatul/Yuki/releases"><img src="https://img.shields.io/github/v/tag/rahaaatul/Yuki?include_prereleases&style=for-the-badge&label=LATEST&labelColor=211832&color=412B6B" alt="Latest GitHub Tag"></a>
 
 ## Preview
 
@@ -10,8 +10,8 @@
 
 ## Download
 
-<img alt="GitHub Release" src="https://img.shields.io/github/v/release/rahaaatul/Hail?display_name=release&style=for-the-badge&label=Stable&labelColor=0D1A63&color=1A2CA3&link=https%3A%2F%2Fgithub.com%2Frahaaatul%2FHail%2Freleases%2Flatest">
-<img alt="GitHub Release" src="https://img.shields.io/github/v/release/rahaaatul/Hail?include_prereleases&display_name=release&style=for-the-badge&label=Beta&labelColor=280905&color=740A03&link=https%3A%2F%2Fgithub.com%2Frahaaatul%2FHail%2Freleases%2F">
+<img alt="GitHub Release" src="https://img.shields.io/github/v/release/rahaaatul/Yuki?display_name=release&style=for-the-badge&label=Stable&labelColor=0D1A63&color=1A2CA3&link=https%3A%2F%2Fgithub.com%2Frahaaatul%2FHail%2Freleases%2Flatest">
+<img alt="GitHub Release" src="https://img.shields.io/github/v/release/rahaaatul/Yuki?include_prereleases&display_name=release&style=for-the-badge&label=Beta&labelColor=280905&color=740A03&link=https%3A%2F%2Fgithub.com%2Frahaaatul%2FHail%2Freleases%2F">
 
 *Requires Android 7.0 or higher.*
 
@@ -33,8 +33,8 @@
 
 Thank you to all the people who have contributed!
 
-<a href="https://github.com/rahaaatul/Hail/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=rahaaatul/Hail" alt="Hail contributors" title="Hail contributors" width="800"/>
+<a href="https://github.com/rahaaatul/Yuki/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=rahaaatul/Yuki" alt="Yuki contributors" title="Yuki contributors" width="800"/>
 </a>
 
 ## License
@@ -43,7 +43,7 @@ Thank you to all the people who have contributed!
 
 Copyright (C) 2026 Rahatul Ghazi
 Copyright (C) 2021-2026 Aistra
-Copyright (C) 2022-2026 Hail contributors
+Copyright (C) 2022-2026 Yuki contributors
 
 This program is free software. You can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or any later version.
 

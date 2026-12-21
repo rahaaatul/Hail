@@ -14,12 +14,11 @@
     <string name="action_unfreeze_all">Tümünü çöz</string>
     <string name="action_freeze_current">Seçiliyi dondur</string>
     <string name="action_unfreeze_current">Seçiliyi çöz</string>
-    <string name="action_freeze_non_whitelisted">Beyaz listede olmayanları dondur</string>
+    <string name="action_freeze_unpinned">Beyaz listede olmayanları dondur</string>
     <string name="action_lock">Kilitle</string>
     <string name="action_lock_freeze">Kilitle &amp; Dondur</string>
     <string name="action_launch">Çalıştır</string>
     <string name="action_unfreeze">Çöz</string>
-    <string name="action_deferred_task">Zamanlanmış görev</string>
     <string name="action_tag_add">Etiket ekle</string>
     <string name="action_tag_remove">Etiketi kaldır</string>
     <string name="action_tag_set">Etiketi ayarla</string>
@@ -70,14 +69,6 @@
     <string name="msg_extract_apk">Çıkarıldığı konum: %s</string>
     <string name="msg_freeze">Donduruldu: %s</string>
     <string name="msg_unfreeze">Çözülmüş: %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d dakika</item>
-        <item quantity="other">%d dakika</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%1$d dakika sonra %2$s: %3$s</item>
-        <item quantity="other">%1$d dakika sonra %2$s: %3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">Tüm dinamik kısayolları temizle</string>
     <string name="tile_action">Hızlı ayar kutusu eylemi</string>
     <string name="auto_freeze">Otomatik dondur</string>
@@ -100,8 +91,6 @@
     <string name="msg_biometric_settings_not_found">Ayarlar açılamadı</string>
     <string name="action_pin">Sabitle</string>
     <string name="action_unpin">Sabitlemeyi kaldır</string>
-    <string name="action_whitelist">Beyaz listeye ekle</string>
-    <string name="action_remove_whitelist">Beyaz listeden kaldır</string>
     <string name="nothing_here">Burada hiçbir şey yok</string>
     <string name="action_import_frozen">Dondurulmuş uygulamayı içe aktar</string>
     <string name="action_import_app">Uygulamayı içe aktar</string>
@@ -117,7 +106,7 @@
     <string name="action_unfreeze_tag">Etiketlileri çöz</string>
     <string name="icon_pack">Simge paketi</string>
     <string name="action_select_all">Tümünü seç</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="action_telegram">Telegram Grubu</string>
     <string name="title_apps">Uygulamalar</string>
     <string name="action_freeze">Dondur</string>
@@ -180,7 +169,7 @@
     <string name="state_hidden">Hidden</string>
     <string name="state_suspended">Suspended</string>
     <string name="state_uninstalled">Uninstalled</string>
-    <string name="summary_background_activity">Allow auto-freeze to continue when Hail is not open</string>
+    <string name="summary_background_activity">Allow auto-freeze to continue when Yuki is not open</string>
     <string name="summary_rebuild_cache">Remove cached app data and rebuild it in the background</string>
     <string name="title_actions">Actions</string>
     <string name="title_cache">Cache</string>

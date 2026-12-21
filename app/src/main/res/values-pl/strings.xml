@@ -12,13 +12,12 @@
     <string name="action_licenses">Licencje</string>
     <string name="action_freeze_current">Zamroź widoczne</string>
     <string name="action_unfreeze_current">Odmróź widoczne</string>
-    <string name="action_freeze_non_whitelisted">Zamroź aplikacje spoza białej listy</string>
+    <string name="action_freeze_unpinned">Zamroź aplikacje spoza białej listy</string>
     <string name="action_github">GitHub</string>
     <string name="action_lock_freeze">Zablokuj i zamroź</string>
     <string name="action_launch">Uruchom</string>
     <string name="action_freeze">Zamroź</string>
     <string name="action_unfreeze">Odmróź</string>
-    <string name="action_deferred_task">Odroczone zadanie</string>
     <string name="action_tag_add">Dodaj etykietę</string>
     <string name="action_tag_remove">Usuń etykietę</string>
     <string name="action_tag_set">Ustaw etykietę</string>
@@ -56,13 +55,7 @@
     <string name="msg_extract_apk">Wypakowane do: %s</string>
     <string name="msg_freeze">Zamrożono: %s</string>
     <string name="msg_unfreeze">Odmrożono: %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d minuta</item>
-        <item quantity="few">%d minuty</item>
-        <item quantity="many">%d minuty</item>
-        <item quantity="other">%d minuty</item>
-    </plurals>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="title_home">Ekran główny</string>
     <string name="title_apps">Aplikacje</string>
     <string name="action_freeze_all">Zamroź wszystkie</string>
@@ -70,7 +63,7 @@
     <string name="action_lock">Zablokuj</string>
     <string name="action_undo">Cofnij</string>
     <string name="action_search">Szukaj</string>
-    <string name="msg_remove_owner">Jeśli Hail zostanie usunięte jako właściciel urządzenia, mogą wystąpić problemy przy reorganizacji aplikacji. \n\nZamrożone aplikacje pozostaną w takim stanie po usunięciu, proszę, upewnij się że ważne aplikacje są odmrożone.</string>
+    <string name="msg_remove_owner">Jeśli Yuki zostanie usunięte jako właściciel urządzenia, mogą wystąpić problemy przy reorganizacji aplikacji. \n\nZamrożone aplikacje pozostaną w takim stanie po usunięciu, proszę, upewnij się że ważne aplikacje są odmrożone.</string>
     <string name="filter_unfrozen_apps">Odmrożone</string>
     <string name="filter_frozen_apps">Zamrożone</string>
     <string name="donate_alipay">Alipay</string>
@@ -92,8 +85,6 @@
     <string name="msg_set_owner">Wyślij polecenie z ADB:\n%s</string>
     <string name="action_pin">Przypnij</string>
     <string name="action_unpin">Odepnij</string>
-    <string name="action_whitelist">Dodaj do białej listy</string>
-    <string name="action_remove_whitelist">Usuń z białej listy</string>
     <string name="nothing_here">Niczego tutaj nie ma</string>
     <string name="action_import_frozen">Importuj zamrożone aplikacje</string>
     <string name="action_import_app">Importuj aplikacje</string>
@@ -131,12 +122,6 @@
     <string name="follow_system">Systemowy</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s po %1$d minucie: %3$s</item>
-        <item quantity="few">%2$s po %1$d minutach: %3$s</item>
-        <item quantity="many">%2$s po %1$d minutach: %3$s</item>
-        <item quantity="other">%2$s po %1$d minutach: %3$s</item>
-    </plurals>
     <string name="donate_liberapay">Liberapay</string>
     <string name="activity_not_found">Nie znaleziono aktywności związanej z uruchamianiem</string>
     <string name="action_clear_dynamic_shortcuts">Wyczyść wszystkie dynamiczne skróty</string>
@@ -182,7 +167,7 @@
     <string name="state_hidden">Ukryte</string>
     <string name="state_suspended">Wstrzymane</string>
     <string name="state_uninstalled">Odinstalowane</string>
-    <string name="summary_background_activity">Pozwól na kontynuację automatycznego zamrażania, gdy Hail nie jest otwarte</string>
+    <string name="summary_background_activity">Pozwól na kontynuację automatycznego zamrażania, gdy Yuki nie jest otwarte</string>
     <string name="summary_rebuild_cache">Usuń dane pamięci podręcznej aplikacji i odbuduj je w tle</string>
     <string name="title_actions">Akcje</string>
     <string name="title_cache">Pamięć podręczna</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">Freezedom!</string>
     <string name="title_home">Home</string>
     <string name="title_apps">Applicazioni</string>
@@ -24,7 +24,6 @@
     <string name="action_launch">Lancia</string>
     <string name="action_freeze">Congela</string>
     <string name="action_unfreeze">Sgela</string>
-    <string name="action_deferred_task">Attività differita</string>
     <string name="action_tag_add">Add tag</string>
     <string name="action_tag_remove">Rimuovi l\'etichetta</string>
     <string name="action_tag_set">Set tag</string>
@@ -78,16 +77,6 @@
     <string name="msg_extract_apk">Estratto in: %s</string>
     <string name="msg_freeze">Congela: %s</string>
     <string name="msg_unfreeze">Sgela: %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d minute</item>
-        <item quantity="many">%d minutes</item>
-        <item quantity="other">%d minutes</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s dopo %1$d minuto: %3$s</item>
-        <item quantity="many">%2$s dopo %1$d di minuti: %3$s</item>
-        <item quantity="other">%2$s dopo %1$d minuti: %3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">Cancella tutti i collegamenti dinamici</string>
     <string name="tile_action">Azione della tessera rapida</string>
     <string name="auto_freeze">Congela automaticamente</string>
@@ -115,13 +104,11 @@
     <string name="action_export_all">Esporta tutti</string>
     <string name="skip_notifying_app">Passa la notificazione dell\'app</string>
     <string name="auto_freeze_delay">Ritardo di congelazione (minuti)</string>
-    <string name="action_whitelist">Aggiungi alla lista bianca</string>
-    <string name="action_remove_whitelist">Togli dalla lista bianca</string>
     <string name="mode_owner_suspend">Gestore dell\'apparecchio - Sospendi</string>
     <string name="mode_su_suspend">Superuser - Sospendi</string>
     <string name="mode_shizuku_suspend">Shizuku - Sospendi</string>
     <string name="action_unfreeze_remove_home">Sgela e togli dalla schermata Home</string>
-    <string name="action_freeze_non_whitelisted">Congela quelli non presenti nella lista bianca</string>
+    <string name="action_freeze_unpinned">Congela quelli non presenti nella lista bianca</string>
     <string name="title_shortcuts">Collegamenti</string>
     <string name="msg_guide">Prima di congelare delle applicazioni, devi selezionare un modo di operazione nelle impostazioni.</string>
     <string name="dynamic_shortcut_action">Azione del collegamento dinamico</string>
@@ -182,7 +169,7 @@
     <string name="state_hidden">Hidden</string>
     <string name="state_suspended">Suspended</string>
     <string name="state_uninstalled">Uninstalled</string>
-    <string name="summary_background_activity">Allow auto-freeze to continue when Hail is not open</string>
+    <string name="summary_background_activity">Allow auto-freeze to continue when Yuki is not open</string>
     <string name="summary_rebuild_cache">Remove cached app data and rebuild it in the background</string>
     <string name="title_actions">Actions</string>
     <string name="title_cache">Cache</string>
