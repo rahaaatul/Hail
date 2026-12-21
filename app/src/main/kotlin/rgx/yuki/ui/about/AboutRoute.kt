@@ -111,15 +111,7 @@ private fun WechatDonateDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(R.string.title_donate)) },
         text = {
-            Image(
-                painter = painterResource(R.mipmap.qr_wechat),
-                contentDescription = null,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = dimensionResource(R.dimen.space300)),
-                contentScale = ContentScale.Fit,
-            )
+            Text(text = "")
         },
         confirmButton = {
             TextButton(onClick = onScan) { Text(text = stringResource(R.string.donate_wechat_scan)) }

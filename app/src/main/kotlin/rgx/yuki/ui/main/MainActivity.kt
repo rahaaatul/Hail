@@ -65,6 +65,7 @@ import rgx.yuki.ui.navigation.NavigationState
 import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.navigation.SettingsKey
 import rgx.yuki.ui.navigation.rememberNavigationState
+import rgx.yuki.ui.navigation.toEntries
 import rgx.yuki.ui.settings.DataRoute
 import rgx.yuki.ui.settings.SettingsRoute
 import rgx.yuki.ui.theme.AppTheme
