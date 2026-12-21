@@ -1,12 +1,12 @@
 syntax = "proto3";
 
-package com.aistra.hail.backup;
+package rgx.yuki.backup;
 
-option java_package = "com.aistra.hail.backup";
+option java_package = "rgx.yuki.backup";
 option java_multiple_files = true;
 option java_outer_classname = "SettingsBackupProto";
 
-// User settings backed up/restored via the Hail backup archive.
+// User settings backed up/restored via the Yuki backup archive.
 // Fields are optional so presence can be distinguished from default values,
 // enabling safe schema evolution (add/remove fields without breaking old backups).
 //
@@ -61,4 +61,5 @@ message SettingsBackup {
   // Set once the legacy SharedPreferences settings have been imported into DataStore. The
   // marker is local state, never written by toSettingsBackup()/restore, so backups stay clean.
   optional bool settings_migrated_from_sp = 31;
+  optional bool hide_section_headers = 32;
 }

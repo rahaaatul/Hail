@@ -1,14 +1,15 @@
-Android Jetpack (Apache 2.0): https://developer.android.com/jetpack
-Chinese to Pinyin (BSD): https://github.com/belerweb/pinyin4j
-Material Components for Android (Apache 2.0): https://github.com/material-components/material-components-android
-Insetter (Apache 2.0): https://github.com/chrisbanes/insetter
-Shizuku (Apache 2.0): https://github.com/RikkaApps/Shizuku
-Shizuku-API (MIT): https://github.com/RikkaApps/Shizuku-API
-Dhizuku-API (MIT): https://github.com/iamr0s/Dhizuku-API
-AppIconLoader (Apache 2.0): https://github.com/zhanghai/AppIconLoader
-Compose Preference (Apache 2.0): https://github.com/zhanghai/ComposePreference
-Apache Commons Text (Apache 2.0): https://github.com/apache/commons-text
-Kotlin (Apache 2.0): https://kotlinlang.org
-AndroidHiddenApiBypass (Apache 2.0): https://github.com/LSPosed/AndroidHiddenApiBypass
-libsu (Apache 2.0): https://github.com/topjohnwu/libsu
-libxposed API (Apache 2.0): https://github.com/libxposed/api
+Android Jetpack|androidx.core:core-ktx|1.19.1|Apache 2.0|https://developer.android.com/jetpack
+Chinese to Pinyin|com.belerweb:pinyin4j|2.5.1|BSD|https://github.com/belerweb/pinyin4j
+Material Components for Android|com.google.android.material:material|1.13.0|Apache 2.0|https://github.com/material-components/material-components-android
+Insetter|dev.chrisbanes.insetter:insetter||Apache 2.0|https://github.com/chrisbanes/insetter
+Shizuku|dev.rikka.shizuku:api|13.1.5|Apache 2.0|https://github.com/RikkaApps/Shizuku
+Shizuku-API|dev.rikka.shizuku:api|13.1.5|MIT|https://github.com/RikkaApps/Shizuku-API
+Dhizuku-API|io.github.iamr0s:Dhizuku-API|2.8.0|MIT|https://github.com/iamr0s/Dhizuku-API
+AppIconLoader|me.zhanghai.android.appiconloader:appiconloader|1.5.0|Apache 2.0|https://github.com/zhanghai/AppIconLoader
+Compose Preference|me.zhanghai.compose.preference:preference|2.2.0|Apache 2.0|https://github.com/zhanghai/ComposePreference
+Apache Commons Text|org.apache.commons:commons-text|1.15.0|Apache 2.0|https://github.com/apache/commons-text
+Kotlin|org.jetbrains.kotlin:kotlin-stdlib|2.5.0|Apache 2.0|https://kotlinlang.org
+AndroidHiddenApiBypass|org.lsposed.hiddenapibypass:hiddenapibypass|6.2|Apache 2.0|https://github.com/LSPosed/AndroidHiddenApiBypass
+libsu|com.github.topjohnwu.libsu:core|6.0.0|Apache 2.0|https://github.com/topjohnwu/libsu
+libxposed API|io.github.libxposed:api|102.0.0|Apache 2.0|https://github.com/libxposed/api
+">
