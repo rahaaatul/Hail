@@ -38,7 +38,7 @@ import rgx.yuki.ui.icons.Save
 import rgx.yuki.ui.theme.AppTheme
 
 @Composable
-fun DataScreen(
+internal fun DataScreen(
     viewModel: BackupRestoreViewModel,
     dialogState: SettingsDialogState = SettingsDialogState(),
     onCreateBackupClick: () -> Unit,
