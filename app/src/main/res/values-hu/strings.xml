@@ -3,7 +3,7 @@
     <string name="title_apps">Alkalmazások</string>
     <string name="title_settings">Beállítások</string>
     <string name="title_about">Névjegy</string>
-    <string name="app_name">Hail</string>
+    <string name="app_name">Yuki</string>
     <string name="app_slogan">Fagyasszunk!</string>
     <string name="title_home">Kezdőlap</string>
     <string name="action_telegram">Telegram csoport</string>
@@ -12,13 +12,12 @@
     <string name="action_freeze_all">Mind lefagyasztása</string>
     <string name="action_freeze_current">Láthatóak fagyasztása</string>
     <string name="action_unfreeze_current">Láthatóak felolvasztása</string>
-    <string name="action_freeze_non_whitelisted">Nem fehérlistásak fagyasztása</string>
+    <string name="action_freeze_unpinned">Nem fehérlistásak fagyasztása</string>
     <string name="action_lock">Zárolás</string>
     <string name="action_lock_freeze">Zárolás &amp; Fagyasztás</string>
     <string name="action_launch">Indítás</string>
     <string name="action_freeze">Fagyasztás</string>
     <string name="action_unfreeze">Felolvasztás</string>
-    <string name="action_deferred_task">Halasztott feladat</string>
     <string name="action_tag_add">Címke hozzáadás</string>
     <string name="action_tag_remove">Címke eltávolítás</string>
     <string name="action_tag_set">Címke beállítás</string>
@@ -59,14 +58,6 @@
     <string name="msg_extract_apk">Kinyerve: %s</string>
     <string name="msg_freeze">Fagyasztott: %s</string>
     <string name="msg_unfreeze">Kiolvasztott: %s</string>
-    <plurals name="deferred_task_entry">
-        <item quantity="one">%d perc</item>
-        <item quantity="other">%d perc</item>
-    </plurals>
-    <plurals name="msg_deferred_task">
-        <item quantity="one">%2$s, %1$d perc után: %3$s</item>
-        <item quantity="other">%2$s, %1$d perc után: %3$s</item>
-    </plurals>
     <string name="action_clear_dynamic_shortcuts">Törölje az összes dinamikus parancsikont</string>
     <string name="tile_action">Gyorskapcsoló művelet</string>
     <string name="auto_freeze_after_lock">A képernyő lezárása után</string>
@@ -76,8 +67,6 @@
     <string name="action_biometric">Biometrikus azonosítás</string>
     <string name="action_pin">Kitűz</string>
     <string name="action_unpin">Kitűzést töröl</string>
-    <string name="action_whitelist">Fehérlistához adás</string>
-    <string name="action_remove_whitelist">Fehérlistából törlés</string>
     <string name="nothing_here">Semmi sincs itt</string>
     <string name="action_import_frozen">Fagyasztott alkalmazás importálása</string>
     <string name="action_import_app">Alkalmazás importálása</string>
@@ -132,7 +121,7 @@
     <string name="title_customize">Testreszabás</string>
     <string name="auto_freeze_delay">Fagyasztási késleltetés (perc)</string>
     <string name="label_version">Verzió</string>
-    <string name="msg_remove_owner">Ha a Hail-t eszköztulajdonosként eltávolítja, előfordulhat, hogy ezt követően nehéz lesz újraszervezni az alkalmazásokat.\nA fagyasztott alkalmazások a Hali eltávolítása után is fagyasztva maradnak, ezért kérjük figyelje arra, hogy a fontos alkalmazások fagyasztását szüntesse meg.</string>
+    <string name="msg_remove_owner">Ha a Yuki-t eszköztulajdonosként eltávolítja, előfordulhat, hogy ezt követően nehéz lesz újraszervezni az alkalmazásokat.\nA fagyasztott alkalmazások a Hali eltávolítása után is fagyasztva maradnak, ezért kérjük figyelje arra, hogy a fontos alkalmazások fagyasztását szüntesse meg.</string>
     <string name="title_donate">Köszönöm!</string>
     <string name="permission_denied">Az engedély megtagadva</string>
     <string name="filter_user_apps">Felhasználó</string>
@@ -177,7 +166,7 @@
     <string name="state_hidden">Elrejtve</string>
     <string name="state_suspended">Felfüggesztve</string>
     <string name="state_uninstalled">Eltávolítva</string>
-    <string name="summary_background_activity">Az automatikus fagyasztás folytatása, ha a Hail nincs megnyitva</string>
+    <string name="summary_background_activity">Az automatikus fagyasztás folytatása, ha a Yuki nincs megnyitva</string>
     <string name="summary_rebuild_cache">Törölje a gyorsítótárazott alkalmazásadatokat, és építse újra a háttérben</string>
     <string name="title_actions">Műveletek</string>
     <string name="title_cache">Gyorsítótár</string>

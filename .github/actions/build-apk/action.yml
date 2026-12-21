@@ -48,19 +48,19 @@ runs:
       id: find_release
       shell: bash
       run: |
-        APK=$(find app/build/outputs/apk -name "*-release*.apk" | head -n 1)
+        APK=$(find app/build/outputs/apk -name "*-release*.apk" 2>/dev/null | head -n 1 || true)
         echo "releaseApkPath=$APK" >> "$GITHUB_OUTPUT"
 
     - name: Find debug APK
       id: find_debug
       shell: bash
       run: |
-        APK=$(find app/build/outputs/apk -name "*-debug.apk" | head -n 1)
+        APK=$(find app/build/outputs/apk -name "*-debug.apk" 2>/dev/null | head -n 1 || true)
         echo "debugApkPath=$APK" >> "$GITHUB_OUTPUT"
 
     - name: Find release mapping
       id: find_mapping
       shell: bash
       run: |
-        MAPPING=$(find app/build/outputs/mapping -name "mapping.txt" | head -n 1)
+        MAPPING=$(find app/build/outputs/mapping -name "mapping.txt" 2>/dev/null | head -n 1 || true)
         echo "releaseMappingPath=$MAPPING" >> "$GITHUB_OUTPUT"
