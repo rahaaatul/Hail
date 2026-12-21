@@ -46,6 +46,7 @@ fun AboutRoute(navigator: Navigator? = null) {
             installTime = installTime,
             onDonate = { showDonateDialog = true },
             onOpenLicenses = { navigator?.navigate(rgx.yuki.ui.navigation.LicensesKey) },
+            onBack = { navigator?.goBack() },
         )
         if (showDonateDialog) {
             DonateDialog(

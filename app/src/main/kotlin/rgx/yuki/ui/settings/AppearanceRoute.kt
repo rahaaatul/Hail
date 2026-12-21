@@ -47,6 +47,7 @@ import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.ui.components.YukiBarLarge
+import rgx.yuki.ui.components.isCompactWidth
 import rgx.yuki.ui.icons.Apps
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.icons.DarkMode
@@ -144,11 +145,13 @@ private fun AppearanceScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_appearance)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
-                        Icon(
-                            imageVector = ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                        )
+                    if (isCompactWidth()) {
+                        IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
+                            Icon(
+                                imageVector = ArrowBack,
+                                contentDescription = stringResource(R.string.action_back),
+                            )
+                        }
                     }
                 },
                 scrollBehavior = scrollBehavior,

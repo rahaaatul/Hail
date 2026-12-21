@@ -33,6 +33,7 @@ import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiSettings
 import rgx.yuki.ui.components.YukiBarLarge
+import rgx.yuki.ui.components.isCompactWidth
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.icons.Fingerprint
 import rgx.yuki.ui.navigation.Navigator
@@ -89,11 +90,13 @@ private fun SecurityScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_security)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
-                        Icon(
-                            imageVector = ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                        )
+                    if (isCompactWidth()) {
+                        IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
+                            Icon(
+                                imageVector = ArrowBack,
+                                contentDescription = stringResource(R.string.action_back),
+                            )
+                        }
                     }
                 },
                 scrollBehavior = scrollBehavior,

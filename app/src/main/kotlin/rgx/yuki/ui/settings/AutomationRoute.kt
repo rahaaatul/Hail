@@ -43,6 +43,7 @@ import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiSettings
 import rgx.yuki.ui.components.YukiBarLarge
+import rgx.yuki.ui.components.isCompactWidth
 import rgx.yuki.ui.icons.Android
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.icons.BatteryChargingFull
@@ -139,11 +140,13 @@ private fun AutomationScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_automation)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
-                        Icon(
-                            imageVector = ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                        )
+                    if (isCompactWidth()) {
+                        IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
+                            Icon(
+                                imageVector = ArrowBack,
+                                contentDescription = stringResource(R.string.action_back),
+                            )
+                        }
                     }
                 },
                 scrollBehavior = scrollBehavior,

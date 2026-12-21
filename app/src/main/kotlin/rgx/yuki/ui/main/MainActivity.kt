@@ -257,7 +257,12 @@ class MainActivity : ComponentActivity() {
                         metadata =
                             ListDetailSceneStrategy.listPane(
                                 detailPlaceholder = {
-                                    Text(text = "")
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                                    ) {
+                                        Text(text = "Select a setting")
+                                    }
                                 },
                             ),
                     ) { SettingsRoute(navigator) }

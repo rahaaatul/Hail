@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import rgx.yuki.R
 import rgx.yuki.ui.components.YukiBarLarge
+import rgx.yuki.ui.components.isCompactWidth
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
@@ -61,11 +62,13 @@ private fun PrivacyScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_privacy)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
-                        Icon(
-                            imageVector = ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                        )
+                    if (isCompactWidth()) {
+                        IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
+                            Icon(
+                                imageVector = ArrowBack,
+                                contentDescription = stringResource(R.string.action_back),
+                            )
+                        }
                     }
                 },
                 scrollBehavior = scrollBehavior,
