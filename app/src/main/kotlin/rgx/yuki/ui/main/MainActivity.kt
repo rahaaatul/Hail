@@ -21,6 +21,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldState
@@ -36,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -227,6 +233,7 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    @OptIn(ExperimentalMaterial3AdaptiveApi::class)
     @Composable
     private fun AppNavHost(
         navigationState: NavigationState,
@@ -234,27 +241,42 @@ class MainActivity : ComponentActivity() {
         mainViewModel: MainViewModel,
     ) {
         Box(Modifier.fillMaxSize()) {
+            val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
+            val directive =
+                remember(windowAdaptiveInfo) {
+                    calculatePaneScaffoldDirective(windowAdaptiveInfo)
+                        .copy(horizontalPartitionSpacerSize = 0.dp)
+                }
+            val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>(directive = directive)
             val entryProvider =
                 entryProvider<NavKey> {
                     entry<HomeKey> { HomeRoute(navigator = navigator) }
                     entry<ActionsKey> { ActionsRoute() }
                     entry<AppsKey> { AppsRoute(appsUi, mainViewModel) }
-                    entry<SettingsKey> { SettingsRoute(navigator) }
+                    entry<SettingsKey>(
+                        metadata =
+                            ListDetailSceneStrategy.listPane(
+                                detailPlaceholder = {
+                                    Text(text = "")
+                                },
+                            ),
+                    ) { SettingsRoute(navigator) }
                     entry<SettingsSearchKey> { SettingsSearchRoute(navigator) }
-                    entry<GeneralKey> { GeneralRoute(navigator) }
-                    entry<AppearanceKey> { AppearanceRoute(navigator) }
-                    entry<SecurityKey> { SecurityRoute(navigator) }
-                    entry<PrivacyKey> { PrivacyRoute(navigator) }
-                    entry<DataKey> { DataRoute() }
-                    entry<AdvancedKey> { AdvancedRoute(navigator) }
-                    entry<AutomationKey> { AutomationRoute(navigator) }
-                    entry<DeveloperKey> { DeveloperRoute(navigator) }
-                    entry<AboutKey> { AboutRoute(navigator = navigator) }
+                    entry<GeneralKey>(metadata = ListDetailSceneStrategy.detailPane()) { GeneralRoute(navigator) }
+                    entry<AppearanceKey>(metadata = ListDetailSceneStrategy.detailPane()) { AppearanceRoute(navigator) }
+                    entry<SecurityKey>(metadata = ListDetailSceneStrategy.detailPane()) { SecurityRoute(navigator) }
+                    entry<PrivacyKey>(metadata = ListDetailSceneStrategy.detailPane()) { PrivacyRoute(navigator) }
+                    entry<DataKey>(metadata = ListDetailSceneStrategy.detailPane()) { DataRoute() }
+                    entry<AdvancedKey>(metadata = ListDetailSceneStrategy.detailPane()) { AdvancedRoute(navigator) }
+                    entry<AutomationKey>(metadata = ListDetailSceneStrategy.detailPane()) { AutomationRoute(navigator) }
+                    entry<DeveloperKey>(metadata = ListDetailSceneStrategy.detailPane()) { DeveloperRoute(navigator) }
+                    entry<AboutKey>(metadata = ListDetailSceneStrategy.detailPane()) { AboutRoute(navigator = navigator) }
                     entry<LicensesKey> { LicensesRoute() }
                 }
             NavDisplay(
                 entries = navigationState.toEntries(entryProvider),
                 onBack = { navigator.goBack() },
+                sceneStrategies = listOf(listDetailStrategy),
             )
         }
     }

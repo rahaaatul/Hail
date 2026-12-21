@@ -41,7 +41,10 @@ import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.Shortcuts
 
 @Composable
-fun SecurityRoute(navigator: Navigator? = null) {
+fun SecurityRoute(
+    navigator: Navigator? = null,
+    onBack: (() -> Unit)? = null,
+) {
     val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
     val biometricLoginState =
         rememberSettingState(settingsState, SettingsData::biometricLogin) { value ->
@@ -56,6 +59,7 @@ fun SecurityRoute(navigator: Navigator? = null) {
         ProvidePreferenceTheme {
             SecurityScreen(
                 navigator = navigator,
+                onBack = onBack,
                 biometricLoginState = biometricLoginState,
             )
         }
@@ -65,6 +69,7 @@ fun SecurityRoute(navigator: Navigator? = null) {
 @Composable
 private fun SecurityScreen(
     navigator: Navigator?,
+    onBack: (() -> Unit)? = null,
     biometricLoginState: MutableState<Boolean>,
 ) {
     val scrollBehavior =
@@ -84,7 +89,7 @@ private fun SecurityScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_security)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.goBack() }) {
+                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
                         Icon(
                             imageVector = ArrowBack,
                             contentDescription = stringResource(R.string.action_back),

@@ -75,7 +75,10 @@ private data class AppearancePrefs(
 )
 
 @Composable
-fun AppearanceRoute(navigator: Navigator? = null) {
+fun AppearanceRoute(
+    navigator: Navigator? = null,
+    onBack: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
@@ -112,7 +115,7 @@ fun AppearanceRoute(navigator: Navigator? = null) {
 
     AppTheme {
         ProvidePreferenceTheme {
-            AppearanceScreen(navigator = navigator, prefs = prefs)
+            AppearanceScreen(navigator = navigator, onBack = onBack, prefs = prefs)
         }
     }
 }
@@ -120,6 +123,7 @@ fun AppearanceRoute(navigator: Navigator? = null) {
 @Composable
 private fun AppearanceScreen(
     navigator: Navigator?,
+    onBack: (() -> Unit)? = null,
     prefs: AppearancePrefs,
 ) {
     val context = LocalContext.current
@@ -140,7 +144,7 @@ private fun AppearanceScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_appearance)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.goBack() }) {
+                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
                         Icon(
                             imageVector = ArrowBack,
                             contentDescription = stringResource(R.string.action_back),

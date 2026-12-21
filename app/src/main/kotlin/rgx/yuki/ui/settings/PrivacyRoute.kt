@@ -30,14 +30,20 @@ import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
 
 @Composable
-fun PrivacyRoute(navigator: Navigator? = null) {
+fun PrivacyRoute(
+    navigator: Navigator? = null,
+    onBack: (() -> Unit)? = null,
+) {
     AppTheme {
-        PrivacyScreen(navigator = navigator)
+        PrivacyScreen(navigator = navigator, onBack = onBack)
     }
 }
 
 @Composable
-private fun PrivacyScreen(navigator: Navigator?) {
+private fun PrivacyScreen(
+    navigator: Navigator?,
+    onBack: (() -> Unit)? = null,
+) {
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
             snapAnimationSpec =
@@ -55,7 +61,7 @@ private fun PrivacyScreen(navigator: Navigator?) {
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_privacy)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.goBack() }) {
+                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
                         Icon(
                             imageVector = ArrowBack,
                             contentDescription = stringResource(R.string.action_back),

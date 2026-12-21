@@ -63,7 +63,10 @@ private data class AutomationPrefs(
 )
 
 @Composable
-fun AutomationRoute(navigator: Navigator? = null) {
+fun AutomationRoute(
+    navigator: Navigator? = null,
+    onBack: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
 
     val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
@@ -108,7 +111,7 @@ fun AutomationRoute(navigator: Navigator? = null) {
 
     AppTheme {
         ProvidePreferenceTheme {
-            AutomationScreen(navigator = navigator, prefs = prefs)
+            AutomationScreen(navigator = navigator, onBack = onBack, prefs = prefs)
         }
     }
 }
@@ -116,6 +119,7 @@ fun AutomationRoute(navigator: Navigator? = null) {
 @Composable
 private fun AutomationScreen(
     navigator: Navigator?,
+    onBack: (() -> Unit)? = null,
     prefs: AutomationPrefs,
 ) {
     val scrollBehavior =
@@ -135,7 +139,7 @@ private fun AutomationScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_automation)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.goBack() }) {
+                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
                         Icon(
                             imageVector = ArrowBack,
                             contentDescription = stringResource(R.string.action_back),

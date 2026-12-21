@@ -63,7 +63,10 @@ import rgx.yuki.utils.Target
 import rgx.yuki.utils.YukiSystem
 
 @Composable
-fun GeneralRoute(navigator: Navigator? = null) {
+fun GeneralRoute(
+    navigator: Navigator? = null,
+    onBack: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -94,6 +97,7 @@ fun GeneralRoute(navigator: Navigator? = null) {
         ProvidePreferenceTheme {
             GeneralScreen(
                 navigator = navigator,
+                onBack = onBack,
                 workingModeState = workingModeState,
                 onWorkingModeChange = onWorkingModeChange,
             )
@@ -125,6 +129,7 @@ fun GeneralRoute(navigator: Navigator? = null) {
 @Composable
 private fun GeneralScreen(
     navigator: Navigator?,
+    onBack: (() -> Unit)? = null,
     workingModeState: MutableState<String>,
     onWorkingModeChange: (MutableState<String>, String) -> Boolean,
 ) {
@@ -146,7 +151,7 @@ private fun GeneralScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_general)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.goBack() }) {
+                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
                         Icon(
                             imageVector = ArrowBack,
                             contentDescription = stringResource(R.string.action_back),

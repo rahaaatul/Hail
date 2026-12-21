@@ -70,7 +70,10 @@ private data class AdvancedPrefs(
 )
 
 @Composable
-fun AdvancedRoute(navigator: Navigator? = null) {
+fun AdvancedRoute(
+    navigator: Navigator? = null,
+    onBack: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -98,7 +101,7 @@ fun AdvancedRoute(navigator: Navigator? = null) {
 
     AppTheme {
         ProvidePreferenceTheme {
-            AdvancedScreen(navigator = navigator, prefs = prefs, dialogState = dialogState)
+            AdvancedScreen(navigator = navigator, onBack = onBack, prefs = prefs, dialogState = dialogState)
         }
         SettingsDialogs(state = dialogState, context = context, scope = scope)
     }
@@ -107,6 +110,7 @@ fun AdvancedRoute(navigator: Navigator? = null) {
 @Composable
 private fun AdvancedScreen(
     navigator: Navigator?,
+    onBack: (() -> Unit)? = null,
     prefs: AdvancedPrefs,
     dialogState: SettingsDialogState,
 ) {
@@ -128,7 +132,7 @@ private fun AdvancedScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_advanced)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.goBack() }) {
+                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
                         Icon(
                             imageVector = ArrowBack,
                             contentDescription = stringResource(R.string.action_back),

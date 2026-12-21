@@ -29,14 +29,20 @@ import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
 
 @Composable
-fun DeveloperRoute(navigator: Navigator? = null) {
+fun DeveloperRoute(
+    navigator: Navigator? = null,
+    onBack: (() -> Unit)? = null,
+) {
     AppTheme {
-        DeveloperScreen(navigator = navigator)
+        DeveloperScreen(navigator = navigator, onBack = onBack)
     }
 }
 
 @Composable
-private fun DeveloperScreen(navigator: Navigator?) {
+private fun DeveloperScreen(
+    navigator: Navigator?,
+    onBack: (() -> Unit)? = null,
+) {
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
             snapAnimationSpec =
@@ -54,7 +60,7 @@ private fun DeveloperScreen(navigator: Navigator?) {
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_developer)) },
                 navigationIcon = {
-                    IconButton(onClick = { navigator?.goBack() }) {
+                    IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
                         Icon(
                             imageVector = ArrowBack,
                             contentDescription = stringResource(R.string.action_back),
