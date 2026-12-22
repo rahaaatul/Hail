@@ -89,7 +89,7 @@ jobs:
     name: Build APK
     needs: [checks, unit-tests]
     permissions:
-      contents: read
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -119,24 +119,38 @@ jobs:
         id: build
         with:
           variants: ${{ matrix.task }}
-      - name: Upload release APK as artifact
-        if: success() && steps.build.outputs.releaseApkPath != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: release-apk-${{ github.sha }}
-          path: ${{ steps.build.outputs.releaseApkPath }}
-          retention-days: 1
-      - name: Upload debug APK as artifact
-        if: success() && steps.build.outputs.debugApkPath != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: debug-apk-${{ github.sha }}
-          path: ${{ steps.build.outputs.debugApkPath }}
-          retention-days: 1
-      - name: Upload release mapping.txt as artifact
-        if: success() && matrix.variant == 'release' && steps.build.outputs.releaseMappingPath != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: release-mapping-${{ github.sha }}
-          path: ${{ steps.build.outputs.releaseMappingPath }}
-          retention-days: 1
+      - name: Upload APKs as release assets
+        # GitHub Actions artifacts are stored as a ZIP and downloaded as a ZIP.
+        # Uploading the APKs straight to a release keeps each asset the original
+        # file, so downloading it gives you the .apk, not a zip of it. The tag is
+        # derived from the commit so a rerun re-uploads the same assets instead
+        # of creating a second release.
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: build-${{ github.sha }}
+          RELEASE_APK: ${{ steps.build.outputs.releaseApkPath }}
+          DEBUG_APK: ${{ steps.build.outputs.debugApkPath }}
+          MAPPING_TXT: ${{ steps.build.outputs.releaseMappingPath }}
+        run: |
+          set -euo pipefail
+          assets=()
+          if [ -n "$RELEASE_APK" ] && [ -f "$RELEASE_APK" ]; then
+            assets+=("$RELEASE_APK")
+          fi
+          if [ -n "$DEBUG_APK" ] && [ -f "$DEBUG_APK" ]; then
+            assets+=("$DEBUG_APK")
+          fi
+          if [ -n "$MAPPING_TXT" ] && [ -f "$MAPPING_TXT" ]; then
+            assets+=("$MAPPING_TXT")
+          fi
+          if [ ${#assets[@]} -eq 0 ]; then
+            echo "No APK assets produced; nothing to upload." >&2
+            exit 1
+          fi
+          # Create the release if the commit tag does not exist yet, then replace
+          # any assets with the same names so reruns stay idempotent.
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 \
+            || gh release create "$RELEASE_TAG" --title "Build $RELEASE_TAG" \
+                 --notes "APKs built from ${{ github.sha }}" --draft
+          gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
