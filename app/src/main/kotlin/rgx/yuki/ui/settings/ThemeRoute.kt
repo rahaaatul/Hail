@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -28,6 +30,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -80,8 +83,6 @@ private const val IDX_DYNAMIC = 3
 private const val IDX_CONTRAST = 4
 private const val IDX_PALETTE = 5
 private const val IDX_CUSTOM_COLOR = 6
-private const val THEME_MODE_COUNT = 3
-private const val SPEC_COUNT = 3
 
 private const val C1 = 0xFF6750A4
 private const val C2 = 0xFF0061A4
@@ -119,7 +120,6 @@ fun ThemeRoute(navigator: rgx.yuki.ui.navigation.Navigator? = null) {
     val state = rememberThemeState()
     val schemeListState = rememberLazyListState()
     val paletteListState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         schemeListState.scrollToItem(state.selectedScheme)
@@ -147,13 +147,107 @@ fun ThemeRoute(navigator: rgx.yuki.ui.navigation.Navigator? = null) {
             state = state,
             schemeListState = schemeListState,
             paletteListState = paletteListState,
-            scope = scope,
             padding = padding,
         )
     }
 
     if (state.showCustomPicker) {
         CustomColorDialog(state = state)
+    }
+    SchemeListDialog(state = state)
+    PaletteListDialog(state = state)
+}
+
+@Composable
+private fun SchemeListDialog(state: ThemeUiState) {
+    if (state.showSchemeList) {
+        AlertDialog(
+            onDismissRequest = { state.showSchemeList = false },
+            title = { Text("All schemes") },
+            text = {
+                androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp)) {
+                    itemsIndexed(themeSchemes) { index, scheme ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        state.selectedScheme = index
+                                        YukiSettings.themeSchemeIndex = index
+                                        state.showSchemeList = false
+                                    }.padding(ITEM_GAP_DP.dp),
+                        ) {
+                            GeometricArtCard(
+                                spec =
+                                    TileSpec(
+                                        seed = (index + 1).toLong(),
+                                        archetype = TileArchetype.entries[index % TileArchetype.entries.size],
+                                    ),
+                                title = scheme.name,
+                                selected = state.selectedScheme == index,
+                                onClick = {
+                                    state.selectedScheme = index
+                                    YukiSettings.themeSchemeIndex = index
+                                    state.showSchemeList = false
+                                },
+                                modifier = Modifier.size(SCHEME_CARD_WIDTH_DP.dp),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { state.showSchemeList = false }) { Text("Close") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun PaletteListDialog(state: ThemeUiState) {
+    if (state.showPaletteList) {
+        AlertDialog(
+            onDismissRequest = { state.showPaletteList = false },
+            title = { Text("All colors") },
+            text = {
+                androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp)) {
+                    itemsIndexed(presetColors) { index, seed ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        state.paletteIndex = index
+                                        YukiSettings.themePaletteIndex = index
+                                        YukiSettings.themeSeedColor = presetColors[index].value.toLong()
+                                        state.showPaletteList = false
+                                    }.padding(ITEM_GAP_DP.dp),
+                        ) {
+                            val scheme =
+                                rememberDynamicColorScheme(
+                                    seedColor = seed,
+                                    isDark = false,
+                                    style = if (themeSchemes[state.selectedScheme].name == "CMF") PaletteStyle.Cmf(seed) else themeSchemes[state.selectedScheme].style,
+                                )
+                            SchemeColorCircle(
+                                primary = scheme.primary,
+                                secondary = scheme.secondary,
+                                tertiary = scheme.tertiary,
+                                selected = state.paletteIndex == index,
+                                modifier = Modifier.size(SWATCH_DP.dp),
+                            )
+                            Spacer(modifier = Modifier.width(ITEM_GAP_DP.dp))
+                            Text("Color ${index + 1}")
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { state.showPaletteList = false }) { Text("Close") }
+            },
+        )
     }
 }
 
@@ -217,6 +311,8 @@ private class ThemeUiState {
     var paletteIndex by mutableIntStateOf(0)
     var customColor by mutableStateOf(Color.Unspecified)
     var showCustomPicker by mutableStateOf(false)
+    var showSchemeList by mutableStateOf(false)
+    var showPaletteList by mutableStateOf(false)
 }
 
 @Composable
@@ -224,7 +320,6 @@ private fun ThemeBody(
     state: ThemeUiState,
     schemeListState: androidx.compose.foundation.lazy.LazyListState,
     paletteListState: androidx.compose.foundation.lazy.LazyListState,
-    scope: kotlinx.coroutines.CoroutineScope,
     padding: androidx.compose.foundation.layout.PaddingValues,
 ) {
     Column(
@@ -239,7 +334,6 @@ private fun ThemeBody(
             state = state,
             schemeListState = schemeListState,
             paletteListState = paletteListState,
-            scope = scope,
         )
     }
 }
@@ -249,7 +343,6 @@ private fun ThemeSections(
     state: ThemeUiState,
     schemeListState: androidx.compose.foundation.lazy.LazyListState,
     paletteListState: androidx.compose.foundation.lazy.LazyListState,
-    scope: kotlinx.coroutines.CoroutineScope,
 ) {
     SchemeCarousel(
         selectedScheme = state.selectedScheme,
@@ -257,9 +350,11 @@ private fun ThemeSections(
         onSelect = { idx ->
             state.selectedScheme = idx
             YukiSettings.themeSchemeIndex = idx
-            scope.launch { schemeListState.animateScrollToItem(idx) }
         },
     )
+    Spacer(modifier = Modifier.height(ITEM_GAP_DP.dp))
+    TextButton(onClick = { state.showSchemeList = true }) { Text("Show all") }
+    Spacer(modifier = Modifier.height(GAP_DP.dp))
     ThemeModeRow(
         themeMode = state.themeMode,
         onSelect = { idx ->
@@ -297,14 +392,27 @@ private fun ThemeSections(
         },
         showMenu = remember { mutableStateOf(false) },
     )
-    if (themeSchemes[state.selectedScheme].showPalette) {
-        PaletteRow(
-            state = state,
-            selectedStyle = themeSchemes[state.selectedScheme].style,
-            isCmf = themeSchemes[state.selectedScheme].name == "CMF",
-            listState = paletteListState,
-        )
-    }
+    PaletteSection(
+        state = state,
+        paletteListState = paletteListState,
+    )
+}
+
+@Composable
+private fun PaletteSection(
+    state: ThemeUiState,
+    paletteListState: androidx.compose.foundation.lazy.LazyListState,
+) {
+    if (!themeSchemes[state.selectedScheme].showPalette) return
+    Spacer(modifier = Modifier.height(ITEM_GAP_DP.dp))
+    PaletteRow(
+        state = state,
+        selectedStyle = themeSchemes[state.selectedScheme].style,
+        isCmf = themeSchemes[state.selectedScheme].name == "CMF",
+        listState = paletteListState,
+    )
+    Spacer(modifier = Modifier.height(ITEM_GAP_DP.dp))
+    TextButton(onClick = { state.showPaletteList = true }) { Text("Show all") }
 }
 
 @Composable
@@ -317,7 +425,7 @@ private fun SchemeCarousel(
         state = listState,
         horizontalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp),
     ) {
-        itemsIndexed(themeSchemes) { index, scheme ->
+        itemsIndexed(themeSchemes, key = { index, _ -> "scheme-$index" }) { index, scheme ->
             GeometricArtCard(
                 spec =
                     TileSpec(
@@ -338,12 +446,20 @@ private fun ThemeModeRow(
     themeMode: Int,
     onSelect: (Int) -> Unit,
 ) {
-    SingleChoiceSegmentedButtonRow {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
         listOf("Light", "System", "Dark").forEachIndexed { i, label ->
-            SegmentedButton(
-                selected = themeMode == i,
-                onClick = { onSelect(i) },
-                shape = SegmentedButtonDefaults.itemShape(i, THEME_MODE_COUNT),
+            ToggleButton(
+                checked = themeMode == i,
+                onCheckedChange = { if (it) onSelect(i) },
+                shapes =
+                    when (i) {
+                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        2 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+                modifier = Modifier.weight(1f),
             ) {
                 Text(label)
             }
@@ -363,12 +479,20 @@ private fun SpecRow(
         if (isCmf) {
             Text("2026")
         } else {
-            SingleChoiceSegmentedButtonRow {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            ) {
                 listOf("2021", "2025", "2026").forEachIndexed { i, label ->
-                    SegmentedButton(
-                        selected = specVersion == i,
-                        onClick = { onSelect(i) },
-                        shape = SegmentedButtonDefaults.itemShape(i, SPEC_COUNT),
+                    ToggleButton(
+                        checked = specVersion == i,
+                        onCheckedChange = { if (it) onSelect(i) },
+                        shapes =
+                            when (i) {
+                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                2 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                            },
+                        modifier = Modifier.weight(1f),
                     ) {
                         Text(label)
                     }
@@ -428,13 +552,12 @@ private fun PaletteRow(
         state = listState,
         horizontalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp),
     ) {
-        itemsIndexed(presetColors) { index, seed ->
+        itemsIndexed(presetColors, key = { index, _ -> "color-$index" }) { index, seed ->
             PresetSwatch(
                 index = index,
                 seed = seed,
                 styleForSeed = { s -> if (isCmf) PaletteStyle.Cmf(s) else selectedStyle },
                 state = state,
-                listState = listState,
             )
         }
         item { CustomSwatch(state = state, selectedStyle = selectedStyle, isCmf = isCmf) }
@@ -447,9 +570,7 @@ private fun PresetSwatch(
     seed: Color,
     styleForSeed: (Color) -> PaletteStyle,
     state: ThemeUiState,
-    listState: androidx.compose.foundation.lazy.LazyListState,
 ) {
-    val scope = rememberCoroutineScope()
     val scheme =
         rememberDynamicColorScheme(
             seedColor = seed,
@@ -464,7 +585,6 @@ private fun PresetSwatch(
                     state.paletteIndex = index
                     YukiSettings.themePaletteIndex = index
                     YukiSettings.themeSeedColor = presetColors[index].value.toLong()
-                    scope.launch { listState.animateScrollToItem(index) }
                 },
     ) {
         SchemeColorCircle(

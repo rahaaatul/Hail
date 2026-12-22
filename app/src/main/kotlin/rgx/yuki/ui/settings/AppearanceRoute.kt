@@ -49,7 +49,6 @@ import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.ui.components.YukiBarLarge
-import rgx.yuki.ui.components.isCompactWidth
 import rgx.yuki.ui.icons.Apps
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.icons.DarkMode
@@ -68,10 +67,7 @@ import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.Target
 
 @Composable
-fun AppearanceRoute(
-    navigator: Navigator? = null,
-    onBack: (() -> Unit)? = null,
-) {
+fun AppearanceRoute(navigator: Navigator? = null) {
     val scope = rememberCoroutineScope()
     val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
 
@@ -100,14 +96,13 @@ fun AppearanceRoute(
         )
 
     AppTheme {
-        AppearanceScreen(navigator = navigator, onBack = onBack, prefs = prefs)
+        AppearanceScreen(navigator = navigator, prefs = prefs)
     }
 }
 
 @Composable
 private fun AppearanceScreen(
     navigator: Navigator?,
-    onBack: (() -> Unit)? = null,
     prefs: AppearancePrefs,
 ) {
     val darkTheme = rememberAppDarkTheme()
@@ -128,8 +123,8 @@ private fun AppearanceScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_appearance)) },
                 navigationIcon = {
-                    if (isCompactWidth()) {
-                        IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
+                    if (navigator != null) {
+                        IconButton(onClick = { navigator.goBack() }) {
                             Icon(
                                 imageVector = ArrowBack,
                                 contentDescription = stringResource(R.string.action_back),

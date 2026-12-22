@@ -29,7 +29,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import rgx.yuki.R
 import rgx.yuki.YukiSettings
 import rgx.yuki.ui.components.YukiBarLarge
-import rgx.yuki.ui.components.isCompactWidth
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
@@ -37,23 +36,19 @@ import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.SettingsData
 
 @Composable
-fun FontsRoute(
-    navigator: Navigator? = null,
-    onBack: (() -> Unit)? = null,
-) {
+fun FontsRoute(navigator: Navigator? = null) {
     val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
     val homeFontSizeState =
         rememberSettingState(settingsState, SettingsData::homeFontSize) { YukiSettings.homeFontSize = it }
 
     AppTheme {
-        FontsScreen(navigator = navigator, onBack = onBack, homeFontSizeState = homeFontSizeState)
+        FontsScreen(navigator = navigator, homeFontSizeState = homeFontSizeState)
     }
 }
 
 @Composable
 private fun FontsScreen(
     navigator: Navigator?,
-    onBack: (() -> Unit)? = null,
     homeFontSizeState: androidx.compose.runtime.MutableState<Float>,
 ) {
     val scrollBehavior =
@@ -67,8 +62,8 @@ private fun FontsScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_fonts)) },
                 navigationIcon = {
-                    if (isCompactWidth()) {
-                        IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
+                    if (navigator != null) {
+                        IconButton(onClick = { navigator.goBack() }) {
                             Icon(
                                 imageVector = ArrowBack,
                                 contentDescription = stringResource(R.string.action_back),

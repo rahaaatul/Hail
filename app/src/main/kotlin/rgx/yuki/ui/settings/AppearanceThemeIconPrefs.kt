@@ -1,12 +1,15 @@
 package rgx.yuki.ui.settings
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -22,8 +25,6 @@ import rgx.yuki.ui.icons.TextFields
 import rgx.yuki.ui.navigation.FontsKey
 import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.navigation.ThemeKey
-
-private const val ANIMATION_SPEED_OPTION_COUNT = 3
 
 fun androidx.compose.foundation.lazy.LazyListScope.appearanceThemePreferences(
     prefs: AppearancePrefs,
@@ -69,20 +70,31 @@ fun androidx.compose.foundation.lazy.LazyListScope.appearanceThemePreferences(
                 ),
             darkTheme = darkTheme,
             shapeState = SettingsShapeState.END,
-            trailing = {
-                SingleChoiceSegmentedButtonRow {
-                    listOf("Fast", "Default", "Slow").forEachIndexed { i, label ->
-                        SegmentedButton(
-                            selected = prefs.animationSpeed.value == i,
-                            onClick = { prefs.animationSpeed.value = i },
-                            shape = SegmentedButtonDefaults.itemShape(i, ANIMATION_SPEED_OPTION_COUNT),
-                        ) {
-                            Text(label)
-                        }
-                    }
-                }
-            },
+            trailing = { AnimationSpeedGroup(prefs = prefs) },
         )
+    }
+}
+
+@Composable
+private fun AnimationSpeedGroup(prefs: AppearancePrefs) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        listOf("Fast", "Default", "Slow").forEachIndexed { i, label ->
+            ToggleButton(
+                checked = prefs.animationSpeed.value == i,
+                onCheckedChange = { if (it) prefs.animationSpeed.value = i },
+                shapes =
+                    when (i) {
+                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        2 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(label)
+            }
+        }
     }
 }
 
