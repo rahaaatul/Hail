@@ -62,4 +62,13 @@ message SettingsBackup {
   // marker is local state, never written by toSettingsBackup()/restore, so backups stay clean.
   optional bool settings_migrated_from_sp = 31;
   optional bool hide_section_headers = 32;
+
+  // Theme screen settings (feature/m3e-colors)
+  optional int32 theme_scheme_index = 33;
+  optional int32 theme_palette_index = 34;
+  optional int64 theme_seed_color = 35;
+  optional int32 theme_spec_version = 36;
+  optional bool theme_dynamic = 37;
+  optional int32 theme_contrast_level = 38;
+  optional int32 theme_animation_speed = 39;
 }

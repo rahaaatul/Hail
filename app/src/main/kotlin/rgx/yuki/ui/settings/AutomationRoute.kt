@@ -18,10 +18,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -36,9 +41,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import me.zhanghai.compose.preference.ProvidePreferenceTheme
-import me.zhanghai.compose.preference.SliderPreference
-import me.zhanghai.compose.preference.SwitchPreference
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiSettings
@@ -52,6 +54,7 @@ import rgx.yuki.ui.icons.NotificationsActive
 import rgx.yuki.ui.icons.ScreenLockPortrait
 import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
+import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.YukiSystem
 
@@ -111,9 +114,136 @@ fun AutomationRoute(
         )
 
     AppTheme {
-        ProvidePreferenceTheme {
-            AutomationScreen(navigator = navigator, onBack = onBack, prefs = prefs)
+        AutomationScreen(navigator = navigator, onBack = onBack, prefs = prefs)
+    }
+}
+
+@Composable
+private fun AutomationList(
+    prefs: AutomationPrefs,
+    darkTheme: Boolean,
+) {
+    val showDelayDialog = remember { mutableStateOf(false) }
+    androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
+        automationPreferences(
+            prefs = prefs,
+            darkTheme = darkTheme,
+            showDelayDialog = showDelayDialog,
+        )
+        if (showDelayDialog.value) {
+            item(key = "delay_dialog", contentType = "Dialog") {
+                AlertDialog(
+                    onDismissRequest = { showDelayDialog.value = false },
+                    title = { Text(text = stringResource(R.string.auto_freeze_delay)) },
+                    text = {
+                        Slider(
+                            value = prefs.autoFreezeDelay.value,
+                            onValueChange = { prefs.autoFreezeDelay.value = it },
+                            valueRange = 0f..30f,
+                            steps = 29,
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showDelayDialog.value = false }) { Text(text = stringResource(android.R.string.ok)) }
+                    },
+                )
+            }
         }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.automationPreferences(
+    prefs: AutomationPrefs,
+    darkTheme: Boolean,
+    showDelayDialog: MutableState<Boolean>,
+) {
+    val enabled = prefs.autoFreezeAfterLock.value
+    automationFreezePreferences(prefs = prefs, darkTheme = darkTheme, enabled = enabled, showDelayDialog = showDelayDialog)
+    automationSkipPreferences(prefs = prefs, darkTheme = darkTheme, enabled = enabled)
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.automationFreezePreferences(
+    prefs: AutomationPrefs,
+    darkTheme: Boolean,
+    enabled: Boolean,
+    showDelayDialog: MutableState<Boolean>,
+) {
+    item(key = R.string.auto_freeze_after_lock, contentType = "SettingsRow") {
+        SettingsRow(
+            row = SettingsRowModel(id = "auto_freeze_after_lock", title = R.string.auto_freeze_after_lock, icon = ScreenLockPortrait, iconColor = SettingsTileColor.BROWN),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.START,
+            onClick = { prefs.autoFreezeAfterLock.value = !prefs.autoFreezeAfterLock.value },
+            trailing = {
+                Switch(
+                    checked = prefs.autoFreezeAfterLock.value,
+                    onCheckedChange = { prefs.autoFreezeAfterLock.value = it },
+                )
+            },
+        )
+    }
+    item(key = R.string.auto_freeze_delay, contentType = "SettingsRow") {
+        SettingsRow(
+            row = SettingsRowModel(id = "auto_freeze_delay", title = R.string.auto_freeze_delay, icon = LockClock, iconColor = SettingsTileColor.BROWN),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.CENTER,
+            onClick = { if (enabled) showDelayDialog.value = true },
+            trailing = {
+                Text(text = "%.0f".format(prefs.autoFreezeDelay.value))
+            },
+        )
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.automationSkipPreferences(
+    prefs: AutomationPrefs,
+    darkTheme: Boolean,
+    enabled: Boolean,
+) {
+    item(key = R.string.skip_while_charging, contentType = "SettingsRow") {
+        SettingsRow(
+            row = SettingsRowModel(id = "skip_while_charging", title = R.string.skip_while_charging, icon = BatteryChargingFull, iconColor = SettingsTileColor.BROWN),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.CENTER,
+            onClick = { if (enabled) prefs.skipWhileCharging.value = !prefs.skipWhileCharging.value },
+            trailing = {
+                Switch(
+                    checked = prefs.skipWhileCharging.value,
+                    onCheckedChange = { prefs.skipWhileCharging.value = it },
+                    enabled = enabled,
+                )
+            },
+        )
+    }
+    item(key = R.string.skip_foreground_app, contentType = "SettingsRow") {
+        SettingsRow(
+            row = SettingsRowModel(id = "skip_foreground_app", title = R.string.skip_foreground_app, icon = Android, iconColor = SettingsTileColor.BROWN),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.CENTER,
+            onClick = { if (enabled) prefs.skipForegroundApp.value = !prefs.skipForegroundApp.value },
+            trailing = {
+                Switch(
+                    checked = prefs.skipForegroundApp.value,
+                    onCheckedChange = { prefs.skipForegroundApp.value = it },
+                    enabled = enabled,
+                )
+            },
+        )
+    }
+    item(key = R.string.skip_notifying_app, contentType = "SettingsRow") {
+        SettingsRow(
+            row = SettingsRowModel(id = "skip_notifying_app", title = R.string.skip_notifying_app, icon = NotificationsActive, iconColor = SettingsTileColor.BROWN),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.END,
+            onClick = { if (enabled) prefs.skipNotifyingApp.value = !prefs.skipNotifyingApp.value },
+            trailing = {
+                Switch(
+                    checked = prefs.skipNotifyingApp.value,
+                    onCheckedChange = { prefs.skipNotifyingApp.value = it },
+                    enabled = enabled,
+                )
+            },
+        )
     }
 }
 
@@ -123,6 +253,7 @@ private fun AutomationScreen(
     onBack: (() -> Unit)? = null,
     prefs: AutomationPrefs,
 ) {
+    val darkTheme = rememberAppDarkTheme()
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
             snapAnimationSpec =
@@ -158,60 +289,7 @@ private fun AutomationScreen(
             ),
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            ProvidePreferenceTheme {
-                androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    automationPreferences(prefs = prefs)
-                }
-            }
+            AutomationList(prefs = prefs, darkTheme = darkTheme)
         }
-    }
-}
-
-private fun androidx.compose.foundation.lazy.LazyListScope.automationPreferences(prefs: AutomationPrefs) {
-    item(key = R.string.auto_freeze_after_lock, contentType = "SwitchPreference") {
-        SwitchPreference(
-            value = prefs.autoFreezeAfterLock.value,
-            onValueChange = { prefs.autoFreezeAfterLock.value = it },
-            title = { Text(text = stringResource(R.string.auto_freeze_after_lock)) },
-            icon = { Icon(imageVector = ScreenLockPortrait, contentDescription = null) },
-        )
-    }
-    item(key = R.string.auto_freeze_delay, contentType = "SliderPreference") {
-        SliderPreference(
-            state = prefs.autoFreezeDelay,
-            title = { Text(text = stringResource(R.string.auto_freeze_delay)) },
-            valueRange = 0f..30f,
-            valueSteps = 29,
-            enabled = prefs.autoFreezeAfterLock.value,
-            icon = { Icon(imageVector = LockClock, contentDescription = null) },
-            valueText = { Text(text = "%.0f".format(prefs.autoFreezeDelay.value)) },
-        )
-    }
-    item(key = R.string.skip_while_charging, contentType = "SwitchPreference") {
-        SwitchPreference(
-            value = prefs.skipWhileCharging.value,
-            onValueChange = { prefs.skipWhileCharging.value = it },
-            title = { Text(text = stringResource(R.string.skip_while_charging)) },
-            enabled = prefs.autoFreezeAfterLock.value,
-            icon = { Icon(imageVector = BatteryChargingFull, contentDescription = null) },
-        )
-    }
-    item(key = R.string.skip_foreground_app, contentType = "SwitchPreference") {
-        SwitchPreference(
-            value = prefs.skipForegroundApp.value,
-            onValueChange = { prefs.skipForegroundApp.value = it },
-            title = { Text(text = stringResource(R.string.skip_foreground_app)) },
-            enabled = prefs.autoFreezeAfterLock.value,
-            icon = { Icon(imageVector = Android, contentDescription = null) },
-        )
-    }
-    item(key = R.string.skip_notifying_app, contentType = "SwitchPreference") {
-        SwitchPreference(
-            value = prefs.skipNotifyingApp.value,
-            onValueChange = { prefs.skipNotifyingApp.value = it },
-            title = { Text(text = stringResource(R.string.skip_notifying_app)) },
-            enabled = prefs.autoFreezeAfterLock.value,
-            icon = { Icon(imageVector = NotificationsActive, contentDescription = null) },
-        )
     }
 }

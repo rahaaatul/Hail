@@ -13,7 +13,7 @@ import rgx.yuki.ui.icons.General
 import rgx.yuki.ui.icons.Privacy
 import rgx.yuki.ui.icons.Security
 
-internal data class SettingsRowModel(
+data class SettingsRowModel(
     val id: String,
     @StringRes val title: Int,
     val icon: ImageVector,

@@ -32,17 +32,17 @@ import androidx.compose.ui.res.stringResource
 import rgx.yuki.ui.actions.ChevronRightIcon
 
 @Composable
-internal fun SettingsRow(
+fun SettingsRow(
     row: SettingsRowModel,
     darkTheme: Boolean,
     shapeState: Int,
-    modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null,
 ) {
     val shape = settingsRowShape(shapeState)
     Column(
         modifier =
-            modifier
+            Modifier
                 .fillMaxWidth()
                 .padding(
                     start = SettingsTokens.RowOuterHorizontalPadding,
@@ -80,12 +80,17 @@ internal fun SettingsRow(
                 style = MaterialTheme.typography.titleMedium,
                 color = LocalContentColor.current,
             )
-            Spacer(modifier = Modifier.width(SettingsTokens.RowContentGap))
-            Icon(
-                modifier = Modifier.size(SettingsTokens.RowChevronSize),
-                imageVector = ChevronRightIcon,
-                contentDescription = null,
-            )
+            if (trailing != null) {
+                Spacer(modifier = Modifier.width(SettingsTokens.RowContentGap))
+                trailing()
+            } else if (onClick != null) {
+                Spacer(modifier = Modifier.width(SettingsTokens.RowContentGap))
+                Icon(
+                    modifier = Modifier.size(SettingsTokens.RowChevronSize),
+                    imageVector = ChevronRightIcon,
+                    contentDescription = null,
+                )
+            }
         }
     }
 }
@@ -118,14 +123,14 @@ private fun SettingsIconTile(
  * corners, the last row has rounded bottom corners, and the middle rows have
  * small inner corners.
  */
-internal object SettingsShapeState {
+object SettingsShapeState {
     const val CENTER = 0
     const val START = 1
     const val END = 2
     const val ALL = START or END
 }
 
-internal fun settingsShapeState(
+fun settingsShapeState(
     index: Int,
     count: Int,
 ): Int {
@@ -136,7 +141,7 @@ internal fun settingsShapeState(
 }
 
 @Composable
-internal fun settingsRowShape(shapeState: Int): CornerBasedShape {
+fun settingsRowShape(shapeState: Int): CornerBasedShape {
     val large = MaterialTheme.shapes.large
     val inner = CornerSize(SettingsTokens.RowInnerCornerSize)
     return when (shapeState) {

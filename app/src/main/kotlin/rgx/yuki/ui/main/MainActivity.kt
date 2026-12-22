@@ -69,6 +69,7 @@ import rgx.yuki.ui.navigation.AppsKey
 import rgx.yuki.ui.navigation.AutomationKey
 import rgx.yuki.ui.navigation.DataKey
 import rgx.yuki.ui.navigation.DeveloperKey
+import rgx.yuki.ui.navigation.FontsKey
 import rgx.yuki.ui.navigation.GeneralKey
 import rgx.yuki.ui.navigation.HomeKey
 import rgx.yuki.ui.navigation.LicensesKey
@@ -78,6 +79,7 @@ import rgx.yuki.ui.navigation.PrivacyKey
 import rgx.yuki.ui.navigation.SecurityKey
 import rgx.yuki.ui.navigation.SettingsKey
 import rgx.yuki.ui.navigation.SettingsSearchKey
+import rgx.yuki.ui.navigation.ThemeKey
 import rgx.yuki.ui.navigation.rememberNavigationState
 import rgx.yuki.ui.navigation.toEntries
 import rgx.yuki.ui.settings.AdvancedRoute
@@ -85,11 +87,13 @@ import rgx.yuki.ui.settings.AppearanceRoute
 import rgx.yuki.ui.settings.AutomationRoute
 import rgx.yuki.ui.settings.DataRoute
 import rgx.yuki.ui.settings.DeveloperRoute
+import rgx.yuki.ui.settings.FontsRoute
 import rgx.yuki.ui.settings.GeneralRoute
 import rgx.yuki.ui.settings.PrivacyRoute
 import rgx.yuki.ui.settings.SecurityRoute
 import rgx.yuki.ui.settings.SettingsRoute
 import rgx.yuki.ui.settings.SettingsSearchRoute
+import rgx.yuki.ui.settings.ThemeRoute
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.BiometricGate
@@ -269,6 +273,8 @@ class MainActivity : ComponentActivity() {
                     entry<SettingsSearchKey> { SettingsSearchRoute(navigator) }
                     entry<GeneralKey>(metadata = ListDetailSceneStrategy.detailPane()) { GeneralRoute(navigator) }
                     entry<AppearanceKey>(metadata = ListDetailSceneStrategy.detailPane()) { AppearanceRoute(navigator) }
+                    entry<ThemeKey>(metadata = ListDetailSceneStrategy.detailPane()) { ThemeRoute(navigator) }
+                    entry<FontsKey>(metadata = ListDetailSceneStrategy.detailPane()) { FontsRoute(navigator) }
                     entry<SecurityKey>(metadata = ListDetailSceneStrategy.detailPane()) { SecurityRoute(navigator) }
                     entry<PrivacyKey>(metadata = ListDetailSceneStrategy.detailPane()) { PrivacyRoute(navigator) }
                     entry<DataKey>(metadata = ListDetailSceneStrategy.detailPane()) { DataRoute() }

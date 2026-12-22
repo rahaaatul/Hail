@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,15 +41,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.zhanghai.compose.preference.ListPreference
-import me.zhanghai.compose.preference.ListPreferenceType
-import me.zhanghai.compose.preference.ProvidePreferenceTheme
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
@@ -58,6 +58,7 @@ import rgx.yuki.ui.icons.Adb
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
+import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.DevicePolicy
 import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.Target
@@ -95,14 +96,12 @@ fun GeneralRoute(
     }
 
     AppTheme {
-        ProvidePreferenceTheme {
-            GeneralScreen(
-                navigator = navigator,
-                onBack = onBack,
-                workingModeState = workingModeState,
-                onWorkingModeChange = onWorkingModeChange,
-            )
-        }
+        GeneralScreen(
+            navigator = navigator,
+            onBack = onBack,
+            workingModeState = workingModeState,
+            onWorkingModeChange = onWorkingModeChange,
+        )
         if (showDeviceOwnerDialog) {
             AlertDialog(
                 onDismissRequest = { showDeviceOwnerDialog = false },
@@ -135,6 +134,7 @@ private fun GeneralScreen(
     onWorkingModeChange: (MutableState<String>, String) -> Boolean,
 ) {
     val context = LocalContext.current
+    val darkTheme = rememberAppDarkTheme()
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
             snapAnimationSpec =
@@ -170,23 +170,85 @@ private fun GeneralScreen(
             ),
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            ProvidePreferenceTheme {
-                androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    item(key = R.string.working_mode, contentType = "ListPreference") {
-                        val entries = context.resources.getStringArray(R.array.working_mode_entries)
-                        ListPreference(
-                            value = workingModeState.value,
-                            onValueChange = { if (onWorkingModeChange(workingModeState, it)) workingModeState.value = it },
-                            values = YukiData.WORKING_MODE_VALUES,
-                            title = { Text(text = stringResource(R.string.working_mode)) },
-                            icon = { Icon(imageVector = Adb, contentDescription = null) },
-                            summary = { Text(text = entries.getOrElse(YukiData.WORKING_MODE_VALUES.indexOf(workingModeState.value)) { workingModeState.value }) },
-                            type = ListPreferenceType.ALERT_DIALOG,
-                            valueToText = { AnnotatedString(it) },
-                        )
-                    }
-                }
+            val entries = context.resources.getStringArray(R.array.working_mode_entries)
+            val currentIndex = YukiData.WORKING_MODE_VALUES.indexOf(workingModeState.value)
+            val summaryText = entries.getOrElse(currentIndex) { workingModeState.value }
+            val showDialog = remember { mutableStateOf(false) }
+            GeneralList(
+                darkTheme = darkTheme,
+                summaryText = summaryText,
+                onShowDialog = { showDialog.value = true },
+            )
+            if (showDialog.value) {
+                GeneralWorkingModeDialog(
+                    showDialog = showDialog,
+                    entries = entries,
+                    workingModeState = workingModeState,
+                    onWorkingModeChange = onWorkingModeChange,
+                )
             }
         }
     }
+}
+
+@Composable
+private fun GeneralList(
+    darkTheme: Boolean,
+    summaryText: String,
+    onShowDialog: () -> Unit,
+) {
+    androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
+        item(key = R.string.working_mode, contentType = "SettingsRow") {
+            SettingsRow(
+                row =
+                    SettingsRowModel(
+                        id = "working_mode",
+                        title = R.string.working_mode,
+                        icon = Adb,
+                        iconColor = SettingsTileColor.GRAY,
+                    ),
+                darkTheme = darkTheme,
+                shapeState = SettingsShapeState.ALL,
+                onClick = onShowDialog,
+            )
+            Text(
+                text = summaryText,
+                modifier = Modifier.padding(start = 60.dp, top = 0.dp, bottom = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun GeneralWorkingModeDialog(
+    showDialog: MutableState<Boolean>,
+    entries: Array<String>,
+    workingModeState: MutableState<String>,
+    onWorkingModeChange: (MutableState<String>, String) -> Boolean,
+) {
+    AlertDialog(
+        onDismissRequest = { showDialog.value = false },
+        title = { Text(text = stringResource(R.string.working_mode)) },
+        text = {
+            Column {
+                YukiData.WORKING_MODE_VALUES.forEachIndexed { index, value ->
+                    TextButton(
+                        onClick = {
+                            if (onWorkingModeChange(workingModeState, value)) workingModeState.value = value
+                            showDialog.value = false
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(text = entries.getOrElse(index) { value })
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = { showDialog.value = false }) { Text(text = stringResource(android.R.string.cancel)) }
+        },
+    )
 }

@@ -164,6 +164,48 @@ object YukiSettings {
             updateOptimistically({ copy(dynamicShortcutAction = value) }, { setDynamicShortcutAction(value) })
         }
 
+    var themeSchemeIndex: Int
+        get() = settingsData.value.themeSchemeIndex
+        set(value) {
+            updateOptimistically({ copy(themeSchemeIndex = value) }, { setThemeSchemeIndex(value) })
+        }
+
+    var themePaletteIndex: Int
+        get() = settingsData.value.themePaletteIndex
+        set(value) {
+            updateOptimistically({ copy(themePaletteIndex = value) }, { setThemePaletteIndex(value) })
+        }
+
+    var themeSeedColor: Long
+        get() = settingsData.value.themeSeedColor
+        set(value) {
+            updateOptimistically({ copy(themeSeedColor = value) }, { setThemeSeedColor(value) })
+        }
+
+    var themeSpecVersion: Int
+        get() = settingsData.value.themeSpecVersion
+        set(value) {
+            updateOptimistically({ copy(themeSpecVersion = value) }, { setThemeSpecVersion(value) })
+        }
+
+    var themeDynamic: Boolean
+        get() = settingsData.value.themeDynamic
+        set(value) {
+            updateOptimistically({ copy(themeDynamic = value) }, { setThemeDynamic(value) })
+        }
+
+    var themeContrastLevel: Int
+        get() = settingsData.value.themeContrastLevel
+        set(value) {
+            updateOptimistically({ copy(themeContrastLevel = value) }, { setThemeContrastLevel(value) })
+        }
+
+    var themeAnimationSpeed: Int
+        get() = settingsData.value.themeAnimationSpeed
+        set(value) {
+            updateOptimistically({ copy(themeAnimationSpeed = value) }, { setThemeAnimationSpeed(value) })
+        }
+
     // ── Sorting and filtering ──
 
     fun changeSort(

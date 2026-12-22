@@ -6,20 +6,25 @@
 package rgx.yuki.ui.settings
 
 import android.content.Context
-import android.content.Intent
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -28,22 +33,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.zhanghai.compose.preference.ListPreference
-import me.zhanghai.compose.preference.ListPreferenceType
-import me.zhanghai.compose.preference.ProvidePreferenceTheme
-import me.zhanghai.compose.preference.SwitchPreference
-import me.zhanghai.compose.preference.preference
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
@@ -60,6 +57,7 @@ import rgx.yuki.ui.icons.ManageSearch
 import rgx.yuki.ui.icons.Shortcut
 import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
+import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.Shortcuts
 
@@ -101,9 +99,7 @@ fun AdvancedRoute(
         )
 
     AppTheme {
-        ProvidePreferenceTheme {
-            AdvancedScreen(navigator = navigator, onBack = onBack, prefs = prefs, dialogState = dialogState)
-        }
+        AdvancedScreen(navigator = navigator, onBack = onBack, prefs = prefs, dialogState = dialogState)
         SettingsDialogs(state = dialogState, context = context, scope = scope)
     }
 }
@@ -116,6 +112,7 @@ private fun AdvancedScreen(
     dialogState: SettingsDialogState,
 ) {
     val context = LocalContext.current
+    val darkTheme = rememberAppDarkTheme()
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
             snapAnimationSpec =
@@ -151,93 +148,234 @@ private fun AdvancedScreen(
             ),
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            ProvidePreferenceTheme {
-                androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    advancedSearchPreferences(context = context, prefs = prefs)
-                    advancedShortcutPreferences(context = context, prefs = prefs, dialogState = dialogState)
-                }
-            }
+            AdvancedList(
+                prefs = prefs,
+                darkTheme = darkTheme,
+                dialogState = dialogState,
+            )
         }
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.advancedSearchPreferences(
-    context: Context,
+@Composable
+private fun AdvancedListContent(
     prefs: AdvancedPrefs,
+    darkTheme: Boolean,
+    showTileDialog: MutableState<Boolean>,
+    showDynDialog: MutableState<Boolean>,
+    dialogState: SettingsDialogState,
 ) {
-    item(key = R.string.fuzzy_search, contentType = "SwitchPreference") {
-        SwitchPreference(
-            value = prefs.fuzzySearch.value,
-            onValueChange = { prefs.fuzzySearch.value = it },
-            title = { Text(text = stringResource(R.string.fuzzy_search)) },
-            icon = { Icon(imageVector = ManageSearch, contentDescription = null) },
+    val context = LocalContext.current
+    val tileEntries = context.resources.getStringArray(R.array.tile_action_entries)
+    val tileIndex = YukiData.TILE_ACTION_VALUES.indexOf(prefs.tileAction.value)
+    val tileSummary = tileEntries.getOrElse(tileIndex) { prefs.tileAction.value }
+    val dynEntries = context.resources.getStringArray(R.array.dynamic_shortcut_entries)
+    val dynIndex = YukiData.DYNAMIC_SHORTCUT_ACTIONS.indexOf(prefs.dynamicShortcutAction.value)
+    val dynSummary = dynEntries.getOrElse(dynIndex) { prefs.dynamicShortcutAction.value }
+    androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
+        advancedSearchPreferences(
+            prefs = prefs,
+            darkTheme = darkTheme,
+            tileSummary = tileSummary,
+            showTileDialog = showTileDialog,
+        )
+        item(key = "gap1", contentType = "Spacer") {
+            Spacer(modifier = Modifier.height(SettingsTokens.BetweenGroupsGap))
+        }
+        advancedShortcutPreferences(
+            darkTheme = darkTheme,
+            dynSummary = dynSummary,
+            showDynDialog = showDynDialog,
+            dialogState = dialogState,
         )
     }
-    item(key = R.string.nine_key, contentType = "SwitchPreference") {
-        SwitchPreference(
-            value = prefs.nineKeySearch.value,
-            onValueChange = { prefs.nineKeySearch.value = it },
-            title = { Text(text = stringResource(R.string.nine_key)) },
-            icon = { Icon(imageVector = Dialpad, contentDescription = null) },
-        )
-    }
-    item(key = R.string.tile_action, contentType = "ListPreference") {
-        val entries = context.resources.getStringArray(R.array.tile_action_entries)
-        ListPreference(
-            value = prefs.tileAction.value,
-            onValueChange = { prefs.tileAction.value = it },
-            values = YukiData.TILE_ACTION_VALUES,
+}
+
+@Composable
+private fun AdvancedList(
+    prefs: AdvancedPrefs,
+    darkTheme: Boolean,
+    dialogState: SettingsDialogState,
+) {
+    val context = LocalContext.current
+    val tileEntries = context.resources.getStringArray(R.array.tile_action_entries)
+    val tileIndex = YukiData.TILE_ACTION_VALUES.indexOf(prefs.tileAction.value)
+    val tileSummary = tileEntries.getOrElse(tileIndex) { prefs.tileAction.value }
+    val showTileDialog = remember { mutableStateOf(false) }
+    val dynEntries = context.resources.getStringArray(R.array.dynamic_shortcut_entries)
+    val dynIndex = YukiData.DYNAMIC_SHORTCUT_ACTIONS.indexOf(prefs.dynamicShortcutAction.value)
+    val dynSummary = dynEntries.getOrElse(dynIndex) { prefs.dynamicShortcutAction.value }
+    val showDynDialog = remember { mutableStateOf(false) }
+
+    AdvancedListContent(
+        prefs = prefs,
+        darkTheme = darkTheme,
+        showTileDialog = showTileDialog,
+        showDynDialog = showDynDialog,
+        dialogState = dialogState,
+    )
+    AdvancedDialogs(
+        prefs = prefs,
+        tileEntries = tileEntries,
+        showTileDialog = showTileDialog,
+        dynEntries = dynEntries,
+        showDynDialog = showDynDialog,
+    )
+}
+
+@Composable
+private fun AdvancedDialogs(
+    prefs: AdvancedPrefs,
+    tileEntries: Array<String>,
+    showTileDialog: MutableState<Boolean>,
+    dynEntries: Array<String>,
+    showDynDialog: MutableState<Boolean>,
+) {
+    if (showTileDialog.value) {
+        AlertDialog(
+            onDismissRequest = { showTileDialog.value = false },
             title = { Text(text = stringResource(R.string.tile_action)) },
-            icon = { Icon(imageVector = DashboardCustomize, contentDescription = null) },
-            summary = { Text(text = entries.getOrElse(YukiData.TILE_ACTION_VALUES.indexOf(prefs.tileAction.value)) { prefs.tileAction.value }) },
-            type = ListPreferenceType.DROPDOWN_MENU,
-            valueToText = { AnnotatedString(it) },
+            text = {
+                Column {
+                    YukiData.TILE_ACTION_VALUES.forEachIndexed { index, value ->
+                        TextButton(
+                            onClick = {
+                                prefs.tileAction.value = value
+                                showTileDialog.value = false
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(text = tileEntries.getOrElse(index) { value })
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showTileDialog.value = false }) { Text(text = stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
+    if (showDynDialog.value) {
+        AlertDialog(
+            onDismissRequest = { showDynDialog.value = false },
+            title = { Text(text = stringResource(R.string.dynamic_shortcut_action)) },
+            text = {
+                Column {
+                    YukiData.DYNAMIC_SHORTCUT_ACTIONS.forEachIndexed { index, value ->
+                        TextButton(
+                            onClick = {
+                                prefs.dynamicShortcutAction.value = value
+                                showDynDialog.value = false
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(text = dynEntries.getOrElse(index) { value })
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showDynDialog.value = false }) { Text(text = stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.advancedSearchPreferences(
+    prefs: AdvancedPrefs,
+    darkTheme: Boolean,
+    tileSummary: String,
+    showTileDialog: MutableState<Boolean>,
+) {
+    item(key = R.string.fuzzy_search, contentType = "SettingsRow") {
+        SettingsRow(
+            row =
+                SettingsRowModel(id = "fuzzy_search", title = R.string.fuzzy_search, icon = ManageSearch, iconColor = SettingsTileColor.PURPLE),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.START,
+            onClick = { prefs.fuzzySearch.value = !prefs.fuzzySearch.value },
+            trailing = {
+                Switch(
+                    checked = prefs.fuzzySearch.value,
+                    onCheckedChange = { prefs.fuzzySearch.value = it },
+                )
+            },
+        )
+    }
+    item(key = R.string.nine_key, contentType = "SettingsRow") {
+        SettingsRow(
+            row =
+                SettingsRowModel(id = "nine_key", title = R.string.nine_key, icon = Dialpad, iconColor = SettingsTileColor.PURPLE),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.CENTER,
+            onClick = { prefs.nineKeySearch.value = !prefs.nineKeySearch.value },
+            trailing = {
+                Switch(
+                    checked = prefs.nineKeySearch.value,
+                    onCheckedChange = { prefs.nineKeySearch.value = it },
+                )
+            },
+        )
+    }
+    item(key = R.string.tile_action, contentType = "SettingsRow") {
+        SettingsRow(
+            row =
+                SettingsRowModel(id = "tile_action", title = R.string.tile_action, icon = DashboardCustomize, iconColor = SettingsTileColor.PURPLE),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.END,
+            onClick = { showTileDialog.value = true },
+        )
+        Text(
+            text = tileSummary,
+            modifier = Modifier.padding(start = 60.dp, top = 0.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.advancedShortcutPreferences(
-    context: Context,
-    prefs: AdvancedPrefs,
+    darkTheme: Boolean,
+    dynSummary: String,
+    showDynDialog: MutableState<Boolean>,
     dialogState: SettingsDialogState,
 ) {
-    item { HorizontalDivider() }
-    preference(
-        key = "add_pin_shortcut",
-        title = { Text(text = stringResource(R.string.action_add_pin_shortcut)) },
-        icon = {
-            Icon(
-                imageVector = Shortcut,
-                contentDescription = null,
-                modifier =
-                    Modifier.scale(
-                        scaleX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f,
-                        scaleY = 1f,
-                    ),
-            )
-        },
-        onClick = { dialogState.showPinShortcutDialog = true },
-    )
-    item(key = R.string.dynamic_shortcut_action, contentType = "ListPreference") {
-        val entries = context.resources.getStringArray(R.array.dynamic_shortcut_entries)
-        ListPreference(
-            value = prefs.dynamicShortcutAction.value,
-            onValueChange = { prefs.dynamicShortcutAction.value = it },
-            values = YukiData.DYNAMIC_SHORTCUT_ACTIONS,
-            title = { Text(text = stringResource(R.string.dynamic_shortcut_action)) },
-            icon = { Icon(imageVector = AppShortcut, contentDescription = null) },
-            summary = { Text(text = entries.getOrElse(YukiData.DYNAMIC_SHORTCUT_ACTIONS.indexOf(prefs.dynamicShortcutAction.value)) { prefs.dynamicShortcutAction.value }) },
-            type = ListPreferenceType.DROPDOWN_MENU,
-            valueToText = { AnnotatedString(it) },
+    item(key = "add_pin_shortcut", contentType = "SettingsRow") {
+        SettingsRow(
+            row =
+                SettingsRowModel(id = "add_pin_shortcut", title = R.string.action_add_pin_shortcut, icon = Shortcut, iconColor = SettingsTileColor.PURPLE),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.START,
+            onClick = { dialogState.showPinShortcutDialog = true },
         )
     }
-    preference(
-        key = "clear_dynamic_shortcuts",
-        title = { Text(text = stringResource(R.string.action_clear_dynamic_shortcuts)) },
-        icon = { Icon(imageVector = CleaningServices, contentDescription = null) },
-        onClick = {
-            Shortcuts.removeAllDynamicShortcuts()
-            Shortcuts.addDynamicShortcutAction(YukiSettings.dynamicShortcutAction)
-        },
-    )
+    item(key = R.string.dynamic_shortcut_action, contentType = "SettingsRow") {
+        SettingsRow(
+            row =
+                SettingsRowModel(id = "dynamic_shortcut_action", title = R.string.dynamic_shortcut_action, icon = AppShortcut, iconColor = SettingsTileColor.PURPLE),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.CENTER,
+            onClick = { showDynDialog.value = true },
+        )
+        Text(
+            text = dynSummary,
+            modifier = Modifier.padding(start = 60.dp, top = 0.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    item(key = "clear_dynamic_shortcuts", contentType = "SettingsRow") {
+        SettingsRow(
+            row =
+                SettingsRowModel(id = "clear_dynamic_shortcuts", title = R.string.action_clear_dynamic_shortcuts, icon = CleaningServices, iconColor = SettingsTileColor.PURPLE),
+            darkTheme = darkTheme,
+            shapeState = SettingsShapeState.END,
+            onClick = {
+                Shortcuts.removeAllDynamicShortcuts()
+                Shortcuts.addDynamicShortcutAction(YukiSettings.dynamicShortcutAction)
+            },
+        )
+    }
 }

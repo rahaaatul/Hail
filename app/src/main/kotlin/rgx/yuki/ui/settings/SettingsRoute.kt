@@ -35,6 +35,7 @@ import rgx.yuki.ui.components.YukiBarLarge
 import rgx.yuki.ui.icons.Search
 import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.navigation.SettingsSearchKey
+import rgx.yuki.ui.navigation.ThemeKey
 import rgx.yuki.ui.theme.rememberAppDarkTheme
 
 @Composable
@@ -126,6 +127,7 @@ private fun LazyListScope.settingsRows(
                 onClick = {
                     val key =
                         when (row.id) {
+                            "theme" -> rgx.yuki.ui.navigation.ThemeKey
                             "general" -> rgx.yuki.ui.navigation.GeneralKey
                             "appearance" -> rgx.yuki.ui.navigation.AppearanceKey
                             "security" -> rgx.yuki.ui.navigation.SecurityKey

@@ -51,6 +51,13 @@ data class SettingsData(
     val skipNotifyingApp: Boolean = false,
     val dynamicShortcutAction: String = YukiData.ACTION_NONE,
     val settingsMigratedFromSp: Boolean = false,
+    val themeSchemeIndex: Int = 0,
+    val themePaletteIndex: Int = 0,
+    val themeSeedColor: Long = 0L,
+    val themeSpecVersion: Int = 1,
+    val themeDynamic: Boolean = true,
+    val themeContrastLevel: Int = 1,
+    val themeAnimationSpeed: Int = 1,
 )
 
 /**
@@ -99,6 +106,13 @@ fun SettingsBackup.toSettingsData(): SettingsData =
         skipNotifyingApp = valueOrDefault(hasSkipNotifyingApp(), skipNotifyingApp, false),
         dynamicShortcutAction = valueOrDefault(hasDynamicShortcutAction(), dynamicShortcutAction, YukiData.ACTION_NONE),
         settingsMigratedFromSp = valueOrDefault(hasSettingsMigratedFromSp(), settingsMigratedFromSp, false),
+        themeSchemeIndex = valueOrDefault(hasThemeSchemeIndex(), themeSchemeIndex, 0),
+        themePaletteIndex = valueOrDefault(hasThemePaletteIndex(), themePaletteIndex, 0),
+        themeSeedColor = valueOrDefault(hasThemeSeedColor(), themeSeedColor, 0L),
+        themeSpecVersion = valueOrDefault(hasThemeSpecVersion(), themeSpecVersion, 1),
+        themeDynamic = valueOrDefault(hasThemeDynamic(), themeDynamic, true),
+        themeContrastLevel = valueOrDefault(hasThemeContrastLevel(), themeContrastLevel, 1),
+        themeAnimationSpeed = valueOrDefault(hasThemeAnimationSpeed(), themeAnimationSpeed, 1),
     )
 
 /**
@@ -135,6 +149,13 @@ fun SettingsData.toSettingsBackup(): SettingsBackup =
         .setSkipNotifyingApp(skipNotifyingApp)
         .setHomeFontSize(homeFontSize)
         .setAutoFreezeDelay(autoFreezeDelay)
+        .setThemeSchemeIndex(themeSchemeIndex)
+        .setThemePaletteIndex(themePaletteIndex)
+        .setThemeSeedColor(themeSeedColor)
+        .setThemeSpecVersion(themeSpecVersion)
+        .setThemeDynamic(themeDynamic)
+        .setThemeContrastLevel(themeContrastLevel)
+        .setThemeAnimationSpeed(themeAnimationSpeed)
         .build()
 
 /**

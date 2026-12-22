@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
 /**
  * Custom values for the settings rows. These values have no Material 3 token.
  */
-internal object SettingsTokens {
+object SettingsTokens {
     val GroupGap = 16.dp
     val RowOuterHorizontalPadding = 16.dp
     val RowOuterTopPadding = 1.dp
@@ -34,7 +34,7 @@ internal object SettingsTokens {
  * theme, so each one has a light and a dark value. [PURPLE] is also the
  * Premium accent.
  */
-internal enum class SettingsTileColor(
+enum class SettingsTileColor(
     private val light: Long,
     private val dark: Long,
 ) {
