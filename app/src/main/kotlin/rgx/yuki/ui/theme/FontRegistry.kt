@@ -2,6 +2,7 @@ package rgx.yuki.ui.theme
 
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontLoadingStrategy
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
@@ -59,24 +60,28 @@ private val NotoSansFont =
                     R.font.noto_sans,
                     FontWeight.Normal,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_REGULAR)),
                 ),
                 Font(
                     R.font.noto_sans,
                     FontWeight.Medium,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_MEDIUM)),
                 ),
                 Font(
                     R.font.noto_sans,
                     FontWeight.SemiBold,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_SEMI_BOLD)),
                 ),
                 Font(
                     R.font.noto_sans,
                     FontWeight.Bold,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_BOLD)),
                 ),
             ),
@@ -93,24 +98,28 @@ private val InterFont =
                     R.font.inter,
                     FontWeight.Normal,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_REGULAR)),
                 ),
                 Font(
                     R.font.inter,
                     FontWeight.Medium,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_MEDIUM)),
                 ),
                 Font(
                     R.font.inter,
                     FontWeight.SemiBold,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_SEMI_BOLD)),
                 ),
                 Font(
                     R.font.inter,
                     FontWeight.Bold,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_BOLD)),
                 ),
             ),
@@ -127,24 +136,28 @@ private val RobotoFont =
                     R.font.roboto,
                     FontWeight.Normal,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_REGULAR)),
                 ),
                 Font(
                     R.font.roboto,
                     FontWeight.Medium,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_MEDIUM)),
                 ),
                 Font(
                     R.font.roboto,
                     FontWeight.SemiBold,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_SEMI_BOLD)),
                 ),
                 Font(
                     R.font.roboto,
                     FontWeight.Bold,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_BOLD)),
                 ),
             ),
@@ -161,24 +174,28 @@ private val AtkinsonHyperlegibleFont =
                     R.font.atkinson_hyperlegible,
                     FontWeight.Normal,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_REGULAR)),
                 ),
                 Font(
                     R.font.atkinson_hyperlegible,
                     FontWeight.Medium,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_MEDIUM)),
                 ),
                 Font(
                     R.font.atkinson_hyperlegible,
                     FontWeight.SemiBold,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_SEMI_BOLD)),
                 ),
                 Font(
                     R.font.atkinson_hyperlegible,
                     FontWeight.Bold,
                     FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_BOLD)),
                 ),
             ),
