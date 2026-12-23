@@ -2,6 +2,8 @@ package rgx.yuki.utils
 
 import android.content.pm.ApplicationInfo
 import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import androidx.sqlite.SQLiteConnection
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -56,10 +58,31 @@ object AppMetaCache {
         Room
             .databaseBuilder(YukiApp.app, AppMetadataDatabase::class.java, "app_metadata.db")
             .fallbackToDestructiveMigration()
-            .build()
+            .addCallback(
+                object : RoomDatabase.Callback() {
+                    override suspend fun onOpen(connection: SQLiteConnection) {
+                        // Seed the single-row settings tables so the non-null Flow queries in
+                        // SettingsRepository always have a row. Idempotent; covers fresh installs
+                        // and destructive resets (which recreate and reopen the DB).
+                        seedDefaults()
+                    }
+                },
+            ).build()
     }
 
     private val database: AppMetadataDatabase get() = databaseOverride ?: databaseDelegate
+
+    /**
+     * Inserts the default single-row settings rows (id = 1) so the non-null Flow queries in
+     * [SettingsRepository] always have a row. Idempotent; safe to run on every open.
+     */
+    private fun seedDefaults() {
+        val database = database
+        database.themeSettingsDao().upsertThemeSettings(ThemeSettingsEntity())
+        database.filterSettingsDao().upsertFilterSettings(FilterSettingsEntity())
+        database.appearanceSettingsDao().upsertAppearanceSettings(AppearanceSettingsEntity())
+        database.sortSettingsDao().upsertSortProfile(SortProfileEntity())
+    }
 
     internal fun database(): AppMetadataDatabase = database
 
