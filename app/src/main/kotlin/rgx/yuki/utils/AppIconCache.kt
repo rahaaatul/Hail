@@ -156,13 +156,13 @@ object AppIconCache : CoroutineScope {
                 check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
             }
             check(temporary.renameTo(target))
-        }
+        }.onFailure { }
     }
 
     fun clear() {
         lruCache.evictAll()
         CoroutineScope(Dispatchers.IO).launch {
-            runCatching { diskCacheDir.deleteRecursively() }
+            runCatching { diskCacheDir.deleteRecursively() }.onFailure { }
         }
     }
 

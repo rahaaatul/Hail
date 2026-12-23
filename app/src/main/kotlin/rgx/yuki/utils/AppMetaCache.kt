@@ -125,7 +125,7 @@ object AppMetaCache {
                 cache[entity.packageName] = entity.toEntry()
             }
             revisionState.value++
-        }
+        }.onFailure { }
     }
 
     fun warmUp(): Job =
@@ -229,7 +229,7 @@ object AppMetaCache {
                         }
                     }
                 }
-            if (changed.isNotEmpty()) runCatching { database.appMetadataDao().upsertAll(changed.map { it.toEntity() }) }
+            if (changed.isNotEmpty()) runCatching { database.appMetadataDao().upsertAll(changed.map { it.toEntity() }) }.onFailure { }
             revisionState.value++
         }
     }
@@ -256,7 +256,7 @@ object AppMetaCache {
                 // Persist the single re-derived row: a process death must not resurrect the stale
                 // Room entry for a package that was uninstalled or changed while we were stopped.
                 cache[packageName]?.let { entry ->
-                    runCatching { database.appMetadataDao().upsertAll(listOf(entry.toEntity())) }
+                    runCatching { database.appMetadataDao().upsertAll(listOf(entry.toEntity())) }.onFailure { }
                 }
             }
         }
@@ -358,7 +358,7 @@ object AppMetaCache {
     private suspend fun persist() {
         runCatching {
             database.appMetadataDao().upsertAll(cache.values.map { it.toEntity() })
-        }
+        }.onFailure { }
     }
 
     private fun AppMetadataEntity.toEntry() =

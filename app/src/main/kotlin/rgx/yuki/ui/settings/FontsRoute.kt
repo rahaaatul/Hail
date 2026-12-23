@@ -21,10 +21,12 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,11 +101,15 @@ private fun FontsScreen(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
             Text(text = stringResource(R.string.home_font_size))
+            val sliderState =
+                rememberSliderState(
+                    initialValue = homeFontSizeState.value,
+                    valueRange = 11f..16f,
+                    steps = 4,
+                )
             Slider(
-                value = homeFontSizeState.value,
+                state = sliderState,
                 onValueChange = { homeFontSizeState.value = it },
-                valueRange = 11f..16f,
-                steps = 4,
             )
             Spacer(modifier = Modifier.height(24.dp))
             FontRow(fontState = fontState)

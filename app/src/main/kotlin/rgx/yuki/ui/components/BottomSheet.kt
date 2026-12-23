@@ -33,8 +33,9 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +53,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.window.core.layout.WindowSizeClass
 import rgx.yuki.ui.icons.Close
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
@@ -69,9 +69,8 @@ fun BottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isSideSheet =
-        currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(
-            WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
-        ) ||
+        currentWindowAdaptiveInfoV2().windowSizeClass.widthSizeClass ==
+            WindowWidthSizeClass.Expanded ||
             LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (isSideSheet) {
         SideSheet(onDismissRequest = onDismissRequest, title = title, content = content)
@@ -93,7 +92,7 @@ private fun BottomSheetImpl(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
     if (options.sheetState == null) {
-        LaunchedEffect(Unit) { runCatching { state.show() } }
+        LaunchedEffect(Unit) { runCatching { state.show() }.onFailure { } }
     }
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,

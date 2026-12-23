@@ -77,7 +77,7 @@ internal fun AppIcon(
             }
 
             else -> {
-                Unit
+                // No bitmap and not yet loaded: render nothing (the Box is empty for now).
             }
         }
     }

@@ -24,10 +24,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -136,11 +138,14 @@ private fun AutomationList(
                     onDismissRequest = { showDelayDialog.value = false },
                     title = { Text(text = stringResource(R.string.auto_freeze_delay)) },
                     text = {
+                        val sliderState =
+                            rememberSliderState(
+                                initialValue = prefs.autoFreezeDelay.value,
+                                valueRange = 0f..30f,
+                            )
                         Slider(
-                            value = prefs.autoFreezeDelay.value,
+                            state = sliderState,
                             onValueChange = { prefs.autoFreezeDelay.value = it },
-                            valueRange = 0f..30f,
-                            steps = 29,
                         )
                     },
                     confirmButton = {

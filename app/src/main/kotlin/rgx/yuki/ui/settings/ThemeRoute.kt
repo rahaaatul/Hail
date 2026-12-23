@@ -28,12 +28,13 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -712,11 +713,23 @@ private fun CustomColorDialog(state: ThemeUiState) {
                             .background(preview, shape = androidx.compose.foundation.shape.CircleShape),
                 )
                 Text("Red")
-                Slider(value = r, onValueChange = { r = it }, valueRange = 0f..1f)
+                val rSliderState = rememberSliderState(initialValue = r, valueRange = 0f..1f)
+                Slider(
+                    state = rSliderState,
+                    onValueChange = { r = it },
+                )
                 Text("Green")
-                Slider(value = g, onValueChange = { g = it }, valueRange = 0f..1f)
+                val gSliderState = rememberSliderState(initialValue = g, valueRange = 0f..1f)
+                Slider(
+                    state = gSliderState,
+                    onValueChange = { g = it },
+                )
                 Text("Blue")
-                Slider(value = b, onValueChange = { b = it }, valueRange = 0f..1f)
+                val bSliderState = rememberSliderState(initialValue = b, valueRange = 0f..1f)
+                Slider(
+                    state = bSliderState,
+                    onValueChange = { b = it },
+                )
             }
         },
         confirmButton = {

@@ -18,7 +18,7 @@ object NineKeySearch {
 
     private fun toPinyin(raw: String): String =
         buildString {
-            raw.map {
+            raw.forEach {
                 when (it) {
                     in '0'..'9' -> {
                         append(it)
