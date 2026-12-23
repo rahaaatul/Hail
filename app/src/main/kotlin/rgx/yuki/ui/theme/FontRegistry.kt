@@ -42,10 +42,34 @@ private val GoogleSansFont =
         name = "Google Sans",
         family =
             FontFamily(
-                Font(R.font.google_sans_flex_regular, FontWeight.Normal),
-                Font(R.font.google_sans_flex_medium, FontWeight.Medium),
-                Font(R.font.google_sans_flex_semi_bold, FontWeight.SemiBold),
-                Font(R.font.google_sans_flex_bold, FontWeight.Bold),
+                Font(
+                    R.font.google_sans_flex,
+                    FontWeight.Normal,
+                    FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
+                    FontVariation.Settings(FontVariation.weight(WEIGHT_REGULAR)),
+                ),
+                Font(
+                    R.font.google_sans_flex,
+                    FontWeight.Medium,
+                    FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
+                    FontVariation.Settings(FontVariation.weight(WEIGHT_MEDIUM)),
+                ),
+                Font(
+                    R.font.google_sans_flex,
+                    FontWeight.SemiBold,
+                    FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
+                    FontVariation.Settings(FontVariation.weight(WEIGHT_SEMI_BOLD)),
+                ),
+                Font(
+                    R.font.google_sans_flex,
+                    FontWeight.Bold,
+                    FontStyle.Normal,
+                    FontLoadingStrategy.Blocking,
+                    FontVariation.Settings(FontVariation.weight(WEIGHT_BOLD)),
+                ),
             ),
     )
 
@@ -95,28 +119,28 @@ private val InterFont =
         family =
             FontFamily(
                 Font(
-                    R.font.inter,
+                    R.font.inter_tight,
                     FontWeight.Normal,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_REGULAR)),
                 ),
                 Font(
-                    R.font.inter,
+                    R.font.inter_tight,
                     FontWeight.Medium,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_MEDIUM)),
                 ),
                 Font(
-                    R.font.inter,
+                    R.font.inter_tight,
                     FontWeight.SemiBold,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_SEMI_BOLD)),
                 ),
                 Font(
-                    R.font.inter,
+                    R.font.inter_tight,
                     FontWeight.Bold,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
@@ -133,28 +157,28 @@ private val RobotoFont =
         family =
             FontFamily(
                 Font(
-                    R.font.roboto,
+                    R.font.roboto_flex,
                     FontWeight.Normal,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_REGULAR)),
                 ),
                 Font(
-                    R.font.roboto,
+                    R.font.roboto_flex,
                     FontWeight.Medium,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_MEDIUM)),
                 ),
                 Font(
-                    R.font.roboto,
+                    R.font.roboto_flex,
                     FontWeight.SemiBold,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_SEMI_BOLD)),
                 ),
                 Font(
-                    R.font.roboto,
+                    R.font.roboto_flex,
                     FontWeight.Bold,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
@@ -171,28 +195,28 @@ private val AtkinsonHyperlegibleFont =
         family =
             FontFamily(
                 Font(
-                    R.font.atkinson_hyperlegible,
+                    R.font.atkinson_hyperlegible_next,
                     FontWeight.Normal,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_REGULAR)),
                 ),
                 Font(
-                    R.font.atkinson_hyperlegible,
+                    R.font.atkinson_hyperlegible_next,
                     FontWeight.Medium,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_MEDIUM)),
                 ),
                 Font(
-                    R.font.atkinson_hyperlegible,
+                    R.font.atkinson_hyperlegible_next,
                     FontWeight.SemiBold,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
                     FontVariation.Settings(FontVariation.weight(WEIGHT_SEMI_BOLD)),
                 ),
                 Font(
-                    R.font.atkinson_hyperlegible,
+                    R.font.atkinson_hyperlegible_next,
                     FontWeight.Bold,
                     FontStyle.Normal,
                     FontLoadingStrategy.Blocking,
