@@ -1,22 +1,28 @@
 package rgx.yuki.ui.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import rgx.yuki.R
+import rgx.yuki.ui.components.BottomSheet
+import rgx.yuki.ui.components.SheetOptions
+import rgx.yuki.ui.components.animateHide
 import rgx.yuki.ui.icons.Apps
 import rgx.yuki.ui.icons.DarkMode
 import rgx.yuki.ui.icons.DashboardCustomize
@@ -79,22 +85,41 @@ fun androidx.compose.foundation.lazy.LazyListScope.appearanceThemePreferences(
 
 @Composable
 private fun AnimationSpeedGroup(prefs: AppearancePrefs) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        listOf("Fast", "Default", "Slow").forEachIndexed { i, label ->
-            ToggleButton(
-                checked = prefs.animationSpeed.value == i,
-                onCheckedChange = { if (it) prefs.animationSpeed.value = i },
-                shapes =
-                    when (i) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        2 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(label)
+    val labels = listOf("None", "Slow", "Normal", "Fast")
+    val safeIndex = prefs.animationSpeed.value.coerceIn(0, labels.lastIndex)
+    val scope = rememberCoroutineScope()
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
+        )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { scope.launch { sheetState.show() } }) {
+            Text(labels[safeIndex])
+        }
+        BottomSheet(
+            onDismissRequest = { scope.launch { animateHide(sheetState) {} } },
+            title = stringResource(R.string.animation_speed),
+            options =
+                SheetOptions(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    fillMaxHeight = false,
+                    sheetState = sheetState,
+                ),
+        ) {
+            SingleChoiceSegmentedButtonRow {
+                labels.forEachIndexed { i, label ->
+                    SegmentedButton(
+                        selected = i == safeIndex,
+                        onClick = {
+                            prefs.animationSpeed.value = i
+                            scope.launch { animateHide(sheetState) {} }
+                        },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
+                    ) {
+                        Text(label)
+                    }
+                }
             }
         }
     }
