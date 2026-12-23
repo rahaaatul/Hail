@@ -209,7 +209,7 @@ object YukiSettings {
     var font: String
         get() = settingsData.value.font
         set(value) {
-            updateOptimistically({ copy(font = value) }, { setFont(value) })
+            updateOptimistically({ copy(font = value) })
         }
 
     // ── Sorting and filtering ──

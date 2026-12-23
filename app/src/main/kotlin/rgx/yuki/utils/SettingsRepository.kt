@@ -123,6 +123,7 @@ object SettingsRepository {
             skipNotifyingApp = appearance.skipNotifyingApp,
             dynamicShortcutAction = appearance.dynamicShortcutAction,
             settingsMigratedFromSp = appearance.settingsMigratedFromSp,
+            font = appearance.font,
             themeSchemeIndex = theme.themeSchemeIndex,
             themePaletteIndex = theme.themePaletteIndex,
             themeSeedColor = theme.themeSeedColor,
@@ -179,6 +180,7 @@ object SettingsRepository {
             settingsMigratedFromSp = settingsMigratedFromSp,
             fuzzySearch = fuzzySearch,
             nineKeySearch = nineKeySearch,
+            font = font,
         )
 
     private fun SettingsData.toSortProfileEntity(): SortProfileEntity = SortProfileEntity(id = SETTINGS_ID, sortBy = sortBy)

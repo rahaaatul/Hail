@@ -25,4 +25,5 @@ data class AppearanceSettingsEntity(
     val settingsMigratedFromSp: Boolean = false,
     val fuzzySearch: Boolean = false,
     val nineKeySearch: Boolean = false,
+    val font: String = "system",
 )
