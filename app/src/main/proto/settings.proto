@@ -71,4 +71,5 @@ message SettingsBackup {
   optional bool theme_dynamic = 37;
   optional int32 theme_contrast_level = 38;
   optional int32 theme_animation_speed = 39;
+  optional string font = 40;
 }

@@ -213,7 +213,7 @@ fun AppTheme(
 
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
-        typography = AppTypography,
+        typography = appTypography(settings.font),
         motionScheme = motionSchemeFor(animationSpeed),
         content = content,
     )

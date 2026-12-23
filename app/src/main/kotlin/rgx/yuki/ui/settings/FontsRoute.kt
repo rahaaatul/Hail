@@ -6,12 +6,17 @@
 package rgx.yuki.ui.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,7 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -28,11 +35,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import rgx.yuki.R
 import rgx.yuki.YukiSettings
+import rgx.yuki.ui.components.BottomSheet
+import rgx.yuki.ui.components.SheetOptions
 import rgx.yuki.ui.components.YukiBarLarge
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.navigation.Navigator
+import rgx.yuki.ui.theme.ALL_FONTS
 import rgx.yuki.ui.theme.AppTheme
-import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.SettingsData
 
 @Composable
@@ -40,9 +49,15 @@ fun FontsRoute(navigator: Navigator? = null) {
     val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
     val homeFontSizeState =
         rememberSettingState(settingsState, SettingsData::homeFontSize) { YukiSettings.homeFontSize = it }
+    val fontState =
+        rememberSettingState(settingsState, SettingsData::font) { YukiSettings.font = it }
 
     AppTheme {
-        FontsScreen(navigator = navigator, homeFontSizeState = homeFontSizeState)
+        FontsScreen(
+            navigator = navigator,
+            homeFontSizeState = homeFontSizeState,
+            fontState = fontState,
+        )
     }
 }
 
@@ -50,6 +65,7 @@ fun FontsRoute(navigator: Navigator? = null) {
 private fun FontsScreen(
     navigator: Navigator?,
     homeFontSizeState: androidx.compose.runtime.MutableState<Float>,
+    fontState: androidx.compose.runtime.MutableState<String>,
 ) {
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -83,6 +99,51 @@ private fun FontsScreen(
                 valueRange = 11f..16f,
                 steps = 4,
             )
+            Spacer(modifier = Modifier.height(24.dp))
+            FontRow(fontState = fontState)
+        }
+    }
+}
+
+@Composable
+private fun FontRow(fontState: androidx.compose.runtime.MutableState<String>) {
+    val scope = rememberCoroutineScope()
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
+        )
+    val selected = ALL_FONTS.firstOrNull { it.id == fontState.value } ?: ALL_FONTS.first()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(text = stringResource(R.string.font))
+        Spacer(modifier = Modifier.weight(1f))
+        TextButton(onClick = { scope.launch { sheetState.show() } }) {
+            Text(text = selected.name)
+        }
+    }
+    BottomSheet(
+        onDismissRequest = { scope.launch { animateHide(sheetState) {} } },
+        title = stringResource(R.string.title_fonts),
+        options =
+            SheetOptions(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                fillMaxHeight = false,
+                sheetState = sheetState,
+            ),
+    ) {
+        SingleChoiceSegmentedButtonRow {
+            ALL_FONTS.forEachIndexed { i, font ->
+                SegmentedButton(
+                    selected = font.id == fontState.value,
+                    onClick = {
+                        fontState.value = font.id
+                        scope.launch { animateHide(sheetState) {} }
+                    },
+                    shape = SegmentedButtonDefaults.itemShape(index = i, count = ALL_FONTS.size),
+                ) {
+                    Text(text = font.name)
+                }
+            }
         }
     }
 }

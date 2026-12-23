@@ -206,6 +206,12 @@ object YukiSettings {
             updateOptimistically({ copy(themeAnimationSpeed = value) }, { setThemeAnimationSpeed(value) })
         }
 
+    var font: String
+        get() = settingsData.value.font
+        set(value) {
+            updateOptimistically({ copy(font = value) }, { setFont(value) })
+        }
+
     // ── Sorting and filtering ──
 
     fun changeSort(
