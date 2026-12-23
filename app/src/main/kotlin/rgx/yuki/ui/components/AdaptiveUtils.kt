@@ -1,11 +1,11 @@
 package rgx.yuki.ui.components
 
-import androidx.compose.material3.adaptive.WindowWidthSizeClass
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
+import androidx.window.core.layout.WindowWidthSizeClass
 
 @Composable
 fun isCompactWidth(): Boolean {
-    val widthSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass.widthSizeClass
-    return widthSizeClass == WindowWidthSizeClass.Compact
+    val widthClass = currentWindowAdaptiveInfoV2().windowSizeClass.windowWidthSizeClass
+    return widthClass == WindowWidthSizeClass.COMPACT
 }

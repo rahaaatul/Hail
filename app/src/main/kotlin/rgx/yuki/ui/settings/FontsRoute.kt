@@ -103,7 +103,7 @@ private fun FontsScreen(
             Text(text = stringResource(R.string.home_font_size))
             val sliderState =
                 rememberSliderState(
-                    initialValue = homeFontSizeState.value,
+                    value = homeFontSizeState.value,
                     valueRange = 11f..16f,
                     steps = 4,
                 )

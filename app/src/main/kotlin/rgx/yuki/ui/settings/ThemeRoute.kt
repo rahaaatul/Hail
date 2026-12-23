@@ -32,6 +32,7 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberSliderState
@@ -713,19 +714,19 @@ private fun CustomColorDialog(state: ThemeUiState) {
                             .background(preview, shape = androidx.compose.foundation.shape.CircleShape),
                 )
                 Text("Red")
-                val rSliderState = rememberSliderState(initialValue = r, valueRange = 0f..1f)
+                val rSliderState = rememberSliderState(value = r, valueRange = 0f..1f)
                 Slider(
                     state = rSliderState,
                     onValueChange = { r = it },
                 )
                 Text("Green")
-                val gSliderState = rememberSliderState(initialValue = g, valueRange = 0f..1f)
+                val gSliderState = rememberSliderState(value = g, valueRange = 0f..1f)
                 Slider(
                     state = gSliderState,
                     onValueChange = { g = it },
                 )
                 Text("Blue")
-                val bSliderState = rememberSliderState(initialValue = b, valueRange = 0f..1f)
+                val bSliderState = rememberSliderState(value = b, valueRange = 0f..1f)
                 Slider(
                     state = bSliderState,
                     onValueChange = { b = it },

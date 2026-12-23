@@ -140,7 +140,7 @@ private fun AutomationList(
                     text = {
                         val sliderState =
                             rememberSliderState(
-                                initialValue = prefs.autoFreezeDelay.value,
+                                value = prefs.autoFreezeDelay.value,
                                 valueRange = 0f..30f,
                             )
                         Slider(
