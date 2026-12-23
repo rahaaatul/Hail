@@ -206,6 +206,7 @@
     <string name="action_continue">Continue</string>
     <string name="nine_key">T9 Search</string>
     <string name="home_font_size">Home font size</string>
+    <string name="font">Font</string>
     <string name="animation_speed">Animation speed</string>
     <string name="action_reinstall">Reinstall</string>
     <string name="fuzzy_search">Fuzzy Search</string>

@@ -15,3 +15,9 @@ private val GoogleSansFlex =
     )
 
 val AppTypography = Typography(fontFamily = GoogleSansFlex)
+
+/**
+ * Returns the app-wide [Typography] for [fontId]. The [Typography.fontFamily] drives the font used
+ * across the whole app; selecting a new font id changes it everywhere [AppTheme] recomposes.
+ */
+fun appTypography(fontId: String): Typography = Typography(fontFamily = fontFamilyFor(fontId))

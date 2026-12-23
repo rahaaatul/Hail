@@ -1,5 +1,6 @@
 package rgx.yuki.ui.components
 
+import android.content.res.Configuration
 import android.util.Log
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -68,7 +69,8 @@ fun BottomSheet(
 ) {
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
     val isSideSheet =
-        adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+        adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) ||
+            adaptiveInfo.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (isSideSheet) {
         SideSheet(onDismissRequest = onDismissRequest, title = title, content = content)
     } else {

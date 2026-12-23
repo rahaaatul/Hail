@@ -51,6 +51,7 @@ data class SettingsData(
     val themeDynamic: Boolean = true,
     val themeContrastLevel: Int = 1,
     val themeAnimationSpeed: Int = 1,
+    val font: String = "system",
 )
 
 /**
@@ -106,6 +107,7 @@ fun SettingsBackup.toSettingsData(): SettingsData =
         themeDynamic = valueOrDefault(hasThemeDynamic(), themeDynamic, true),
         themeContrastLevel = valueOrDefault(hasThemeContrastLevel(), themeContrastLevel, 1),
         themeAnimationSpeed = valueOrDefault(hasThemeAnimationSpeed(), themeAnimationSpeed, 1),
+        font = valueOrDefault(hasFont(), font, "system"),
     )
 
 /**
@@ -149,6 +151,7 @@ fun SettingsData.toSettingsBackup(): SettingsBackup =
         .setThemeDynamic(themeDynamic)
         .setThemeContrastLevel(themeContrastLevel)
         .setThemeAnimationSpeed(themeAnimationSpeed)
+        .setFont(font)
         .build()
 
 /**
