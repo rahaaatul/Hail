@@ -3,6 +3,7 @@ package rgx.yuki.ui.settings
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import rgx.yuki.R
 import rgx.yuki.ui.components.BottomSheet
 import rgx.yuki.ui.components.SheetOptions
@@ -84,6 +86,7 @@ fun androidx.compose.foundation.lazy.LazyListScope.appearanceThemePreferences(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun AnimationSpeedGroup(prefs: AppearancePrefs) {
     val labels = listOf("None", "Slow", "Normal", "Fast")
     val safeIndex = prefs.animationSpeed.value.coerceIn(0, labels.lastIndex)

@@ -10,17 +10,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import rgx.yuki.backup.SettingsBackup
 import rgx.yuki.utils.SettingsData
-import rgx.yuki.utils.SettingsDataStore
+import rgx.yuki.utils.SettingsRepository
 
 /**
- * Settings facade backed by Proto DataStore.
+ * Settings facade backed by Room.
  *
  * Reads are served from an in-memory snapshot. Every setter updates that snapshot synchronously —
- * so the UI reflects the change immediately — and persists the same change to [SettingsDataStore]
- * in the background. The snapshot is kept in sync with DataStore by a collector that is started
- * only after [seedSettings], so a pre-migration emission can never overwrite the seeded value.
+ * so the UI reflects the change immediately — and persists the same change to Room (via
+ * [SettingsRepository]) in the background. The snapshot is kept in sync with Room by a collector
+ * that is started only after [seedSettings], so a pre-migration emission can never overwrite the
+ * seeded value.
  *
  * Settings keys stay on [YukiData] (`YukiData.WORKING_MODE`, `YukiData.FILTER_USER_APPS`, ...) so
  * the persisted preference names and the public constants do not change.
@@ -30,7 +30,7 @@ object YukiSettings {
 
     private val _settingsData = MutableStateFlow(SettingsData())
 
-    /** Hot snapshot of the settings, updated synchronously by setters and by the DataStore collector. */
+    /** Hot snapshot of the settings, updated synchronously by setters and by the Room collector. */
     val settingsData: StateFlow<SettingsData> = _settingsData.asStateFlow()
 
     @Volatile
@@ -54,156 +54,156 @@ object YukiSettings {
 
     // ── Settings with optimistic setters ──
     // Every setter updates the in-memory snapshot synchronously so the UI reflects the change
-    // immediately, then persists it to DataStore in the background.
+    // immediately, then persists it to Room in the background.
 
     var workingMode: String
         get() = settingsData.value.workingMode
         set(value) {
-            updateOptimistically({ copy(workingMode = value) }, { setWorkingMode(value) })
+            updateOptimistically({ copy(workingMode = value) })
         }
 
     var biometricLogin: Boolean
         get() = settingsData.value.biometricLogin
         set(value) {
-            updateOptimistically({ copy(biometricLogin = value) }, { setBiometricLogin(value) })
+            updateOptimistically({ copy(biometricLogin = value) })
         }
 
     var appTheme: String
         get() = settingsData.value.appTheme
         set(value) {
-            updateOptimistically({ copy(appTheme = value) }, { setAppTheme(value) })
+            updateOptimistically({ copy(appTheme = value) })
         }
 
     var iconPack: String
         get() = settingsData.value.iconPack
         set(value) {
-            updateOptimistically({ copy(iconPack = value) }, { setIconPack(value) })
+            updateOptimistically({ copy(iconPack = value) })
         }
 
     var grayscaleIcon: Boolean
         get() = settingsData.value.grayscaleIcon
         set(value) {
-            updateOptimistically({ copy(grayscaleIcon = value) }, { setGrayscaleIcon(value) })
+            updateOptimistically({ copy(grayscaleIcon = value) })
         }
 
     var hideSectionHeaders: Boolean
         get() = settingsData.value.hideSectionHeaders
         set(value) {
-            updateOptimistically({ copy(hideSectionHeaders = value) }, { setHideSectionHeaders(value) })
+            updateOptimistically({ copy(hideSectionHeaders = value) })
         }
 
     var compactIcon: Boolean
         get() = settingsData.value.compactIcon
         set(value) {
-            updateOptimistically({ copy(compactIcon = value) }, { setCompactIcon(value) })
+            updateOptimistically({ copy(compactIcon = value) })
         }
 
     var synthesizeAdaptiveIcons: Boolean
         get() = settingsData.value.synthesizeAdaptiveIcons
         set(value) {
-            updateOptimistically({ copy(synthesizeAdaptiveIcons = value) }, { setSynthesizeAdaptiveIcons(value) })
+            updateOptimistically({ copy(synthesizeAdaptiveIcons = value) })
         }
 
     var homeFontSize: Float
         get() = settingsData.value.homeFontSize
         set(value) {
-            updateOptimistically({ copy(homeFontSize = value) }, { setHomeFontSize(value) })
+            updateOptimistically({ copy(homeFontSize = value) })
         }
 
     var fuzzySearch: Boolean
         get() = settingsData.value.fuzzySearch
         set(value) {
-            updateOptimistically({ copy(fuzzySearch = value) }, { setFuzzySearch(value) })
+            updateOptimistically({ copy(fuzzySearch = value) })
         }
 
     var nineKeySearch: Boolean
         get() = settingsData.value.nineKeySearch
         set(value) {
-            updateOptimistically({ copy(nineKeySearch = value) }, { setNineKeySearch(value) })
+            updateOptimistically({ copy(nineKeySearch = value) })
         }
 
     var tileAction: String
         get() = settingsData.value.tileAction
         set(value) {
-            updateOptimistically({ copy(tileAction = value) }, { setTileAction(value) })
+            updateOptimistically({ copy(tileAction = value) })
         }
 
     var autoFreezeAfterLock: Boolean
         get() = settingsData.value.autoFreezeAfterLock
         set(value) {
-            updateOptimistically({ copy(autoFreezeAfterLock = value) }, { setAutoFreezeAfterLock(value) })
+            updateOptimistically({ copy(autoFreezeAfterLock = value) })
         }
 
     var autoFreezeDelay: Float
         get() = settingsData.value.autoFreezeDelay
         set(value) {
-            updateOptimistically({ copy(autoFreezeDelay = value) }, { setAutoFreezeDelay(value) })
+            updateOptimistically({ copy(autoFreezeDelay = value) })
         }
 
     var skipWhileCharging: Boolean
         get() = settingsData.value.skipWhileCharging
         set(value) {
-            updateOptimistically({ copy(skipWhileCharging = value) }, { setSkipWhileCharging(value) })
+            updateOptimistically({ copy(skipWhileCharging = value) })
         }
 
     var skipForegroundApp: Boolean
         get() = settingsData.value.skipForegroundApp
         set(value) {
-            updateOptimistically({ copy(skipForegroundApp = value) }, { setSkipForegroundApp(value) })
+            updateOptimistically({ copy(skipForegroundApp = value) })
         }
 
     var skipNotifyingApp: Boolean
         get() = settingsData.value.skipNotifyingApp
         set(value) {
-            updateOptimistically({ copy(skipNotifyingApp = value) }, { setSkipNotifyingApp(value) })
+            updateOptimistically({ copy(skipNotifyingApp = value) })
         }
 
     var dynamicShortcutAction: String
         get() = settingsData.value.dynamicShortcutAction
         set(value) {
-            updateOptimistically({ copy(dynamicShortcutAction = value) }, { setDynamicShortcutAction(value) })
+            updateOptimistically({ copy(dynamicShortcutAction = value) })
         }
 
     var themeSchemeIndex: Int
         get() = settingsData.value.themeSchemeIndex
         set(value) {
-            updateOptimistically({ copy(themeSchemeIndex = value) }, { setThemeSchemeIndex(value) })
+            updateOptimistically({ copy(themeSchemeIndex = value) })
         }
 
     var themePaletteIndex: Int
         get() = settingsData.value.themePaletteIndex
         set(value) {
-            updateOptimistically({ copy(themePaletteIndex = value) }, { setThemePaletteIndex(value) })
+            updateOptimistically({ copy(themePaletteIndex = value) })
         }
 
     var themeSeedColor: Long
         get() = settingsData.value.themeSeedColor
         set(value) {
-            updateOptimistically({ copy(themeSeedColor = value) }, { setThemeSeedColor(value) })
+            updateOptimistically({ copy(themeSeedColor = value) })
         }
 
     var themeSpecVersion: Int
         get() = settingsData.value.themeSpecVersion
         set(value) {
-            updateOptimistically({ copy(themeSpecVersion = value) }, { setThemeSpecVersion(value) })
+            updateOptimistically({ copy(themeSpecVersion = value) })
         }
 
     var themeDynamic: Boolean
         get() = settingsData.value.themeDynamic
         set(value) {
-            updateOptimistically({ copy(themeDynamic = value) }, { setThemeDynamic(value) })
+            updateOptimistically({ copy(themeDynamic = value) })
         }
 
     var themeContrastLevel: Int
         get() = settingsData.value.themeContrastLevel
         set(value) {
-            updateOptimistically({ copy(themeContrastLevel = value) }, { setThemeContrastLevel(value) })
+            updateOptimistically({ copy(themeContrastLevel = value) })
         }
 
     var themeAnimationSpeed: Int
         get() = settingsData.value.themeAnimationSpeed
         set(value) {
-            updateOptimistically({ copy(themeAnimationSpeed = value) }, { setThemeAnimationSpeed(value) })
+            updateOptimistically({ copy(themeAnimationSpeed = value) })
         }
 
     // ── Sorting and filtering ──
@@ -212,70 +212,61 @@ object YukiSettings {
         sort: String,
         ascending: Boolean,
     ) {
-        updateOptimistically(
-            update = { copy(sortBy = sort, sortDirections = sortDirections + (sort to ascending)) },
-            persist = {
-                setSortBy(sort)
-                putSortDirections(sort, ascending)
-            },
-        )
+        updateOptimistically {
+            copy(sortBy = sort, sortDirections = sortDirections + (sort to ascending))
+        }
     }
 
     fun changeAppsFilter(
         filter: String,
         enabled: Boolean,
     ) {
-        updateOptimistically(
-            update = { applyFilterToSettings(filter, enabled) },
-            persist = { persistFilter(filter, enabled) },
-        )
+        updateOptimistically { applyFilterToSettings(filter, enabled) }
     }
 
     /**
-     * Applies [update] to the synchronous snapshot and persists the same change to
-     * [SettingsDataStore] in the background. Every optimistic setter goes through here.
+     * Applies [update] to the synchronous snapshot and persists the resulting [SettingsData] to
+     * Room in the background. Every optimistic setter goes through here.
      */
-    private fun updateOptimistically(
-        update: SettingsData.() -> SettingsData,
-        persist: suspend SettingsBackup.Builder.() -> Unit,
-    ) {
+    private fun updateOptimistically(update: SettingsData.() -> SettingsData) {
         _settingsData.value = _settingsData.value.update()
         scope.launch {
-            SettingsDataStore.updateSettings { persist() }
+            SettingsRepository.updateSettings { it.update() }
         }
     }
 
     /**
-     * Seeds the synchronous snapshot from DataStore. Called once at startup, after the
-     * SharedPreferences migration and before [startSync].
+     * Seeds the synchronous snapshot from Room. Called once at startup, before [startSync].
      */
     internal fun seedSettings(settings: SettingsData) {
         _settingsData.value = settings
     }
 
     /**
-     * Starts mirroring DataStore updates into the snapshot. Idempotent; must be called after
-     * [seedSettings] so the first emission is already the post-migration value.
+     * Starts mirroring Room updates into the snapshot. Idempotent; must be called after
+     * [seedSettings] so the first emission is already the seeded value.
      */
     internal fun startSync() {
         if (collectorJob != null) return
         collectorJob =
             scope.launch {
-                SettingsDataStore.settingsFlow.collect { _settingsData.value = it }
+                SettingsRepository.settingsFlow.collect { _settingsData.value = it }
             }
     }
 
     /**
-     * Cancels the DataStore collector and restores the default snapshot; tests only.
+     * Cancels the Room collector and restores the default snapshot; tests only.
      *
      * The cancellation is joined so no in-flight emission can land after the snapshot is reset,
      * which keeps optimistic-setter assertions deterministic.
      */
-    internal fun resetSettingsForTest() {
-        runBlocking { collectorJob?.cancelAndJoin() }
-        collectorJob = null
-        _settingsData.value = SettingsData()
-    }
+    internal fun resetSettingsForTest() =
+        runBlocking {
+            collectorJob?.cancelAndJoin()
+            collectorJob = null
+            SettingsRepository.resetToDefaults()
+            _settingsData.value = SettingsData()
+        }
 }
 
 private fun SettingsData.applyFilterToSettings(
@@ -293,44 +284,3 @@ private fun SettingsData.applyFilterToSettings(
         YukiData.FILTER_UNINSTALLED_APPS -> copy(filterUninstalledApps = enabled)
         else -> this
     }
-
-private fun SettingsBackup.Builder.persistFilter(
-    filter: String,
-    enabled: Boolean,
-) {
-    when (filter) {
-        YukiData.FILTER_USER_APPS -> {
-            setFilterUserApps(enabled)
-        }
-
-        YukiData.FILTER_SYSTEM_APPS -> {
-            setFilterSystemApps(enabled)
-        }
-
-        YukiData.FILTER_ENABLED_APPS -> {
-            setFilterEnabledApps(enabled)
-        }
-
-        YukiData.FILTER_DISABLED_APPS -> {
-            setFilterDisabledApps(enabled)
-        }
-
-        YukiData.FILTER_SUSPENDED_APPS -> {
-            setFilterSuspendedApps(enabled)
-        }
-
-        YukiData.FILTER_HIDDEN_APPS -> {
-            setFilterHiddenApps(enabled)
-        }
-
-        YukiData.FILTER_STOPPED_APPS -> {
-            setFilterStoppedApps(enabled)
-        }
-
-        YukiData.FILTER_UNINSTALLED_APPS -> {
-            setFilterUninstalledApps(enabled)
-        }
-
-        else -> { /* unknown filter key — ignore */ }
-    }
-}

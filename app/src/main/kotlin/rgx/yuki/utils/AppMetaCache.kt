@@ -2,9 +2,6 @@ package rgx.yuki.utils
 
 import android.content.pm.ApplicationInfo
 import androidx.room3.Room
-import androidx.room3.migration.Migration
-import androidx.sqlite.SQLiteConnection
-import androidx.sqlite.execSQL
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -52,26 +49,14 @@ object AppMetaCache {
     // A cache-ready gate that never completes must not hang prefetch indefinitely.
     private const val CACHE_READY_TIMEOUT_MS = 5_000L
 
-    // Named so the migration versions read as a version pair rather than two bare integers.
-    private const val DB_VERSION_6 = 6
-    private const val DB_VERSION_7 = 7
-    private const val DB_VERSION_8 = 8
-
     // Tests swap in an in-memory database; production always uses the lazy builder below.
     private var databaseOverride: AppMetadataDatabase? = null
 
     private val databaseDelegate by lazy {
         Room
             .databaseBuilder(YukiApp.app, AppMetadataDatabase::class.java, "app_metadata.db")
-            .addMigrations(
-                MIGRATION_1_2,
-                MIGRATION_2_3,
-                MIGRATION_3_4,
-                MIGRATION_4_5,
-                MIGRATION_5_6,
-                MIGRATION_6_7,
-                MIGRATION_7_8,
-            ).build()
+            .fallbackToDestructiveMigration()
+            .build()
     }
 
     private val database: AppMetadataDatabase get() = databaseOverride ?: databaseDelegate
@@ -380,116 +365,4 @@ object AppMetaCache {
             frozen = state.ordinal,
             sourceSignature = sourceSignature,
         )
-
-    private val MIGRATION_1_2 =
-        object : Migration(1, 2) {
-            override suspend fun migrate(connection: SQLiteConnection) {
-                connection.execSQL("ALTER TABLE app_metadata ADD COLUMN installed INTEGER NOT NULL DEFAULT 0")
-            }
-        }
-
-    private val MIGRATION_2_3 =
-        object : Migration(2, 3) {
-            override suspend fun migrate(connection: SQLiteConnection) {
-                connection.execSQL(
-                    "CREATE TABLE IF NOT EXISTS actions (id TEXT NOT NULL, launchPackage TEXT NOT NULL, PRIMARY KEY(id))",
-                )
-                connection.execSQL(
-                    "CREATE TABLE IF NOT EXISTS action_dependencies (actionId TEXT NOT NULL, packageName TEXT NOT NULL, ordering INTEGER NOT NULL, PRIMARY KEY(actionId, packageName), FOREIGN KEY(actionId) REFERENCES actions(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
-                )
-            }
-        }
-
-    private val MIGRATION_3_4 =
-        object : Migration(3, 4) {
-            override suspend fun migrate(connection: SQLiteConnection) {
-                connection.execSQL("DROP INDEX IF EXISTS index_action_dependencies_actionId")
-            }
-        }
-
-    private val MIGRATION_4_5 =
-        object : Migration(4, 5) {
-            override suspend fun migrate(connection: SQLiteConnection) {
-                connection.execSQL("ALTER TABLE app_metadata ADD COLUMN frozen INTEGER NOT NULL DEFAULT 0")
-            }
-        }
-
-    private val MIGRATION_5_6 =
-        object : Migration(5, 6) {
-            override suspend fun migrate(connection: SQLiteConnection) {
-                connection.execSQL(
-                    "CREATE TABLE app_metadata_new (" +
-                        "packageName TEXT NOT NULL, " +
-                        "name TEXT NOT NULL, " +
-                        "systemApp INTEGER NOT NULL, " +
-                        "firstInstallTime INTEGER NOT NULL, " +
-                        "lastUpdateTime INTEGER NOT NULL, " +
-                        "flags INTEGER NOT NULL, " +
-                        "enabled INTEGER NOT NULL, " +
-                        "installed INTEGER NOT NULL, " +
-                        "frozen INTEGER NOT NULL DEFAULT 0, " +
-                        "sourceSignature TEXT NOT NULL, " +
-                        "PRIMARY KEY(packageName))",
-                )
-                connection.execSQL(
-                    "INSERT INTO app_metadata_new " +
-                        "SELECT packageName, COALESCE(name, ''), systemApp, firstInstallTime, " +
-                        "lastUpdateTime, flags, enabled, installed, frozen, sourceSignature " +
-                        "FROM app_metadata",
-                )
-                connection.execSQL(
-                    "UPDATE app_metadata_new SET frozen = CASE frozen WHEN 1 THEN 2 ELSE 1 END",
-                )
-                connection.execSQL("DROP TABLE app_metadata")
-                connection.execSQL("ALTER TABLE app_metadata_new RENAME TO app_metadata")
-            }
-        }
-
-    internal val MIGRATION_6_7 =
-        object : Migration(DB_VERSION_6, DB_VERSION_7) {
-            override suspend fun migrate(connection: SQLiteConnection) {
-                connection.execSQL(
-                    "CREATE TABLE IF NOT EXISTS checked_apps (" +
-                        "packageName TEXT NOT NULL, " +
-                        "pinned INTEGER NOT NULL, " +
-                        "whitelisted INTEGER NOT NULL, " +
-                        "tagIds TEXT NOT NULL, " +
-                        "PRIMARY KEY(packageName))",
-                )
-                connection.execSQL(
-                    "CREATE TABLE IF NOT EXISTS tags (" +
-                        "id INTEGER NOT NULL, " +
-                        "name TEXT NOT NULL, " +
-                        "PRIMARY KEY(id))",
-                )
-                connection.execSQL(
-                    "CREATE TABLE IF NOT EXISTS state_flags (" +
-                        "key TEXT NOT NULL, " +
-                        "value INTEGER NOT NULL, " +
-                        "PRIMARY KEY(key))",
-                )
-            }
-        }
-
-    internal val MIGRATION_7_8 =
-        object : Migration(DB_VERSION_7, DB_VERSION_8) {
-            override suspend fun migrate(connection: SQLiteConnection) {
-                // The whitelisted flag is merged into pinned: an app that was whitelisted must stay
-                // pinned so it is never auto-frozen. Recreate the table without the whitelisted
-                // column, carrying the merged value across.
-                connection.execSQL(
-                    "CREATE TABLE checked_apps_new (" +
-                        "packageName TEXT NOT NULL, " +
-                        "pinned INTEGER NOT NULL, " +
-                        "tagIds TEXT NOT NULL, " +
-                        "PRIMARY KEY(packageName))",
-                )
-                connection.execSQL(
-                    "INSERT INTO checked_apps_new (packageName, pinned, tagIds) " +
-                        "SELECT packageName, pinned OR whitelisted, tagIds FROM checked_apps",
-                )
-                connection.execSQL("DROP TABLE checked_apps")
-                connection.execSQL("ALTER TABLE checked_apps_new RENAME TO checked_apps")
-            }
-        }
 }
