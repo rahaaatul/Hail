@@ -54,7 +54,6 @@ object SettingsRepository {
             database.sortSettingsDao().upsertSortProfile(SortProfileEntity())
         }
         val theme = database.themeSettingsDao().loadThemeSettings() ?: ThemeSettingsEntity()
-        val theme = database.themeSettingsDao().loadThemeSettings() ?: ThemeSettingsEntity()
         val filter = database.filterSettingsDao().loadFilterSettings() ?: FilterSettingsEntity()
         val appearance =
             database.appearanceSettingsDao().loadAppearanceSettings() ?: AppearanceSettingsEntity()
