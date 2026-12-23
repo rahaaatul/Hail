@@ -35,10 +35,25 @@ object SettingsRepository {
         }
 
     /**
-     * Reads the current settings from Room, applying defaults when any row is absent.
+     * Reads the current settings from Room, applying defaults when any row is absent and
+     * creating the default single-row settings (id = 1) on a fresh install so the non-null
+     * Flow queries in [settingsFlow] always have a row.
      */
     suspend fun readSettings(): SettingsData {
         val database = AppMetaCache.database()
+        if (database.themeSettingsDao().loadThemeSettings() == null) {
+            database.themeSettingsDao().upsertThemeSettings(ThemeSettingsEntity())
+        }
+        if (database.filterSettingsDao().loadFilterSettings() == null) {
+            database.filterSettingsDao().upsertFilterSettings(FilterSettingsEntity())
+        }
+        if (database.appearanceSettingsDao().loadAppearanceSettings() == null) {
+            database.appearanceSettingsDao().upsertAppearanceSettings(AppearanceSettingsEntity())
+        }
+        if (database.sortSettingsDao().loadSortProfile() == null) {
+            database.sortSettingsDao().upsertSortProfile(SortProfileEntity())
+        }
+        val theme = database.themeSettingsDao().loadThemeSettings() ?: ThemeSettingsEntity()
         val theme = database.themeSettingsDao().loadThemeSettings() ?: ThemeSettingsEntity()
         val filter = database.filterSettingsDao().loadFilterSettings() ?: FilterSettingsEntity()
         val appearance =
