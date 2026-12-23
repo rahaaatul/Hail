@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -163,6 +164,7 @@ private fun SideSheet(
                     ) {
                         if (title != null) {
                             SideSheetHeader(title = title, onDismissRequest = onDismissRequest)
+                            Spacer(modifier = Modifier.height(12.dp))
                         }
                         content()
                     }

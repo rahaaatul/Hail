@@ -115,6 +115,8 @@ private const val CMF_SCHEME_INDEX = 9
 private const val ANIMATION_SPEED_FAST_SCALE = 2.0f
 private const val ANIMATION_SPEED_DEFAULT_SCALE = 1.0f
 private const val ANIMATION_SPEED_SLOW_SCALE = 0.5f
+private const val ANIMATION_SPEED_NONE_SCALE = 0f
+private const val ANIMATION_SPEED_FAST_INDEX = 3
 private const val CONTRAST_REDUCED = -1.0
 private const val CONTRAST_STANDARD = 0.0
 private const val CONTRAST_MEDIUM = 0.5
@@ -221,8 +223,19 @@ fun AppTheme(
 private fun motionSchemeFor(animationSpeed: Int): MotionScheme {
     val scale =
         when (animationSpeed) {
-            0 -> ANIMATION_SPEED_FAST_SCALE
-            2 -> ANIMATION_SPEED_SLOW_SCALE
+            // None: no motion
+            0 -> ANIMATION_SPEED_NONE_SCALE
+
+            // Slow
+            1 -> ANIMATION_SPEED_SLOW_SCALE
+
+            // Normal
+            2 -> ANIMATION_SPEED_DEFAULT_SCALE
+
+            // Fast
+            ANIMATION_SPEED_FAST_INDEX -> ANIMATION_SPEED_FAST_SCALE
+
+            // Legacy/out-of-range: fall back to Normal
             else -> ANIMATION_SPEED_DEFAULT_SCALE
         }
     return ScaledExpressiveMotionScheme(scale)
