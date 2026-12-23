@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.window.core.layout.WindowWidthSizeClass
+import androidx.window.core.layout.WindowSizeClass
 import rgx.yuki.ui.icons.Close
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
@@ -69,8 +69,9 @@ fun BottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isSideSheet =
-        currentWindowAdaptiveInfoV2().windowSizeClass.windowWidthSizeClass ==
-            WindowWidthSizeClass.EXPANDED ||
+        currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(
+            WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
+        ) ||
             LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (isSideSheet) {
         SideSheet(onDismissRequest = onDismissRequest, title = title, content = content)
