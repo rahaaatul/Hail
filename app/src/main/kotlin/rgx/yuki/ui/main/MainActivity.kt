@@ -271,17 +271,17 @@ class MainActivity : ComponentActivity() {
                             ),
                     ) { SettingsRoute(navigator) }
                     entry<SettingsSearchKey> { SettingsSearchRoute(navigator) }
-                    entry<GeneralKey>(metadata = ListDetailSceneStrategy.listPane()) { GeneralRoute(navigator) }
-                    entry<AppearanceKey>(metadata = ListDetailSceneStrategy.listPane()) { AppearanceRoute(navigator) }
+                    entry<GeneralKey>(metadata = ListDetailSceneStrategy.detailPane()) { GeneralRoute(navigator) }
+                    entry<AppearanceKey>(metadata = ListDetailSceneStrategy.detailPane()) { AppearanceRoute(navigator) }
                     entry<ThemeKey>(metadata = ListDetailSceneStrategy.detailPane()) { ThemeRoute(navigator) }
                     entry<FontsKey>(metadata = ListDetailSceneStrategy.detailPane()) { FontsRoute(navigator) }
-                    entry<SecurityKey>(metadata = ListDetailSceneStrategy.listPane()) { SecurityRoute(navigator) }
-                    entry<PrivacyKey>(metadata = ListDetailSceneStrategy.listPane()) { PrivacyRoute(navigator) }
-                    entry<DataKey>(metadata = ListDetailSceneStrategy.listPane()) { DataRoute() }
-                    entry<AdvancedKey>(metadata = ListDetailSceneStrategy.listPane()) { AdvancedRoute(navigator) }
-                    entry<AutomationKey>(metadata = ListDetailSceneStrategy.listPane()) { AutomationRoute(navigator) }
-                    entry<DeveloperKey>(metadata = ListDetailSceneStrategy.listPane()) { DeveloperRoute(navigator) }
-                    entry<AboutKey>(metadata = ListDetailSceneStrategy.listPane()) { AboutRoute(navigator = navigator) }
+                    entry<SecurityKey>(metadata = ListDetailSceneStrategy.detailPane()) { SecurityRoute(navigator) }
+                    entry<PrivacyKey>(metadata = ListDetailSceneStrategy.detailPane()) { PrivacyRoute(navigator) }
+                    entry<DataKey>(metadata = ListDetailSceneStrategy.detailPane()) { DataRoute() }
+                    entry<AdvancedKey>(metadata = ListDetailSceneStrategy.detailPane()) { AdvancedRoute(navigator) }
+                    entry<AutomationKey>(metadata = ListDetailSceneStrategy.detailPane()) { AutomationRoute(navigator) }
+                    entry<DeveloperKey>(metadata = ListDetailSceneStrategy.detailPane()) { DeveloperRoute(navigator) }
+                    entry<AboutKey>(metadata = ListDetailSceneStrategy.detailPane()) { AboutRoute(navigator = navigator) }
                     entry<LicensesKey> { LicensesRoute() }
                 }
             NavDisplay(

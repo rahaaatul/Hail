@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,12 +19,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -33,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,9 +53,6 @@ import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
-import rgx.yuki.ui.components.BottomSheet
-import rgx.yuki.ui.components.SheetOptions
-import rgx.yuki.ui.components.animateHide
 import rgx.yuki.ui.components.geometric.TileArchetype
 import rgx.yuki.ui.components.geometric.TileSpec
 import rgx.yuki.ui.theme.AppTheme
@@ -349,10 +344,16 @@ private fun ThemeSections(
     schemeListState: androidx.compose.foundation.lazy.LazyListState,
     paletteListState: androidx.compose.foundation.lazy.LazyListState,
 ) {
-    SchemeCarouselWithShowAll(
-        state = state,
+    SchemeCarousel(
+        selectedScheme = state.selectedScheme,
         listState = schemeListState,
+        onSelect = { idx ->
+            state.selectedScheme = idx
+            YukiSettings.themeSchemeIndex = idx
+        },
     )
+    Spacer(modifier = Modifier.height(ITEM_GAP_DP.dp))
+    TextButton(onClick = { state.showSchemeList = true }) { Text("Show all") }
     Spacer(modifier = Modifier.height(GAP_DP.dp))
     ThemeModeRow(
         themeMode = state.themeMode,
@@ -368,17 +369,6 @@ private fun ThemeSections(
             app.setAppTheme(value)
         },
     )
-    PaletteSection(
-        state = state,
-        paletteListState = paletteListState,
-    )
-    DynamicRow(
-        dynamic = state.dynamic,
-        onToggle = { v ->
-            state.dynamic = v
-            YukiSettings.themeDynamic = v
-        },
-    )
     SpecRow(
         isCmf = state.selectedScheme == themeSchemes.lastIndex,
         specVersion = state.specVersion,
@@ -387,12 +377,24 @@ private fun ThemeSections(
             YukiSettings.themeSpecVersion = v
         },
     )
+    DynamicRow(
+        dynamic = state.dynamic,
+        onToggle = { v ->
+            state.dynamic = v
+            YukiSettings.themeDynamic = v
+        },
+    )
     ContrastRow(
         contrastIndex = state.contrastIndex,
         onSelect = { v ->
             state.contrastIndex = v
             YukiSettings.themeContrastLevel = v
         },
+        showMenu = remember { mutableStateOf(false) },
+    )
+    PaletteSection(
+        state = state,
+        paletteListState = paletteListState,
     )
 }
 
@@ -411,30 +413,6 @@ private fun PaletteSection(
     )
     Spacer(modifier = Modifier.height(ITEM_GAP_DP.dp))
     TextButton(onClick = { state.showPaletteList = true }) { Text("Show all") }
-}
-
-@Composable
-private fun SchemeCarouselWithShowAll(
-    state: ThemeUiState,
-    listState: androidx.compose.foundation.lazy.LazyListState,
-) {
-    Box(modifier = Modifier.fillMaxWidth()) {
-        SchemeCarousel(
-            selectedScheme = state.selectedScheme,
-            listState = listState,
-            onSelect = { idx ->
-                state.selectedScheme = idx
-                YukiSettings.themeSchemeIndex = idx
-            },
-        )
-        TextButton(
-            onClick = { state.showSchemeList = true },
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-            modifier = Modifier.align(Alignment.TopEnd),
-        ) {
-            Text("Show all", style = MaterialTheme.typography.labelSmall)
-        }
-    }
 }
 
 @Composable
@@ -489,7 +467,6 @@ private fun ThemeModeRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SpecRow(
     isCmf: Boolean,
@@ -497,44 +474,27 @@ private fun SpecRow(
     onSelect: (Int) -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.spec))
+        Text("Spec")
         Spacer(modifier = Modifier.weight(1f))
         if (isCmf) {
             Text("2026")
         } else {
-            val labels = listOf("2021", "2025", "2026")
-            val safeIndex = specVersion.coerceIn(0, labels.lastIndex)
-            val scope = rememberCoroutineScope()
-            val sheetState =
-                rememberBottomSheetState(
-                    initialValue = SheetValue.Hidden,
-                    enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
-                )
-            TextButton(onClick = { scope.launch { sheetState.show() } }) {
-                Text(labels[safeIndex])
-            }
-            BottomSheet(
-                onDismissRequest = { scope.launch { animateHide(sheetState) {} } },
-                title = stringResource(R.string.spec),
-                options =
-                    SheetOptions(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        fillMaxHeight = false,
-                        sheetState = sheetState,
-                    ),
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             ) {
-                SingleChoiceSegmentedButtonRow {
-                    labels.forEachIndexed { i, label ->
-                        SegmentedButton(
-                            selected = i == safeIndex,
-                            onClick = {
-                                onSelect(i)
-                                scope.launch { animateHide(sheetState) {} }
+                listOf("2021", "2025", "2026").forEachIndexed { i, label ->
+                    ToggleButton(
+                        checked = specVersion == i,
+                        onCheckedChange = { if (it) onSelect(i) },
+                        shapes =
+                            when (i) {
+                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                2 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                             },
-                            shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
-                        ) {
-                            Text(label)
-                        }
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(label)
                     }
                 }
             }
@@ -558,44 +518,24 @@ private fun DynamicRow(
 private fun ContrastRow(
     contrastIndex: Int,
     onSelect: (Int) -> Unit,
+    showMenu: androidx.compose.runtime.MutableState<Boolean>,
 ) {
-    val labels = contrastLabels
-    val safeIndex = contrastIndex.coerceIn(0, labels.lastIndex)
-    val scope = rememberCoroutineScope()
-    val sheetState =
-        rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
-        )
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Contrast: ${labels[safeIndex]}")
+        Text("Contrast: ${contrastLabels[contrastIndex]}")
         Spacer(modifier = Modifier.weight(1f))
-        TextButton(onClick = { scope.launch { sheetState.show() } }) {
-            Text(labels[safeIndex])
-        }
-        BottomSheet(
-            onDismissRequest = { scope.launch { animateHide(sheetState) {} } },
-            title = stringResource(R.string.contrast),
-            options =
-                SheetOptions(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    fillMaxHeight = false,
-                    sheetState = sheetState,
-                ),
+        TextButton(onClick = { showMenu.value = true }) { Text("Menu") }
+        DropdownMenu(
+            expanded = showMenu.value,
+            onDismissRequest = { showMenu.value = false },
         ) {
-            SingleChoiceSegmentedButtonRow {
-                labels.forEachIndexed { i, label ->
-                    SegmentedButton(
-                        selected = i == safeIndex,
-                        onClick = {
-                            onSelect(i)
-                            scope.launch { animateHide(sheetState) {} }
-                        },
-                        shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
-                    ) {
-                        Text(label)
-                    }
-                }
+            contrastLabels.forEachIndexed { i, label ->
+                DropdownMenuItem(
+                    text = { Text(label) },
+                    onClick = {
+                        onSelect(i)
+                        showMenu.value = false
+                    },
+                )
             }
         }
     }

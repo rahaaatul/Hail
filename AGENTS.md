@@ -10,8 +10,6 @@
 - Husky: pre-commit actionlint + spotlessCheck (ratchet HEAD); pre-push detekt.
 - CI `.github/actions/code-check`: detekt → spotlessCheck → `test koverVerify`.
 - Local checks only: `spotlessApply`, `spotlessCheck`, `detekt` (always `--no-daemon`). Never run tests, builds, or compiles locally (low-RAM machine) — CI runs the full verification after push.
-- Only you may run Gradle; subagents are prohibited from running it.
-- You are prohibited from coding; only subagents may code.
 
 ## Style
 
