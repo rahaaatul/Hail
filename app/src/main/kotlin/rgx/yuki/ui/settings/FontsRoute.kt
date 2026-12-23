@@ -6,9 +6,12 @@
 package rgx.yuki.ui.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,11 +36,13 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import rgx.yuki.R
 import rgx.yuki.YukiSettings
 import rgx.yuki.ui.components.BottomSheet
 import rgx.yuki.ui.components.SheetOptions
 import rgx.yuki.ui.components.YukiBarLarge
+import rgx.yuki.ui.components.animateHide
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.ALL_FONTS
@@ -106,6 +111,7 @@ private fun FontsScreen(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun FontRow(fontState: androidx.compose.runtime.MutableState<String>) {
     val scope = rememberCoroutineScope()
     val sheetState =
