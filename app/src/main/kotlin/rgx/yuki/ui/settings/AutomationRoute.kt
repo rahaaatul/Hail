@@ -24,7 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -141,7 +140,8 @@ private fun AutomationList(
                         val sliderState =
                             rememberSliderState(
                                 value = prefs.autoFreezeDelay.value,
-                                valueRange = 0f..30f,
+                                steps = 0,
+                                trackRange = 0f..30f,
                             )
                         Slider(
                             state = sliderState,

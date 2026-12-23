@@ -21,7 +21,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -104,8 +103,8 @@ private fun FontsScreen(
             val sliderState =
                 rememberSliderState(
                     value = homeFontSizeState.value,
-                    valueRange = 11f..16f,
                     steps = 4,
+                    trackRange = 11f..16f,
                 )
             Slider(
                 state = sliderState,
