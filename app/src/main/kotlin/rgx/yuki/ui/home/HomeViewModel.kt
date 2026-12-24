@@ -18,6 +18,7 @@ import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.PackageState
 import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.SettingsDataStore
+import rgx.yuki.utils.StateWriter
 
 /**
  * ViewModel for the Home screen (T4, plan decisions D1/D5, C9).
@@ -166,7 +167,12 @@ class HomeViewModel : ViewModel() {
     fun togglePin(packageName: String) {
         val app = YukiData.checkedList.firstOrNull { it.packageName == packageName } ?: return
         app.pinned = !app.pinned
-        YukiData.saveApps()
+        // Row-level write through StateWriter instead of a full snapshot diff.
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                StateWriter.setPinned(packageName, app.pinned)
+            }
+        }
     }
 
     fun applyTagSet(
@@ -176,18 +182,31 @@ class HomeViewModel : ViewModel() {
     ) {
         val nameSet = packageNames.toSet()
         var changed = false
+        val affected = mutableListOf<String>()
         for (app in YukiData.checkedList) {
             if (app.packageName !in nameSet) continue
             if (add) {
                 if (tagId !in app.tagIdList) {
                     app.tagIdList.add(tagId)
                     changed = true
+                    affected += app.packageName
                 }
             } else if (app.tagIdList.removeAll { it == tagId }) {
                 changed = true
+                affected += app.packageName
             }
         }
-        if (changed) YukiData.saveApps()
+        if (changed) {
+            // Row-level write through StateWriter instead of a full snapshot diff.
+            viewModelScope.launch {
+                withContext(Dispatchers.IO) {
+                    for (pkg in affected) {
+                        val app = YukiData.checkedList.firstOrNull { it.packageName == pkg } ?: continue
+                        StateWriter.setTags(pkg, app.tagIdList.toList())
+                    }
+                }
+            }
+        }
     }
 
     fun removeFromChecked(packageNames: Collection<String>) {

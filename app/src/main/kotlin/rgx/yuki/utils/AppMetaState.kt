@@ -45,19 +45,54 @@ internal object AppMetaState {
 
     private fun isDisabled(info: ApplicationInfo): Boolean = info.enabled.not()
 
-    internal fun toEntry(entity: AppMetadataEntity): AppMetaCache.Entry =
-        AppMetaCache.Entry(
-            packageName = entity.packageName,
-            name = entity.name,
-            isSystemApp = entity.systemApp,
-            firstInstallTime = entity.firstInstallTime,
-            lastUpdateTime = entity.lastUpdateTime,
-            flags = entity.flags,
-            enabled = entity.enabled,
-            installed = entity.installed,
-            state = YukiAppInfo.State.values()[entity.frozen.coerceIn(0, YukiAppInfo.State.values().size - 1)],
-            sourceSignature = entity.sourceSignature,
+    internal data class EntryCorruption(
+        val packageName: String,
+        val fields: List<RowValidator.InvalidField>,
+    )
+
+    internal data class ValidationOutcome(
+        val entry: AppMetaCache.Entry,
+        val corruption: EntryCorruption?,
+    )
+
+    /**
+     * Maps a persisted metadata row to a cache entry without ever inventing a neighbour value.
+     *
+     * An out-of-range [AppMetadataEntity.frozen] does not coerce: the entry is still built with
+     * [AppMetaCache.Entry.state] set to [YukiAppInfo.State.UNKNOWN] ("cannot be determined",
+     * not a silent neighbour) and [corruption] reports it so callers can quarantine, flag, or
+     * keep serving UNKNOWN. Valid rows return exactly the same entry and `corruption == null`.
+     */
+    internal fun toEntry(entity: AppMetadataEntity): ValidationOutcome {
+        val result = RowValidator.validateStoredState(entity.frozen)
+        val corruption =
+            when (result) {
+                is RowValidator.Result.InvalidValue -> EntryCorruption(entity.packageName, listOf(result))
+                RowValidator.Result.Valid -> null
+            }
+        val state =
+            RowValidator.stateOrNull(entity.frozen)
+                ?: YukiAppInfo.State.UNKNOWN
+        return ValidationOutcome(
+            entry =
+                AppMetaCache.Entry(
+                    packageName = entity.packageName,
+                    name = entity.name,
+                    isSystemApp = entity.systemApp,
+                    firstInstallTime = entity.firstInstallTime,
+                    lastUpdateTime = entity.lastUpdateTime,
+                    flags = entity.flags,
+                    enabled = entity.enabled,
+                    installed = entity.installed,
+                    state = state,
+                    sourceSignature = entity.sourceSignature,
+                ),
+            corruption = corruption,
         )
+    }
+
+    /** Non-null for rows that parse to a valid state; null for corrupt rows. */
+    internal fun toEntryOrNull(entity: AppMetadataEntity): AppMetaCache.Entry? = toEntry(entity).let { outcome -> if (outcome.corruption != null) null else outcome.entry }
 
     internal fun toEntity(entry: AppMetaCache.Entry): AppMetadataEntity =
         AppMetadataEntity(

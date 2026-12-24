@@ -71,6 +71,7 @@ import rgx.yuki.YukiApi
 import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
+import rgx.yuki.YukiDataStore
 import rgx.yuki.extensions.exportFileName
 import rgx.yuki.ui.apps.FilterBottomSheetContent
 import rgx.yuki.ui.components.BottomSheet
@@ -91,6 +92,7 @@ import rgx.yuki.utils.AppMetaStore
 import rgx.yuki.utils.Files
 import rgx.yuki.utils.Packages
 import rgx.yuki.utils.Shortcuts
+import rgx.yuki.utils.StateWriter
 import rgx.yuki.utils.UI
 import java.io.FileInputStream
 
@@ -615,8 +617,10 @@ private fun applyTagSelection(
     }
     if (info.tagIdList.isEmpty()) {
         viewModel.removeFromChecked(listOf(info.packageName))
+    } else {
+        // Row-level write through StateWriter instead of a full snapshot diff.
+        YukiDataStore.scope.launch { StateWriter.setTags(info.packageName, info.tagIdList.toList()) }
     }
-    YukiData.saveApps()
 }
 
 private fun createPinShortcut(info: YukiAppInfo) {

@@ -135,6 +135,10 @@ detekt {
     baseline = rootProject.file("config/detekt-baseline.xml")
 }
 
+ksp {
+    arg("room.schemaLocation", "app/schemas")
+}
+
 protobuf {
     protoc {
         artifact = "com.google.protobuf:protoc:4.36.2"

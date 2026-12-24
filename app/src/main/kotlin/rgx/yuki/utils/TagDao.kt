@@ -13,6 +13,12 @@ interface TagDao {
     @Upsert
     fun upsertAll(tags: List<TagEntity>)
 
+    @Upsert
+    fun upsert(tag: TagEntity)
+
+    @Query("DELETE FROM tags WHERE id = :id")
+    fun deleteTag(id: Int): Int
+
     @Query("DELETE FROM tags")
     fun deleteAll()
 

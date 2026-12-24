@@ -3,6 +3,7 @@ package rgx.yuki
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import rgx.yuki.BuildConfig
+import rgx.yuki.utils.StateWriter
 
 object YukiData {
     const val URL_WHY_FREE_SOFTWARE = "https://www.gnu.org/philosophy/free-software-even-more-important.html"
@@ -196,7 +197,10 @@ object YukiData {
         if (packageName == BuildConfig.APPLICATION_ID) return
         checkedList.add(YukiAppInfo(packageName, tagIdList = mutableListOf(tagId)))
         _checkedPackages.value = checkedList.map { it.packageName }.toSet()
-        if (saveApps) saveApps()
+        if (saveApps) {
+            // Row-level write through StateWriter instead of a full snapshot diff.
+            YukiDataStore.scope.launch { StateWriter.addChecked(packageName, tagId) }
+        }
     }
 
     fun removeCheckedApp(
@@ -206,7 +210,10 @@ object YukiData {
         if (packageName == BuildConfig.APPLICATION_ID) return
         checkedList.removeAll { it.packageName == packageName }
         _checkedPackages.value = checkedList.map { it.packageName }.toSet()
-        if (saveApps) saveApps()
+        if (saveApps) {
+            // Row-level write through StateWriter instead of a full snapshot diff.
+            YukiDataStore.scope.launch { StateWriter.removeChecked(packageName) }
+        }
     }
 
     fun saveApps() = YukiDataStore.save()

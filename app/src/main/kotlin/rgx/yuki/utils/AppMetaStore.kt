@@ -21,8 +21,24 @@ internal object AppMetaStore {
 
     internal fun loadDatabaseIntoCache() {
         runCatching {
+            val quarantined = mutableListOf<AppMetaState.EntryCorruption>()
             AppMetaCache.database().appMetadataDao().loadAll().forEach { entity ->
-                AppMetaCache.cache[entity.packageName] = AppMetaState.toEntry(entity)
+                val outcome = AppMetaState.toEntry(entity)
+                if (outcome.corruption != null) {
+                    // Corrupt row is skipped (not coerced); the raw row stays in Room untouched.
+                    quarantined += outcome.corruption
+                } else {
+                    AppMetaCache.cache[entity.packageName] = outcome.entry
+                }
+            }
+            if (quarantined.isNotEmpty()) {
+                quarantined.forEach { corruption ->
+                    Log.e(
+                        "Quarantine",
+                        "skipping app_metadata row ${corruption.packageName}: " +
+                            corruption.fields.joinToString { "${it.field}=${it.reason}" },
+                    )
+                }
             }
             AppMetaCache.revisionState.value++
         }.onFailure { }
