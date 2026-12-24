@@ -2,6 +2,7 @@ package rgx.yuki.utils
 
 import android.content.pm.ApplicationInfo
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
@@ -33,7 +34,7 @@ internal object AppMetaStore {
         }.onFailure { }
     }
 
-    internal fun clearAndRebuild() {
+    internal fun clearAndRebuild(): Job =
         AppMetaCache.scope.launch {
             AppMetaCache.cache.clear()
             AppMetaCache.packageLocks.clear()
@@ -50,7 +51,6 @@ internal object AppMetaStore {
             AppMetaStore.persist()
             AppIconCache.prefetch(YukiApp.app, applicationInfo)
         }
-    }
 
     internal fun invalidateState(packageNames: Collection<String>) {
         AppMetaCache.scope.launch {
