@@ -12,5 +12,5 @@ data class ThemeSettingsEntity(
     val themeSpecVersion: Int = 1,
     val themeDynamic: Boolean = true,
     val themeContrastLevel: Int = 1,
-    val themeAnimationSpeed: Int = 1,
+    val themeAnimationSpeed: Int = 2,
 )
