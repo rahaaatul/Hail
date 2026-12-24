@@ -18,7 +18,7 @@ import androidx.room3.RoomDatabase
         SortDirectionEntity::class,
     ],
     version = 9,
-    exportSchema = true,
+    exportSchema = false,
 )
 abstract class AppMetadataDatabase : RoomDatabase() {
     abstract fun appMetadataDao(): AppMetadataDao
