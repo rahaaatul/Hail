@@ -46,7 +46,6 @@ fun HomeOverflowSheet(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { runCatching { sheetState.show() }.onFailure { } }
 
     fun dismiss() {
         scope.launch { animateHide(sheetState) { onDismissRequest() } }

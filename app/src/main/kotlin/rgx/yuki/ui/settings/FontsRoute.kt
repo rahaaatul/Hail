@@ -130,21 +130,13 @@ private fun FontRow(fontState: androidx.compose.runtime.MutableState<String>) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(text = stringResource(R.string.font))
         Spacer(modifier = Modifier.weight(1f))
-        TextButton(
-            onClick = {
-                showSheet.value = true
-                scope.launch { sheetState.show() }
-            },
-        ) {
+        TextButton(onClick = { showSheet.value = true }) {
             Text(text = selected.name)
         }
     }
     if (showSheet.value) {
         BottomSheet(
-            onDismissRequest = {
-                showSheet.value = false
-                scope.launch { animateHide(sheetState) {} }
-            },
+            onDismissRequest = { showSheet.value = false },
             title = stringResource(R.string.title_fonts),
             options =
                 SheetOptions(
@@ -159,8 +151,7 @@ private fun FontRow(fontState: androidx.compose.runtime.MutableState<String>) {
                         selected = font.id == fontState.value,
                         onClick = {
                             fontState.value = font.id
-                            showSheet.value = false
-                            scope.launch { animateHide(sheetState) {} }
+                            scope.launch { animateHide(sheetState) { showSheet.value = false } }
                         },
                         shape = SegmentedButtonDefaults.itemShape(index = i, count = ALL_FONTS.size),
                     ) {

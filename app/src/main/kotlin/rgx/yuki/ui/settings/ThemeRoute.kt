@@ -21,12 +21,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -514,20 +514,12 @@ private fun SpecRow(
                     enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
                 )
             val showSheet = remember { mutableStateOf(false) }
-            TextButton(
-                onClick = {
-                    showSheet.value = true
-                    scope.launch { sheetState.show() }
-                },
-            ) {
+            TextButton(onClick = { showSheet.value = true }) {
                 Text(labels[safeIndex])
             }
             if (showSheet.value) {
                 BottomSheet(
-                    onDismissRequest = {
-                        showSheet.value = false
-                        scope.launch { animateHide(sheetState) {} }
-                    },
+                    onDismissRequest = { showSheet.value = false },
                     title = stringResource(R.string.spec),
                     options =
                         SheetOptions(
@@ -536,19 +528,22 @@ private fun SpecRow(
                             sheetState = sheetState,
                         ),
                 ) {
-                    SingleChoiceSegmentedButtonRow {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                    ) {
                         labels.forEachIndexed { i, label ->
-                            SegmentedButton(
+                            SegmentedListItem(
                                 selected = i == safeIndex,
                                 onClick = {
                                     onSelect(i)
-                                    showSheet.value = false
-                                    scope.launch { animateHide(sheetState) {} }
+                                    scope.launch { animateHide(sheetState) { showSheet.value = false } }
                                 },
-                                shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
-                            ) {
-                                Text(label)
-                            }
+                                shapes = ListItemDefaults.segmentedShapes(index = i, count = labels.size),
+                                colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                                leadingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
+                                content = { Text(label) },
+                            )
                         }
                     }
                 }
@@ -587,20 +582,12 @@ private fun ContrastRow(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Contrast: ${labels[safeIndex]}")
         Spacer(modifier = Modifier.weight(1f))
-        TextButton(
-            onClick = {
-                showSheet.value = true
-                scope.launch { sheetState.show() }
-            },
-        ) {
+        TextButton(onClick = { showSheet.value = true }) {
             Text(labels[safeIndex])
         }
         if (showSheet.value) {
             BottomSheet(
-                onDismissRequest = {
-                    showSheet.value = false
-                    scope.launch { animateHide(sheetState) {} }
-                },
+                onDismissRequest = { showSheet.value = false },
                 title = stringResource(R.string.contrast),
                 options =
                     SheetOptions(
@@ -609,19 +596,22 @@ private fun ContrastRow(
                         sheetState = sheetState,
                     ),
             ) {
-                SingleChoiceSegmentedButtonRow {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                ) {
                     labels.forEachIndexed { i, label ->
-                        SegmentedButton(
+                        SegmentedListItem(
                             selected = i == safeIndex,
                             onClick = {
                                 onSelect(i)
-                                showSheet.value = false
-                                scope.launch { animateHide(sheetState) {} }
+                                scope.launch { animateHide(sheetState) { showSheet.value = false } }
                             },
-                            shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
-                        ) {
-                            Text(label)
-                        }
+                            shapes = ListItemDefaults.segmentedShapes(index = i, count = labels.size),
+                            colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                            leadingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
+                            content = { Text(label) },
+                        )
                     }
                 }
             }

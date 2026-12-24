@@ -21,7 +21,6 @@ internal fun AppPickerSheet(ui: ActionsUiState) {
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
-    LaunchedEffect(Unit) { pickerSheetState.show() }
     val scope = rememberCoroutineScope()
     BottomSheet(
         onDismissRequest = { handleAppPickerDismiss(ui) },

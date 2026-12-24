@@ -75,7 +75,7 @@ fun BottomSheet(
         ) ||
             LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (isSideSheet) {
-        SideSheet(onDismissRequest = onDismissRequest, title = title, sheetState = options.sheetState, content = content)
+        SideSheet(onDismissRequest = onDismissRequest, title = title, content = content)
     } else {
         BottomSheetImpl(onDismissRequest = onDismissRequest, options = options, content = content)
     }
@@ -94,10 +94,14 @@ private fun BottomSheetImpl(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
     val isControlled = options.sheetState != null
-    // Only keep the dialog window in composition while the sheet is visible
-    // or animating. An always-composed ModalBottomSheet leaves a transparent
-    // scrim/dialog window on screen even when hidden, which blocks touches.
-    if (isControlled && state.currentValue == SheetValue.Hidden && state.targetValue == SheetValue.Hidden) {
+    var hasShown by remember { mutableStateOf(false) }
+    LaunchedEffect(state) {
+        snapshotFlow { state.targetValue }.collect { target ->
+            if (target != SheetValue.Hidden) hasShown = true
+        }
+    }
+    val isFullyHidden = state.currentValue == SheetValue.Hidden && state.targetValue == SheetValue.Hidden
+    if (isControlled && hasShown && isFullyHidden) {
         return
     }
     if (!isControlled) {
@@ -125,39 +129,19 @@ private fun BottomSheetImpl(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun rememberSideSheetVisible(sheetState: SheetState?): Boolean {
-    var visible by remember { mutableStateOf(sheetState == null) }
-    LaunchedEffect(sheetState) {
-        if (sheetState != null) {
-            snapshotFlow { sheetState.targetValue }.collect { target ->
-                visible = target != SheetValue.Hidden
-            }
-        } else {
-            visible = true
-        }
-    }
-    return visible
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 private fun SideSheet(
     onDismissRequest: () -> Unit,
     title: String? = null,
-    sheetState: SheetState? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val visible = rememberSideSheetVisible(sheetState)
-    if (!visible) return
     val layoutDirection = LocalLayoutDirection.current
     val isRtl = layoutDirection == LayoutDirection.Rtl
     val slideOffset by animateFloatAsState(
-        targetValue = if (visible) 0f else 1f,
+        targetValue = 0f,
         animationSpec = tween(durationMillis = 300),
         label = "slideOffset",
     )
     val dismiss: () -> Unit = {
-        visible = false
         onDismissRequest()
     }
     Dialog(

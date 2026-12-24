@@ -1,14 +1,17 @@
 package rgx.yuki.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -100,20 +103,12 @@ private fun AnimationSpeedGroup(prefs: AppearancePrefs) {
         )
     val showSheet = remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(
-            onClick = {
-                showSheet.value = true
-                scope.launch { sheetState.show() }
-            },
-        ) {
+        TextButton(onClick = { showSheet.value = true }) {
             Text(labels[safeIndex])
         }
         if (showSheet.value) {
             BottomSheet(
-                onDismissRequest = {
-                    showSheet.value = false
-                    scope.launch { animateHide(sheetState) {} }
-                },
+                onDismissRequest = { showSheet.value = false },
                 title = stringResource(R.string.animation_speed),
                 options =
                     SheetOptions(
@@ -122,19 +117,22 @@ private fun AnimationSpeedGroup(prefs: AppearancePrefs) {
                         sheetState = sheetState,
                     ),
             ) {
-                SingleChoiceSegmentedButtonRow {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                ) {
                     labels.forEachIndexed { i, label ->
-                        SegmentedButton(
+                        SegmentedListItem(
                             selected = i == safeIndex,
                             onClick = {
                                 prefs.animationSpeed.value = i
-                                showSheet.value = false
-                                scope.launch { animateHide(sheetState) {} }
+                                scope.launch { animateHide(sheetState) { showSheet.value = false } }
                             },
-                            shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
-                        ) {
-                            Text(label)
-                        }
+                            shapes = ListItemDefaults.segmentedShapes(index = i, count = labels.size),
+                            colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                            leadingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
+                            content = { Text(label) },
+                        )
                     }
                 }
             }
