@@ -2,14 +2,12 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
+    <ID>ReturnCount:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
     <ID>TooManyFunctions:AppMetaCache.kt$AppMetaCache</ID>
     <ID>TooManyFunctions:Packages.kt$Packages</ID>
     <ID>TooManyFunctions:ShellPolicy.kt$ShellPolicy</ID>
     <ID>TooManyFunctions:ShizukuPolicy.kt$ShizukuPolicy</ID>
-    <ID>CyclomaticComplexMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
-    <ID>LongMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
-    <ID>ReturnCount:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
-    <ID>ThrowsCount:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
     <ID>UseCheckOrError:ApiActivity.kt$ApiActivity$throw IllegalStateException("Tag unavailable:\n$it")</ID>
     <ID>UseRequire:ApiActivity.kt$ApiActivity$throw IllegalArgumentException("Unknown scheme:\n${uri?.scheme}")</ID>
   </CurrentIssues>
