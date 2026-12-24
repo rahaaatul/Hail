@@ -60,6 +60,18 @@ private val lightScheme =
         surfaceContainer = surfaceContainerLight,
         surfaceContainerHigh = surfaceContainerHighLight,
         surfaceContainerHighest = surfaceContainerHighestLight,
+        primaryFixed = primaryFixedLight,
+        primaryFixedDim = primaryFixedDimLight,
+        onPrimaryFixed = onPrimaryFixedLight,
+        onPrimaryFixedVariant = onPrimaryFixedVariantLight,
+        secondaryFixed = secondaryFixedLight,
+        secondaryFixedDim = secondaryFixedDimLight,
+        onSecondaryFixed = onSecondaryFixedLight,
+        onSecondaryFixedVariant = onSecondaryFixedVariantLight,
+        tertiaryFixed = tertiaryFixedLight,
+        tertiaryFixedDim = tertiaryFixedDimLight,
+        onTertiaryFixed = onTertiaryFixedLight,
+        onTertiaryFixedVariant = onTertiaryFixedVariantLight,
     )
 
 private val darkScheme =
@@ -99,6 +111,18 @@ private val darkScheme =
         surfaceContainer = surfaceContainerDark,
         surfaceContainerHigh = surfaceContainerHighDark,
         surfaceContainerHighest = surfaceContainerHighestDark,
+        primaryFixed = primaryFixedDark,
+        primaryFixedDim = primaryFixedDimDark,
+        onPrimaryFixed = onPrimaryFixedDark,
+        onPrimaryFixedVariant = onPrimaryFixedVariantDark,
+        secondaryFixed = secondaryFixedDark,
+        secondaryFixedDim = secondaryFixedDimDark,
+        onSecondaryFixed = onSecondaryFixedDark,
+        onSecondaryFixedVariant = onSecondaryFixedVariantDark,
+        tertiaryFixed = tertiaryFixedDark,
+        tertiaryFixedDim = tertiaryFixedDimDark,
+        onTertiaryFixed = onTertiaryFixedDark,
+        onTertiaryFixedVariant = onTertiaryFixedVariantDark,
     )
 
 @Composable
