@@ -2,6 +2,9 @@ package rgx.yuki.utils
 
 import android.content.pm.ApplicationInfo
 import androidx.room3.Room
+import androidx.room3.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -49,14 +52,28 @@ object AppMetaCache {
     // A cache-ready gate that never completes must not hang prefetch indefinitely.
     private const val CACHE_READY_TIMEOUT_MS = 5_000L
 
+    // Named so the migration versions read as a version pair rather than two bare integers.
+    private const val DB_VERSION_6 = 6
+    private const val DB_VERSION_7 = 7
+    private const val DB_VERSION_8 = 8
+    private const val DB_VERSION_9 = 9
+
     // Tests swap in an in-memory database; production always uses the lazy builder below.
     private var databaseOverride: AppMetadataDatabase? = null
 
     private val databaseDelegate by lazy {
         Room
             .databaseBuilder(YukiApp.app, AppMetadataDatabase::class.java, "app_metadata.db")
-            .fallbackToDestructiveMigration()
-            .build()
+            .addMigrations(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6,
+                MIGRATION_6_7,
+                MIGRATION_7_8,
+                MIGRATION_8_9,
+            ).build()
     }
 
     internal fun database(): AppMetadataDatabase = databaseOverride ?: databaseDelegate
@@ -203,4 +220,191 @@ object AppMetaCache {
             revisionState.value++
         }
     }
+
+    private val MIGRATION_1_2 =
+        object : Migration(1, 2) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL("ALTER TABLE app_metadata ADD COLUMN installed INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+    private val MIGRATION_2_3 =
+        object : Migration(2, 3) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS actions (id TEXT NOT NULL, launchPackage TEXT NOT NULL, PRIMARY KEY(id))",
+                )
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS action_dependencies (actionId TEXT NOT NULL, packageName TEXT NOT NULL, ordering INTEGER NOT NULL, PRIMARY KEY(actionId, packageName), FOREIGN KEY(actionId) REFERENCES actions(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+                )
+            }
+        }
+
+    private val MIGRATION_3_4 =
+        object : Migration(3, 4) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL("DROP INDEX IF EXISTS index_action_dependencies_actionId")
+            }
+        }
+
+    private val MIGRATION_4_5 =
+        object : Migration(4, 5) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL("ALTER TABLE app_metadata ADD COLUMN frozen INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+    private val MIGRATION_5_6 =
+        object : Migration(5, 6) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    "CREATE TABLE app_metadata_new (" +
+                        "packageName TEXT NOT NULL, " +
+                        "name TEXT NOT NULL, " +
+                        "systemApp INTEGER NOT NULL, " +
+                        "firstInstallTime INTEGER NOT NULL, " +
+                        "lastUpdateTime INTEGER NOT NULL, " +
+                        "flags INTEGER NOT NULL, " +
+                        "enabled INTEGER NOT NULL, " +
+                        "installed INTEGER NOT NULL, " +
+                        "frozen INTEGER NOT NULL DEFAULT 0, " +
+                        "sourceSignature TEXT NOT NULL, " +
+                        "PRIMARY KEY(packageName))",
+                )
+                connection.execSQL(
+                    "INSERT INTO app_metadata_new " +
+                        "SELECT packageName, COALESCE(name, ''), systemApp, firstInstallTime, " +
+                        "lastUpdateTime, flags, enabled, installed, frozen, sourceSignature " +
+                        "FROM app_metadata",
+                )
+                connection.execSQL(
+                    "UPDATE app_metadata_new SET frozen = CASE frozen WHEN 1 THEN 2 ELSE 1 END",
+                )
+                connection.execSQL("DROP TABLE app_metadata")
+                connection.execSQL("ALTER TABLE app_metadata_new RENAME TO app_metadata")
+            }
+        }
+
+    internal val MIGRATION_6_7 =
+        object : Migration(DB_VERSION_6, DB_VERSION_7) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS checked_apps (" +
+                        "packageName TEXT NOT NULL, " +
+                        "pinned INTEGER NOT NULL, " +
+                        "whitelisted INTEGER NOT NULL, " +
+                        "tagIds TEXT NOT NULL, " +
+                        "PRIMARY KEY(packageName))",
+                )
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS tags (" +
+                        "id INTEGER NOT NULL, " +
+                        "name TEXT NOT NULL, " +
+                        "PRIMARY KEY(id))",
+                )
+                connection.execSQL(
+                    "CREATE TABLE IF NOT EXISTS state_flags (" +
+                        "key TEXT NOT NULL, " +
+                        "value INTEGER NOT NULL, " +
+                        "PRIMARY KEY(key))",
+                )
+            }
+        }
+
+    internal val MIGRATION_7_8 =
+        object : Migration(DB_VERSION_7, DB_VERSION_8) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                // The whitelisted flag is merged into pinned: an app that was whitelisted must stay
+                // pinned so it is never auto-frozen. Recreate the table without the whitelisted
+                // column, carrying the merged value across.
+                connection.execSQL(
+                    "CREATE TABLE checked_apps_new (" +
+                        "packageName TEXT NOT NULL, " +
+                        "pinned INTEGER NOT NULL, " +
+                        "tagIds TEXT NOT NULL, " +
+                        "PRIMARY KEY(packageName))",
+                )
+                connection.execSQL(
+                    "INSERT INTO checked_apps_new (packageName, pinned, tagIds) " +
+                        "SELECT packageName, pinned OR whitelisted, tagIds FROM checked_apps",
+                )
+                connection.execSQL("DROP TABLE checked_apps")
+                connection.execSQL("ALTER TABLE checked_apps_new RENAME TO checked_apps")
+            }
+        }
+
+    private const val CREATE_THEME_SETTINGS_SQL =
+        "CREATE TABLE IF NOT EXISTS theme_settings (" +
+            "id INTEGER NOT NULL, " +
+            "themeSchemeIndex INTEGER NOT NULL, " +
+            "themePaletteIndex INTEGER NOT NULL, " +
+            "themeSeedColor INTEGER NOT NULL, " +
+            "themeSpecVersion INTEGER NOT NULL, " +
+            "themeDynamic INTEGER NOT NULL, " +
+            "themeContrastLevel INTEGER NOT NULL, " +
+            "themeAnimationSpeed INTEGER NOT NULL, " +
+            "PRIMARY KEY(id))"
+
+    private const val CREATE_FILTER_SETTINGS_SQL =
+        "CREATE TABLE IF NOT EXISTS filter_settings (" +
+            "id INTEGER NOT NULL, " +
+            "filterUserApps INTEGER NOT NULL, " +
+            "filterSystemApps INTEGER NOT NULL, " +
+            "filterEnabledApps INTEGER NOT NULL, " +
+            "filterDisabledApps INTEGER NOT NULL, " +
+            "filterSuspendedApps INTEGER NOT NULL, " +
+            "filterHiddenApps INTEGER NOT NULL, " +
+            "filterStoppedApps INTEGER NOT NULL, " +
+            "filterUninstalledApps INTEGER NOT NULL, " +
+            "PRIMARY KEY(id))"
+
+    private const val CREATE_APPEARANCE_SETTINGS_SQL =
+        "CREATE TABLE IF NOT EXISTS appearance_settings (" +
+            "id INTEGER NOT NULL, " +
+            "appTheme TEXT NOT NULL, " +
+            "iconPack TEXT NOT NULL, " +
+            "grayscaleIcon INTEGER NOT NULL, " +
+            "hideSectionHeaders INTEGER NOT NULL, " +
+            "compactIcon INTEGER NOT NULL, " +
+            "synthesizeAdaptiveIcons INTEGER NOT NULL, " +
+            "homeFontSize REAL NOT NULL, " +
+            "workingMode TEXT NOT NULL, " +
+            "biometricLogin INTEGER NOT NULL, " +
+            "tileAction TEXT NOT NULL, " +
+            "dynamicShortcutAction TEXT NOT NULL, " +
+            "autoFreezeAfterLock INTEGER NOT NULL, " +
+            "autoFreezeDelay REAL NOT NULL, " +
+            "skipWhileCharging INTEGER NOT NULL, " +
+            "skipForegroundApp INTEGER NOT NULL, " +
+            "skipNotifyingApp INTEGER NOT NULL, " +
+            "settingsMigratedFromSp INTEGER NOT NULL, " +
+            "fuzzySearch INTEGER NOT NULL, " +
+            "nineKeySearch INTEGER NOT NULL, " +
+            "font TEXT NOT NULL, " +
+            "PRIMARY KEY(id))"
+
+    private const val CREATE_SORT_PROFILE_SQL =
+        "CREATE TABLE IF NOT EXISTS sort_profile (" +
+            "id INTEGER NOT NULL, " +
+            "sortBy TEXT NOT NULL, " +
+            "PRIMARY KEY(id))"
+
+    private const val CREATE_SORT_DIRECTION_SQL =
+        "CREATE TABLE IF NOT EXISTS sort_direction (" +
+            "profileId INTEGER NOT NULL, " +
+            "field TEXT NOT NULL, " +
+            "ascending INTEGER NOT NULL, " +
+            "PRIMARY KEY(profileId, field), " +
+            "FOREIGN KEY(profileId) REFERENCES sort_profile(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+
+    internal val MIGRATION_8_9 =
+        object : Migration(DB_VERSION_8, DB_VERSION_9) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(CREATE_THEME_SETTINGS_SQL)
+                connection.execSQL(CREATE_FILTER_SETTINGS_SQL)
+                connection.execSQL(CREATE_APPEARANCE_SETTINGS_SQL)
+                connection.execSQL(CREATE_SORT_PROFILE_SQL)
+                connection.execSQL(CREATE_SORT_DIRECTION_SQL)
+            }
+        }
 }
