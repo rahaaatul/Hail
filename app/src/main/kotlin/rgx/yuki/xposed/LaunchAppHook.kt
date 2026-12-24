@@ -87,10 +87,10 @@ class LaunchAppHook : XposedModule() {
             /* It took about 500 milliseconds from [Context.startActivity]
              * to start [rgx.yuki.ui.api.ApiActivity] and successfully unfreeze.
              * We lack communication between applications, we can only wait. */
-            Thread.sleep(UNFREEZE_WAIT_MILLIS)
+            Thread.sleep(UNFREEZE_WAIT_MILLIS.toLong())
             repeat(UNFREEZE_POLL_ATTEMPTS) {
                 if (!(method.invoke(packageManager, packageName) as Boolean)) return@repeat
-                Thread.sleep(UNFREEZE_POLL_INTERVAL_MILLIS)
+                Thread.sleep(UNFREEZE_POLL_INTERVAL_MILLIS.toLong())
             }
         }
     }
