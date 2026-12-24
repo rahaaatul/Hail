@@ -155,68 +155,76 @@ object ShizukuPolicy {
         if (suspended) forceStopApp(packageName)
         return runCatching {
             val pm = asInterface("android.content.pm.IPackageManager", "package")
-            (
-                when {
-                    Target.U -> {
-                        runCatching {
-                            HiddenApiBypass.invoke(
-                                pm::class.java,
-                                pm,
-                                "setPackagesSuspendedAsUser",
-                                arrayOf(packageName),
-                                suspended,
-                                null,
-                                null,
-                                if (suspended) suspendDialogInfo else null,
-                                0,
-                                callerPackage,
-                                Packages.myUserId,
-                                Packages.myUserId,
-                            )
-                        }.getOrElse {
-                            if (it is NoSuchMethodException) {
-                                setPackagesSuspendedAsUserSinceQ(pm, packageName, suspended)
-                            } else {
-                                throw it
-                            }
-                        }
-                    }
-
-                    Target.Q -> {
-                        runCatching {
-                            setPackagesSuspendedAsUserSinceQ(pm, packageName, suspended)
-                        }.getOrElse {
-                            if (it is NoSuchMethodException) {
-                                setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
-                            } else {
-                                throw it
-                            }
-                        }
-                    }
-
-                    Target.P -> {
-                        setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
-                    }
-
-                    Target.N -> {
-                        pm::class.java
-                            .getMethod(
-                                "setPackagesSuspendedAsUser",
-                                Array<String>::class.java,
-                                Boolean::class.java,
-                                Int::class.java,
-                            ).invoke(pm, arrayOf(packageName), suspended, Packages.myUserId)
-                    }
-
-                    else -> {
-                        return false
-                    }
-                } as Array<*>
-            ).isEmpty()
+            setPackagesSuspended(pm, packageName, suspended)
         }.getOrElse {
             Log.e(it)
             false
         }
+    }
+
+    private fun setPackagesSuspended(
+        pm: Any,
+        packageName: String,
+        suspended: Boolean,
+    ): Boolean {
+        val result =
+            when {
+                Target.U -> {
+                    runCatching {
+                        HiddenApiBypass.invoke(
+                            pm::class.java,
+                            pm,
+                            "setPackagesSuspendedAsUser",
+                            arrayOf(packageName),
+                            suspended,
+                            null,
+                            null,
+                            if (suspended) suspendDialogInfo else null,
+                            0,
+                            callerPackage,
+                            Packages.myUserId,
+                            Packages.myUserId,
+                        )
+                    }.getOrElse {
+                        if (it is NoSuchMethodException) {
+                            setPackagesSuspendedAsUserSinceQ(pm, packageName, suspended)
+                        } else {
+                            throw it
+                        }
+                    }
+                }
+
+                Target.Q -> {
+                    runCatching {
+                        setPackagesSuspendedAsUserSinceQ(pm, packageName, suspended)
+                    }.getOrElse {
+                        if (it is NoSuchMethodException) {
+                            setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
+                        } else {
+                            throw it
+                        }
+                    }
+                }
+
+                Target.P -> {
+                    setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
+                }
+
+                Target.N -> {
+                    pm::class.java
+                        .getMethod(
+                            "setPackagesSuspendedAsUser",
+                            Array<String>::class.java,
+                            Boolean::class.java,
+                            Int::class.java,
+                        ).invoke(pm, arrayOf(packageName), suspended, Packages.myUserId)
+                }
+
+                else -> {
+                    return false
+                }
+            } as Array<*>
+        return result.isEmpty()
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
