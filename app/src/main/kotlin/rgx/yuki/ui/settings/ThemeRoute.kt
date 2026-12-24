@@ -127,9 +127,11 @@ fun ThemeRoute(navigator: rgx.yuki.ui.navigation.Navigator? = null) {
     val schemeListState = rememberLazyListState()
     val paletteListState = rememberLazyListState()
 
-    LaunchedEffect(Unit) {
-        schemeListState.scrollToItem(state.selectedScheme)
-        paletteListState.scrollToItem(state.paletteIndex.coerceAtLeast(0))
+    LaunchedEffect(state.selectedScheme) {
+        schemeListState.animateScrollToItem(state.selectedScheme)
+    }
+    LaunchedEffect(state.paletteIndex) {
+        paletteListState.animateScrollToItem(state.paletteIndex.coerceAtLeast(0))
     }
 
     Scaffold(
