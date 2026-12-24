@@ -1,7 +1,5 @@
 package rgx.yuki.utils
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,9 +33,9 @@ object ShellPolicy {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var warmupJob: Job? = null
 
-    private fun getCurrentUserId(): Int = execSU("am get-current-user").second?.trim()?.toIntOrNull() ?: 0
+    internal fun getCurrentUserId(): Int = execSU("am get-current-user").second?.trim()?.toIntOrNull() ?: 0
 
-    private val userArg: String
+    internal val userArg: String
         get() = "--user ${getCurrentUserId()}"
 
     fun start() =
@@ -92,55 +90,9 @@ object ShellPolicy {
             }.getOrElse { 1 to it.stackTraceToString() }
         }
 
-    private fun execSU(command: String) = execute(command, true)
+    internal fun execSU(command: String) = execute(command, true)
 
     val checkSU get() = execSU("whoami").second?.trim() == "root"
 
     val lockScreen get() = execSU("input keyevent KEYCODE_POWER").first == 0
-
-    fun forceStopApp(packageName: String): Boolean = execSU("am force-stop $userArg $packageName").first == 0
-
-    fun setAppDisabled(
-        packageName: String,
-        disabled: Boolean,
-    ): Boolean = execSU("pm ${if (disabled) "disable" else "enable"} $userArg $packageName").first == 0
-
-    fun setAppHidden(
-        packageName: String,
-        hidden: Boolean,
-    ): Boolean = execSU("pm ${if (hidden) "hide" else "unhide"} $userArg $packageName").first == 0
-
-    fun setAppSuspended(
-        packageName: String,
-        suspended: Boolean,
-    ): Boolean = execSU(pmSuspendCommand(packageName, suspended, getCurrentUserId())).first == 0
-
-    fun uninstallApp(packageName: String): Pair<Boolean, String?> {
-        val result =
-            execSU(
-                "pm ${if (Packages.canUninstallNormally(packageName)) "uninstall" else "uninstall $userArg"} $packageName",
-            )
-        return (result.first == 0) to result.second
-    }
-
-    fun reinstallApp(packageName: String): Pair<Boolean, String?> {
-        val user = getCurrentUserId()
-        val cmdResult = execSU("cmd package install-existing --user $user $packageName")
-        if (cmdResult.first == 0) return true to cmdResult.second
-        val pmResult = execSU("pm install-existing --user $user $packageName")
-        return (pmResult.first == 0) to (pmResult.second ?: cmdResult.second)
-    }
-
-    @RequiresApi(Build.VERSION_CODES.P)
-    fun setAppRestricted(
-        packageName: String,
-        restricted: Boolean,
-    ) = execSU(
-        "appops set $userArg $packageName RUN_ANY_IN_BACKGROUND ${if (restricted) "ignore" else "allow"}",
-    ).first == 0
-
-    fun grantPermission(
-        packageName: String,
-        permission: String,
-    ) = execSU("pm grant $userArg $packageName $permission").first == 0
 }

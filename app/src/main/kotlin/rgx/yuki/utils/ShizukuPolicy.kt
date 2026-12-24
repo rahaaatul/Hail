@@ -6,12 +6,10 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.InputEvent
 import android.view.KeyEvent
 import androidx.annotation.RequiresApi
-import moe.shizuku.server.IShizukuService
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rgx.yuki.BuildConfig
 import rikka.shizuku.Shizuku
@@ -20,9 +18,9 @@ import rikka.shizuku.SystemServiceHelper
 
 object ShizukuPolicy {
     val isRoot get() = Shizuku.getUid() == 0
-    private val callerPackage get() = if (isRoot) BuildConfig.APPLICATION_ID else "com.android.shell"
+    internal val callerPackage get() = if (isRoot) BuildConfig.APPLICATION_ID else "com.android.shell"
 
-    private fun asInterface(
+    internal fun asInterface(
         className: String,
         original: IBinder,
     ): Any =
@@ -122,7 +120,7 @@ object ShizukuPolicy {
         }.onFailure {
             Log.e(it)
         }
-        return Packages.isAppDisabled(packageName) == disabled
+        return PackageState.isAppDisabled(packageName) == disabled
     }
 
     fun setAppHidden(
@@ -171,23 +169,10 @@ object ShizukuPolicy {
             when {
                 Target.U -> {
                     runCatching {
-                        HiddenApiBypass.invoke(
-                            pm::class.java,
-                            pm,
-                            "setPackagesSuspendedAsUser",
-                            arrayOf(packageName),
-                            suspended,
-                            null,
-                            null,
-                            if (suspended) suspendDialogInfo else null,
-                            0,
-                            callerPackage,
-                            Packages.myUserId,
-                            Packages.myUserId,
-                        )
+                        ShizukuCommands.setPackagesSuspendedAsUserSinceQ(pm, packageName, suspended)
                     }.getOrElse {
                         if (it is NoSuchMethodException) {
-                            setPackagesSuspendedAsUserSinceQ(pm, packageName, suspended)
+                            ShizukuCommands.setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
                         } else {
                             throw it
                         }
@@ -196,10 +181,10 @@ object ShizukuPolicy {
 
                 Target.Q -> {
                     runCatching {
-                        setPackagesSuspendedAsUserSinceQ(pm, packageName, suspended)
+                        ShizukuCommands.setPackagesSuspendedAsUserSinceQ(pm, packageName, suspended)
                     }.getOrElse {
                         if (it is NoSuchMethodException) {
-                            setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
+                            ShizukuCommands.setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
                         } else {
                             throw it
                         }
@@ -207,7 +192,7 @@ object ShizukuPolicy {
                 }
 
                 Target.P -> {
-                    setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
+                    ShizukuCommands.setPackagesSuspendedAsUserSinceP(pm, packageName, suspended)
                 }
 
                 Target.N -> {
@@ -227,45 +212,7 @@ object ShizukuPolicy {
         return result.isEmpty()
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
-    private fun setPackagesSuspendedAsUserSinceQ(
-        pm: Any,
-        packageName: String,
-        suspended: Boolean,
-    ): Any =
-        HiddenApiBypass.invoke(
-            pm::class.java,
-            pm,
-            "setPackagesSuspendedAsUser",
-            arrayOf(packageName),
-            suspended,
-            null,
-            null,
-            if (suspended) suspendDialogInfo else null,
-            callerPackage,
-            Packages.myUserId,
-        )
-
-    @RequiresApi(Build.VERSION_CODES.P)
-    private fun setPackagesSuspendedAsUserSinceP(
-        pm: Any,
-        packageName: String,
-        suspended: Boolean,
-    ): Any =
-        HiddenApiBypass.invoke(
-            pm::class.java,
-            pm,
-            "setPackagesSuspendedAsUser",
-            arrayOf(packageName),
-            suspended,
-            null,
-            null,
-            null,
-            callerPackage,
-            Packages.myUserId,
-        )
-
-    private val suspendDialogInfo: Any
+    internal val suspendDialogInfo: Any
         @RequiresApi(Build.VERSION_CODES.Q)
         @SuppressLint("PrivateApi")
         get() =
@@ -299,40 +246,4 @@ object ShizukuPolicy {
             Log.e(it)
             false
         }
-
-    fun uninstallApp(packageName: String): Pair<Boolean, String?> {
-        val result =
-            execute(
-                "pm ${if (Packages.canUninstallNormally(packageName)) "uninstall" else "uninstall --user current"} $packageName",
-            )
-        return (result.first == 0) to result.second
-    }
-
-    fun reinstallApp(packageName: String): Pair<Boolean, String?> {
-        val result = execute("cmd package install-existing --user current $packageName")
-        return (result.first == 0) to result.second
-    }
-
-    fun execute(
-        command: String,
-        root: Boolean = isRoot,
-    ): Pair<Int, String?> =
-        runCatching {
-            IShizukuService.Stub
-                .asInterface(Shizuku.getBinder())
-                .newProcess(arrayOf(if (root) "su" else "sh"), null, null)
-                .run {
-                    ParcelFileDescriptor.AutoCloseOutputStream(outputStream).use {
-                        it.write(command.toByteArray())
-                    }
-                    val stdout = inputStream.text
-                    val code = waitFor()
-                    val stderr = errorStream.text
-                    destroy()
-                    code to stdout.ifBlank { stderr }
-                }
-        }.getOrElse { 1 to it.stackTraceToString() }
-
-    private val ParcelFileDescriptor.text
-        get() = ParcelFileDescriptor.AutoCloseInputStream(this).bufferedReader().use { it.readText() }
 }

@@ -15,7 +15,7 @@ import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.utils.AppMetaCache
-import rgx.yuki.utils.Packages
+import rgx.yuki.utils.PackageState
 import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.SettingsDataStore
 
@@ -212,7 +212,7 @@ class HomeViewModel : ViewModel() {
         var added = 0
         for (rawName in names) {
             val packageName = rawName.trim()
-            if (packageName.isNotEmpty() && Packages.isInstalled(packageName) && !YukiData.isChecked(packageName)) {
+            if (packageName.isNotEmpty() && PackageState.isInstalled(packageName) && !YukiData.isChecked(packageName)) {
                 YukiData.addCheckedApp(packageName, tagId, saveApps = false)
                 added++
             }

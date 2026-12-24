@@ -18,6 +18,7 @@ import rgx.yuki.YukiApp
 import rgx.yuki.YukiData
 import rgx.yuki.utils.AppIconCache
 import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.AppMetaState
 import rgx.yuki.utils.FuzzySearch
 import rgx.yuki.utils.NameComparator
 import rgx.yuki.utils.NineKeySearch
@@ -175,7 +176,7 @@ class AppsViewModel(
         // broken records whose APK is gone). A user app is hidden unconditionally, a
         // system app only while the Uninstalled filter is off; installed apps stay.
         if (metadata == null) {
-            val installed = AppMetaCache.installedFrom(info)
+            val installed = AppMetaState.installedFrom(info)
             if (!installed && (!info.isSystemApp || !YukiData.filterUninstalledApps)) {
                 return false
             }

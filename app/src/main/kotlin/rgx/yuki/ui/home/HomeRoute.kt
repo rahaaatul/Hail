@@ -87,6 +87,7 @@ import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.AppActions
 import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.AppMetaStore
 import rgx.yuki.utils.Files
 import rgx.yuki.utils.Packages
 import rgx.yuki.utils.Shortcuts
@@ -128,7 +129,7 @@ fun HomeRoute(navigator: Navigator? = null) {
         val observer =
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
-                    AppMetaCache.invalidateState(YukiData.checkedList.map { it.packageName })
+                    AppMetaStore.invalidateState(YukiData.checkedList.map { it.packageName })
                     AppMetaCache.prefetchPackages(YukiData.checkedList.map { it.packageName })
                 }
             }

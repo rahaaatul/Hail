@@ -9,11 +9,9 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.getSystemService
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import rgx.yuki.YukiApp.Companion.app
-import java.io.File
 
 object Packages {
     private const val MATCH_UNINSTALLED_PACKAGES_LEGACY = 8192
-    private const val PRIVILEGED_FLAG = 8
 
     val myUserId get() =
         android.os.Process
@@ -72,45 +70,6 @@ object Packages {
 
     private fun defaultUninstalledFlags(): Int = if (Target.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else MATCH_UNINSTALLED_PACKAGES_LEGACY
 
-    fun isAppDisabled(packageName: String): Boolean = getApplicationInfoOrNull(packageName)?.enabled?.not() ?: false
-
-    fun isAppHidden(packageName: String): Boolean =
-        getApplicationInfoOrNull(packageName)?.let {
-            (ApplicationInfo::class.java.getField("privateFlags").get(it) as Int) and 1 == 1
-        } ?: false
-
-    fun isAppStopped(packageName: String): Boolean =
-        getApplicationInfoOrNull(packageName)?.run { flags and ApplicationInfo.FLAG_STOPPED == ApplicationInfo.FLAG_STOPPED }
-            ?: false
-
-    fun isAppSuspended(packageName: String): Boolean =
-        getApplicationInfoOrNull(packageName)?.let {
-            when {
-//            This method will cause NameNotFoundException with uninstalled packages
-//            Target.Q -> app.packageManager.isPackageSuspended(packageName)
-                Target.N -> it.flags and ApplicationInfo.FLAG_SUSPENDED == ApplicationInfo.FLAG_SUSPENDED
-
-                else -> false
-            }
-        } ?: false
-
-    fun isInstalled(packageName: String): Boolean {
-        val info = getApplicationInfoOrNull(packageName, 0)
-        // FLAG_INSTALLED alone is not enough: Android keeps reporting installed=true for the user
-        // even when the APK is gone (e.g. `pm uninstall -k` then a manual data wipe), so require
-        // the sourceDir file to still exist. A null sourceDir means a code-less package.
-        return info != null &&
-            info.flags and ApplicationInfo.FLAG_INSTALLED != 0 &&
-            (info.sourceDir == null || File(info.sourceDir).exists())
-    }
-
-    fun isAppUninstalled(packageName: String): Boolean = isInstalled(packageName).not()
-
-    fun isPrivilegedApp(packageName: String): Boolean =
-        getApplicationInfoOrNull(packageName)?.let {
-            (ApplicationInfo::class.java.getField("privateFlags").get(it) as Int) and PRIVILEGED_FLAG == PRIVILEGED_FLAG
-        } ?: false
-
     fun canUninstallNormally(packageName: String): Boolean {
         val info = getApplicationInfoOrNull(packageName) ?: return false
         return info.flags and ApplicationInfo.FLAG_SYSTEM == 0
@@ -147,7 +106,7 @@ object Packages {
         }.onFailure {
             Log.e(it)
         }
-        return isAppDisabled(packageName) == disabled
+        return PackageState.isAppDisabled(packageName) == disabled
     }
 
     @RequiresApi(Build.VERSION_CODES.P)
