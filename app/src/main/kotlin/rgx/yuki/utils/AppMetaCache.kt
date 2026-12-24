@@ -53,6 +53,11 @@ object AppMetaCache {
     private const val CACHE_READY_TIMEOUT_MS = 5_000L
 
     // Named so the migration versions read as a version pair rather than two bare integers.
+    private const val DB_VERSION_1 = 1
+    private const val DB_VERSION_2 = 2
+    private const val DB_VERSION_3 = 3
+    private const val DB_VERSION_4 = 4
+    private const val DB_VERSION_5 = 5
     private const val DB_VERSION_6 = 6
     private const val DB_VERSION_7 = 7
     private const val DB_VERSION_8 = 8
@@ -222,40 +227,43 @@ object AppMetaCache {
     }
 
     private val MIGRATION_1_2 =
-        object : Migration(1, 2) {
+        object : Migration(DB_VERSION_1, DB_VERSION_2) {
             override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL("ALTER TABLE app_metadata ADD COLUMN installed INTEGER NOT NULL DEFAULT 0")
             }
         }
 
     private val MIGRATION_2_3 =
-        object : Migration(2, 3) {
+        object : Migration(DB_VERSION_2, DB_VERSION_3) {
             override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL(
                     "CREATE TABLE IF NOT EXISTS actions (id TEXT NOT NULL, launchPackage TEXT NOT NULL, PRIMARY KEY(id))",
                 )
                 connection.execSQL(
-                    "CREATE TABLE IF NOT EXISTS action_dependencies (actionId TEXT NOT NULL, packageName TEXT NOT NULL, ordering INTEGER NOT NULL, PRIMARY KEY(actionId, packageName), FOREIGN KEY(actionId) REFERENCES actions(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+                    "CREATE TABLE IF NOT EXISTS action_dependencies (" +
+                        "actionId TEXT NOT NULL, packageName TEXT NOT NULL, ordering INTEGER NOT NULL, " +
+                        "PRIMARY KEY(actionId, packageName), " +
+                        "FOREIGN KEY(actionId) REFERENCES actions(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
                 )
             }
         }
 
     private val MIGRATION_3_4 =
-        object : Migration(3, 4) {
+        object : Migration(DB_VERSION_3, DB_VERSION_4) {
             override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL("DROP INDEX IF EXISTS index_action_dependencies_actionId")
             }
         }
 
     private val MIGRATION_4_5 =
-        object : Migration(4, 5) {
+        object : Migration(DB_VERSION_4, DB_VERSION_5) {
             override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL("ALTER TABLE app_metadata ADD COLUMN frozen INTEGER NOT NULL DEFAULT 0")
             }
         }
 
     private val MIGRATION_5_6 =
-        object : Migration(5, 6) {
+        object : Migration(DB_VERSION_5, DB_VERSION_6) {
             override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL(
                     "CREATE TABLE app_metadata_new (" +
