@@ -12,6 +12,9 @@ import rgx.yuki.YukiApp.Companion.app
 import java.io.File
 
 object Packages {
+    private const val MATCH_UNINSTALLED_PACKAGES_LEGACY = 8192
+    private const val PRIVILEGED_FLAG = 8
+
     val myUserId get() =
         android.os.Process
             .myUserHandle()
@@ -30,7 +33,7 @@ object Packages {
             app.packageManager.getPackageUid(packageName, PackageManager.MATCH_UNINSTALLED_PACKAGES)
         }
 
-    fun getInstalledApplications(flags: Int = if (Target.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192): List<ApplicationInfo> =
+    fun getInstalledApplications(flags: Int = defaultUninstalledFlags()): List<ApplicationInfo> =
         if (Target.T) {
             app.packageManager.getInstalledApplications(
                 PackageManager.ApplicationInfoFlags.of(flags.toLong()),
@@ -41,7 +44,7 @@ object Packages {
 
     fun getUnhiddenPackageInfoOrNull(
         packageName: String,
-        flags: Int = if (Target.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192,
+        flags: Int = defaultUninstalledFlags(),
     ) = runCatching {
         if (Target.T) {
             app.packageManager.getPackageInfo(
@@ -55,7 +58,7 @@ object Packages {
 
     fun getApplicationInfoOrNull(
         packageName: String,
-        flags: Int = if (Target.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else 8192,
+        flags: Int = defaultUninstalledFlags(),
     ) = runCatching {
         if (Target.T) {
             app.packageManager.getApplicationInfo(
@@ -66,6 +69,8 @@ object Packages {
             app.packageManager.getApplicationInfo(packageName, flags)
         }
     }.getOrNull()
+
+    private fun defaultUninstalledFlags(): Int = if (Target.N) PackageManager.MATCH_UNINSTALLED_PACKAGES else MATCH_UNINSTALLED_PACKAGES_LEGACY
 
     fun isAppDisabled(packageName: String): Boolean = getApplicationInfoOrNull(packageName)?.enabled?.not() ?: false
 
@@ -103,7 +108,7 @@ object Packages {
 
     fun isPrivilegedApp(packageName: String): Boolean =
         getApplicationInfoOrNull(packageName)?.let {
-            (ApplicationInfo::class.java.getField("privateFlags").get(it) as Int) and 8 == 8
+            (ApplicationInfo::class.java.getField("privateFlags").get(it) as Int) and PRIVILEGED_FLAG == PRIVILEGED_FLAG
         } ?: false
 
     fun canUninstallNormally(packageName: String): Boolean {

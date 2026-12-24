@@ -28,6 +28,10 @@ import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 import kotlin.coroutines.CoroutineContext
 
+private const val BYTES_PER_KIB = 1024
+private const val CACHE_MEMORY_DIVISOR = 4
+private const val PNG_COMPRESS_QUALITY = 100
+
 /**
  * @author Rikka
  * Source
@@ -41,7 +45,7 @@ object AppIconCache : CoroutineScope {
         override fun sizeOf(
             key: Triple<String, Int, Int>,
             value: Bitmap,
-        ): Int = value.byteCount / 1024
+        ): Int = value.byteCount / BYTES_PER_KIB
     }
 
     override val coroutineContext: CoroutineContext get() = Dispatchers.Main
@@ -62,8 +66,8 @@ object AppIconCache : CoroutineScope {
 
     init {
         // Initialize app icon lru cache
-        val maxMemory = Runtime.getRuntime().maxMemory() / 1024
-        val availableCacheSize = (maxMemory / 4).toInt()
+        val maxMemory = Runtime.getRuntime().maxMemory() / BYTES_PER_KIB
+        val availableCacheSize = (maxMemory / CACHE_MEMORY_DIVISOR).toInt()
         lruCache = AppIconLruCache(availableCacheSize)
 
         // Initialize load icon scheduler
@@ -153,7 +157,7 @@ object AppIconCache : CoroutineScope {
             val target = diskFile(info, userId, size)
             val temporary = File(target.path + ".tmp")
             temporary.outputStream().use { output ->
-                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, PNG_COMPRESS_QUALITY, output))
             }
             check(temporary.renameTo(target))
         }.onFailure { }
@@ -219,26 +223,20 @@ object AppIconCache : CoroutineScope {
         info: ApplicationInfo,
         userId: Int,
         size: Int,
-    ): Bitmap {
-        val cachedBitmap = get(info.packageName, userId, size)
-        if (cachedBitmap != null) {
-            return cachedBitmap
-        }
-        readDisk(info, userId, size)?.also {
-            put(info.packageName, userId, size, it)
-            return it
-        }
-        val bitmap = IconPack.loadIcon(info.packageName) ?: loadBitmap(context, info, size)
-        if (!hasApk(info)) {
-            // The APK is missing (data-only record, uninstall in progress): the loader can only
-            // return the default/fallback icon. Never cache it — a reinstall must reload the real
-            // icon instead of being served the fallback forever.
-            return bitmap
-        }
-        put(info.packageName, userId, size, bitmap)
-        writeDisk(info, userId, size, bitmap)
-        return bitmap
-    }
+    ): Bitmap =
+        get(info.packageName, userId, size)
+            ?: readDisk(info, userId, size)?.also {
+                put(info.packageName, userId, size, it)
+            }
+            ?: (IconPack.loadIcon(info.packageName) ?: loadBitmap(context, info, size)).also { bitmap ->
+                // The APK is missing (data-only record, uninstall in progress): the loader can only
+                // return the default/fallback icon. Never cache it — a reinstall must reload the real
+                // icon instead of being served the fallback forever.
+                if (hasApk(info)) {
+                    put(info.packageName, userId, size, bitmap)
+                    writeDisk(info, userId, size, bitmap)
+                }
+            }
 
     private fun hasApk(info: ApplicationInfo): Boolean {
         val dir = info.sourceDir ?: return false
@@ -258,12 +256,10 @@ object AppIconCache : CoroutineScope {
         if (shrinkNonAdaptiveIcons != YukiData.synthesizeAdaptiveIcons) {
             lruCache.evictAll()
         }
-        return try {
-            withContext(dispatcher) { getOrLoadBitmap(context, info, userId, size) }
-        } catch (e: CancellationException) {
-            null
-        } catch (e: Throwable) {
-            null
+        return withContext(dispatcher) {
+            runCatching { getOrLoadBitmap(context, info, userId, size) }
+                .onFailure { if (it is CancellationException) throw it }
+                .getOrNull()
         }
     }
 
@@ -295,15 +291,10 @@ object AppIconCache : CoroutineScope {
             }
 
             val bitmap =
-                try {
-                    withContext(dispatcher) {
-                        getOrLoadBitmap(context, info, userId, size)
-                    }
-                } catch (e: CancellationException) {
-                    // do nothing if canceled
-                    return@launch
-                } catch (e: Throwable) {
-                    null
+                withContext(dispatcher) {
+                    runCatching { getOrLoadBitmap(context, info, userId, size) }
+                        .onFailure { if (it is CancellationException) throw it }
+                        .getOrNull()
                 }
 
             if (view.tag == info.packageName) {

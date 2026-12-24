@@ -2,93 +2,14 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
-    <ID>CyclomaticComplexMethod:AppsViewModel.kt$AppsViewModel$private suspend fun filterList( appList: List&lt;ApplicationInfo&gt;, query: String?, ): List&lt;ApplicationInfo&gt;</ID>
-    <ID>CyclomaticComplexMethod:Shortcuts.kt$Shortcuts$fun addDynamicShortcutAction(action: String)</ID>
-    <ID>LongMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
-    <ID>LongMethod:ShizukuPolicy.kt$ShizukuPolicy$fun setAppSuspended( packageName: String, suspended: Boolean, ): Boolean</ID>
-    <ID>MagicNumber:AppIconCache.kt$AppIconCache$100</ID>
-    <ID>MagicNumber:AppIconCache.kt$AppIconCache$1024</ID>
-    <ID>MagicNumber:AppIconCache.kt$AppIconCache$4</ID>
-    <ID>MagicNumber:AppIconCache.kt$AppIconCache.AppIconLruCache$1024</ID>
-    <ID>MagicNumber:AppMetaCache.kt$AppMetaCache.&lt;no name provided&gt;$3</ID>
-    <ID>MagicNumber:AppMetaCache.kt$AppMetaCache.&lt;no name provided&gt;$4</ID>
-    <ID>MagicNumber:AppMetaCache.kt$AppMetaCache.&lt;no name provided&gt;$5</ID>
-    <ID>MagicNumber:AppMetaCache.kt$AppMetaCache.&lt;no name provided&gt;$6</ID>
-    <ID>MagicNumber:AppsFragment.kt$AppsFragment.&lt;no name provided&gt;$300L</ID>
-    <ID>MagicNumber:AppsViewModel.kt$AppsViewModel$1000</ID>
-    <ID>MagicNumber:AutoFreezeService.kt$AutoFreezeService$100</ID>
-    <ID>MagicNumber:AutoFreezeWorker.kt$AutoFreezeWorker$3</ID>
-    <ID>MagicNumber:Color.kt$0xFF000000</ID>
-    <ID>MagicNumber:Color.kt$0xFF001D34</ID>
-    <ID>MagicNumber:Color.kt$0xFF003355</ID>
-    <ID>MagicNumber:Color.kt$0xFF0B0E12</ID>
-    <ID>MagicNumber:Color.kt$0xFF0F1D2A</ID>
-    <ID>MagicNumber:Color.kt$0xFF101418</ID>
-    <ID>MagicNumber:Color.kt$0xFF134A74</ID>
-    <ID>MagicNumber:Color.kt$0xFF191C20</ID>
-    <ID>MagicNumber:Color.kt$0xFF1D2024</ID>
-    <ID>MagicNumber:Color.kt$0xFF241532</ID>
-    <ID>MagicNumber:Color.kt$0xFF243240</ID>
-    <ID>MagicNumber:Color.kt$0xFF272A2F</ID>
-    <ID>MagicNumber:Color.kt$0xFF2D3135</ID>
-    <ID>MagicNumber:Color.kt$0xFF32353A</ID>
-    <ID>MagicNumber:Color.kt$0xFF32628D</ID>
-    <ID>MagicNumber:Color.kt$0xFF36393E</ID>
-    <ID>MagicNumber:Color.kt$0xFF392A49</ID>
-    <ID>MagicNumber:Color.kt$0xFF3A4857</ID>
-    <ID>MagicNumber:Color.kt$0xFF410002</ID>
-    <ID>MagicNumber:Color.kt$0xFF42474E</ID>
-    <ID>MagicNumber:Color.kt$0xFF514060</ID>
-    <ID>MagicNumber:Color.kt$0xFF526070</ID>
-    <ID>MagicNumber:Color.kt$0xFF690005</ID>
-    <ID>MagicNumber:Color.kt$0xFF695779</ID>
-    <ID>MagicNumber:Color.kt$0xFF73777F</ID>
-    <ID>MagicNumber:Color.kt$0xFF8C9199</ID>
-    <ID>MagicNumber:Color.kt$0xFF93000A</ID>
-    <ID>MagicNumber:Color.kt$0xFF9DCBFC</ID>
-    <ID>MagicNumber:Color.kt$0xFFBA1A1A</ID>
-    <ID>MagicNumber:Color.kt$0xFFBAC8DA</ID>
-    <ID>MagicNumber:Color.kt$0xFFC2C7CF</ID>
-    <ID>MagicNumber:Color.kt$0xFFCFE5FF</ID>
-    <ID>MagicNumber:Color.kt$0xFFD4BEE6</ID>
-    <ID>MagicNumber:Color.kt$0xFFD6E4F7</ID>
-    <ID>MagicNumber:Color.kt$0xFFD8DAE0</ID>
-    <ID>MagicNumber:Color.kt$0xFFDEE3EB</ID>
-    <ID>MagicNumber:Color.kt$0xFFE0E2E8</ID>
-    <ID>MagicNumber:Color.kt$0xFFE6E8EE</ID>
-    <ID>MagicNumber:Color.kt$0xFFECEEF4</ID>
-    <ID>MagicNumber:Color.kt$0xFFEFF1F6</ID>
-    <ID>MagicNumber:Color.kt$0xFFF0DBFF</ID>
-    <ID>MagicNumber:Color.kt$0xFFF2F3F9</ID>
-    <ID>MagicNumber:Color.kt$0xFFF7F9FF</ID>
-    <ID>MagicNumber:Color.kt$0xFFFFB4AB</ID>
-    <ID>MagicNumber:Color.kt$0xFFFFDAD6</ID>
-    <ID>MagicNumber:Color.kt$0xFFFFFFFF</ID>
-    <ID>MagicNumber:Packages.kt$Packages$8</ID>
-    <ID>MagicNumber:Packages.kt$Packages$8192</ID>
-    <ID>MagicNumber:LaunchAppHook.kt$LaunchAppHook$300</ID>
-    <ID>MagicNumber:LaunchAppHook.kt$LaunchAppHook$6</ID>
-    <ID>MagicNumber:LaunchAppHook.kt$LaunchAppHook$75</ID>
-    <ID>MagicNumber:PinyinSearch.kt$PinyinSearch$48</ID>
-    <ID>MagicNumber:PinyinSearch.kt$PinyinSearch$8</ID>
-    <ID>MaxLineLength:AppMetaCache.kt$AppMetaCache.&lt;no name provided&gt;$"CREATE TABLE IF NOT EXISTS action_dependencies (actionId TEXT NOT NULL, packageName TEXT NOT NULL, ordering INTEGER NOT NULL, PRIMARY KEY(actionId, packageName), FOREIGN KEY(actionId) REFERENCES actions(id) ON UPDATE NO ACTION ON DELETE CASCADE)"</ID>
-    <ID>ReturnCount:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
-    <ID>ReturnCount:AppIconCache.kt$AppIconCache$@SuppressLint("NewApi") suspend fun getOrLoadBitmap( context: Context, info: ApplicationInfo, userId: Int, size: Int, ): Bitmap</ID>
-    <ID>ReturnCount:AutoFreezeWorker.kt$AutoFreezeWorker$override fun doWork(): Result</ID>
-    <ID>ReturnCount:FuzzySearch.kt$FuzzySearch$fun search( raw: String?, query: String?, ): Boolean</ID>
-    <ID>ReturnCount:ShizukuPolicy.kt$ShizukuPolicy$fun setAppSuspended( packageName: String, suspended: Boolean, ): Boolean</ID>
-    <ID>ReturnCount:PinyinSearch.kt$PinyinSearch$fun searchPinyinAll( raw: String?, query: String?, ): Boolean</ID>
-    <ID>ReturnCount:PinyinSearch.kt$PinyinSearch$private fun searchAllSpell( raw: String, pinyinAll: String, ): Boolean</ID>
-    <ID>ReturnCount:PinyinSearch.kt$PinyinSearch$private fun searchCap( raw: String, pinyinCap: String, ): Boolean</ID>
-    <ID>SwallowedException:AppIconCache.kt$AppIconCache$e: CancellationException</ID>
-    <ID>SwallowedException:AppIconCache.kt$AppIconCache$e: Throwable</ID>
-    <ID>ThrowsCount:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
-    <ID>TooGenericExceptionCaught:AppIconCache.kt$AppIconCache$e: Throwable</ID>
     <ID>TooManyFunctions:AppMetaCache.kt$AppMetaCache</ID>
     <ID>TooManyFunctions:Packages.kt$Packages</ID>
     <ID>TooManyFunctions:ShellPolicy.kt$ShellPolicy</ID>
     <ID>TooManyFunctions:ShizukuPolicy.kt$ShizukuPolicy</ID>
+    <ID>CyclomaticComplexMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
+    <ID>LongMethod:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
+    <ID>ReturnCount:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
+    <ID>ThrowsCount:ApiActivity.kt$ApiActivity$private fun handleAction(action: String?): Boolean</ID>
     <ID>UseCheckOrError:ApiActivity.kt$ApiActivity$throw IllegalStateException("Tag unavailable:\n$it")</ID>
     <ID>UseRequire:ApiActivity.kt$ApiActivity$throw IllegalArgumentException("Unknown scheme:\n${uri?.scheme}")</ID>
   </CurrentIssues>
