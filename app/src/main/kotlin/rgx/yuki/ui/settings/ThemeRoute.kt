@@ -541,7 +541,7 @@ private fun SpecRow(
                                 shapes = ListItemDefaults.segmentedShapes(index = i, count = labels.size),
                                 colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                                leadingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
+                                trailingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
                                 content = { Text(label) },
                             )
                         }
@@ -609,7 +609,7 @@ private fun ContrastRow(
                             shapes = ListItemDefaults.segmentedShapes(index = i, count = labels.size),
                             colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                            leadingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
+                            trailingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
                             content = { Text(label) },
                         )
                     }

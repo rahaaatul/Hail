@@ -5,7 +5,9 @@
 
 package rgx.yuki.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,12 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -145,18 +147,22 @@ private fun FontRow(fontState: androidx.compose.runtime.MutableState<String>) {
                     sheetState = sheetState,
                 ),
         ) {
-            SingleChoiceSegmentedButtonRow {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            ) {
                 ALL_FONTS.forEachIndexed { i, font ->
-                    SegmentedButton(
+                    SegmentedListItem(
                         selected = font.id == fontState.value,
                         onClick = {
                             fontState.value = font.id
                             scope.launch { animateHide(sheetState) { showSheet.value = false } }
                         },
-                        shape = SegmentedButtonDefaults.itemShape(index = i, count = ALL_FONTS.size),
-                    ) {
-                        Text(text = font.name)
-                    }
+                        shapes = ListItemDefaults.segmentedShapes(index = i, count = ALL_FONTS.size),
+                        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                        trailingContent = { RadioButton(selected = font.id == fontState.value, onClick = null) },
+                        content = { Text(text = font.name) },
+                    )
                 }
             }
         }
