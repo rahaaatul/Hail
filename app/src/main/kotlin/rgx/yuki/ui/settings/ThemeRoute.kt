@@ -235,7 +235,7 @@ private fun PaletteListDialog(state: ThemeUiState) {
                                 rememberDynamicColorScheme(
                                     seedColor = seed,
                                     isDark = false,
-                                    style = if (themeSchemes[state.selectedScheme].name == "CMF") PaletteStyle.Cmf(seed) else themeSchemes[state.selectedScheme].style,
+                                    style = if (state.selectedScheme == themeSchemes.lastIndex) PaletteStyle.Cmf(seed) else themeSchemes[state.selectedScheme].style,
                                 )
                             SchemeColorCircle(
                                 primary = scheme.primary,
@@ -407,7 +407,7 @@ private fun PaletteSection(
     PaletteRow(
         state = state,
         selectedStyle = themeSchemes[state.selectedScheme].style,
-        isCmf = themeSchemes[state.selectedScheme].name == "CMF",
+        isCmf = state.selectedScheme == themeSchemes.lastIndex,
         listState = paletteListState,
     )
     Spacer(modifier = Modifier.height(ITEM_GAP_DP.dp))
