@@ -1,8 +1,11 @@
 package rgx.yuki.utils
 
+import androidx.room3.withWriteTransaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -18,6 +21,7 @@ import kotlinx.coroutines.withContext
  */
 object SettingsRepository {
     private const val SETTINGS_ID = 1
+    private val updateMutex = Mutex()
 
     /**
      * Reactive stream of live settings. Emits whenever any domain table or sort direction changes.
@@ -67,10 +71,14 @@ object SettingsRepository {
      * Dispatchers.IO.
      */
     suspend fun updateSettings(transform: suspend (SettingsData) -> SettingsData) {
-        withContext(Dispatchers.IO) {
-            val current = readSettings()
-            val updated = transform(current)
-            save(updated)
+        updateMutex.withLock {
+            withContext(Dispatchers.IO) {
+                AppMetaCache.database().withWriteTransaction {
+                    val current = readSettings()
+                    val updated = transform(current)
+                    save(updated)
+                }
+            }
         }
     }
 
