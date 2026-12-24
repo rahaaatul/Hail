@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import rgx.yuki.YukiApp
+import rgx.yuki.backup.SettingsBackup
+import java.io.File
 
 /**
  * Settings repository backed by Room (normalized domain tables: theme_settings, filter_settings,
@@ -46,6 +49,10 @@ object SettingsRepository {
     suspend fun readSettings(): SettingsData {
         val database = AppMetaCache.database()
         if (database.themeSettingsDao().loadThemeSettings() == null) {
+            loadLegacySettings()?.let { legacy ->
+                save(legacy)
+                return legacy
+            }
             database.themeSettingsDao().upsertThemeSettings(ThemeSettingsEntity())
         }
         if (database.filterSettingsDao().loadFilterSettings() == null) {
@@ -209,4 +216,21 @@ object SettingsRepository {
 
     private fun Map<String, Boolean>.toSortDirectionEntities(): List<SortDirectionEntity> =
         map { (field, ascending) -> SortDirectionEntity(profileId = SETTINGS_ID, field = field, ascending = ascending) }
+}
+
+private const val LEGACY_DATA_STORE_PATH = "datastore/yuki_settings.pb"
+
+/**
+ * Reads the pre-Room Proto DataStore settings file when it exists and is readable.
+ * Returns null when the file is absent or unreadable.
+ */
+private suspend fun loadLegacySettings(): SettingsData? {
+    val legacyFile = File(YukiApp.app.filesDir, LEGACY_DATA_STORE_PATH)
+    return if (legacyFile.isFile) {
+        runCatching {
+            legacyFile.inputStream().use { SettingsBackup.parseFrom(it) }.toSettingsData()
+        }.getOrNull()
+    } else {
+        null
+    }
 }
