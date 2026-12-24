@@ -125,35 +125,47 @@ private fun FontRow(fontState: androidx.compose.runtime.MutableState<String>) {
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
+    val showSheet = remember { mutableStateOf(false) }
     val selected = ALL_FONTS.firstOrNull { it.id == fontState.value } ?: ALL_FONTS.first()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(text = stringResource(R.string.font))
         Spacer(modifier = Modifier.weight(1f))
-        TextButton(onClick = { scope.launch { sheetState.show() } }) {
+        TextButton(
+            onClick = {
+                showSheet.value = true
+                scope.launch { sheetState.show() }
+            },
+        ) {
             Text(text = selected.name)
         }
     }
-    BottomSheet(
-        onDismissRequest = { scope.launch { animateHide(sheetState) {} } },
-        title = stringResource(R.string.title_fonts),
-        options =
-            SheetOptions(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                fillMaxHeight = false,
-                sheetState = sheetState,
-            ),
-    ) {
-        SingleChoiceSegmentedButtonRow {
-            ALL_FONTS.forEachIndexed { i, font ->
-                SegmentedButton(
-                    selected = font.id == fontState.value,
-                    onClick = {
-                        fontState.value = font.id
-                        scope.launch { animateHide(sheetState) {} }
-                    },
-                    shape = SegmentedButtonDefaults.itemShape(index = i, count = ALL_FONTS.size),
-                ) {
-                    Text(text = font.name)
+    if (showSheet.value) {
+        BottomSheet(
+            onDismissRequest = {
+                showSheet.value = false
+                scope.launch { animateHide(sheetState) {} }
+            },
+            title = stringResource(R.string.title_fonts),
+            options =
+                SheetOptions(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    fillMaxHeight = false,
+                    sheetState = sheetState,
+                ),
+        ) {
+            SingleChoiceSegmentedButtonRow {
+                ALL_FONTS.forEachIndexed { i, font ->
+                    SegmentedButton(
+                        selected = font.id == fontState.value,
+                        onClick = {
+                            fontState.value = font.id
+                            showSheet.value = false
+                            scope.launch { animateHide(sheetState) {} }
+                        },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = ALL_FONTS.size),
+                    ) {
+                        Text(text = font.name)
+                    }
                 }
             }
         }

@@ -513,30 +513,42 @@ private fun SpecRow(
                     initialValue = SheetValue.Hidden,
                     enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
                 )
-            TextButton(onClick = { scope.launch { sheetState.show() } }) {
+            val showSheet = remember { mutableStateOf(false) }
+            TextButton(
+                onClick = {
+                    showSheet.value = true
+                    scope.launch { sheetState.show() }
+                },
+            ) {
                 Text(labels[safeIndex])
             }
-            BottomSheet(
-                onDismissRequest = { scope.launch { animateHide(sheetState) {} } },
-                title = stringResource(R.string.spec),
-                options =
-                    SheetOptions(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        fillMaxHeight = false,
-                        sheetState = sheetState,
-                    ),
-            ) {
-                SingleChoiceSegmentedButtonRow {
-                    labels.forEachIndexed { i, label ->
-                        SegmentedButton(
-                            selected = i == safeIndex,
-                            onClick = {
-                                onSelect(i)
-                                scope.launch { animateHide(sheetState) {} }
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
-                        ) {
-                            Text(label)
+            if (showSheet.value) {
+                BottomSheet(
+                    onDismissRequest = {
+                        showSheet.value = false
+                        scope.launch { animateHide(sheetState) {} }
+                    },
+                    title = stringResource(R.string.spec),
+                    options =
+                        SheetOptions(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            fillMaxHeight = false,
+                            sheetState = sheetState,
+                        ),
+                ) {
+                    SingleChoiceSegmentedButtonRow {
+                        labels.forEachIndexed { i, label ->
+                            SegmentedButton(
+                                selected = i == safeIndex,
+                                onClick = {
+                                    onSelect(i)
+                                    showSheet.value = false
+                                    scope.launch { animateHide(sheetState) {} }
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
+                            ) {
+                                Text(label)
+                            }
                         }
                     }
                 }
@@ -571,33 +583,45 @@ private fun ContrastRow(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
+    val showSheet = remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Contrast: ${labels[safeIndex]}")
         Spacer(modifier = Modifier.weight(1f))
-        TextButton(onClick = { scope.launch { sheetState.show() } }) {
+        TextButton(
+            onClick = {
+                showSheet.value = true
+                scope.launch { sheetState.show() }
+            },
+        ) {
             Text(labels[safeIndex])
         }
-        BottomSheet(
-            onDismissRequest = { scope.launch { animateHide(sheetState) {} } },
-            title = stringResource(R.string.contrast),
-            options =
-                SheetOptions(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    fillMaxHeight = false,
-                    sheetState = sheetState,
-                ),
-        ) {
-            SingleChoiceSegmentedButtonRow {
-                labels.forEachIndexed { i, label ->
-                    SegmentedButton(
-                        selected = i == safeIndex,
-                        onClick = {
-                            onSelect(i)
-                            scope.launch { animateHide(sheetState) {} }
-                        },
-                        shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
-                    ) {
-                        Text(label)
+        if (showSheet.value) {
+            BottomSheet(
+                onDismissRequest = {
+                    showSheet.value = false
+                    scope.launch { animateHide(sheetState) {} }
+                },
+                title = stringResource(R.string.contrast),
+                options =
+                    SheetOptions(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        fillMaxHeight = false,
+                        sheetState = sheetState,
+                    ),
+            ) {
+                SingleChoiceSegmentedButtonRow {
+                    labels.forEachIndexed { i, label ->
+                        SegmentedButton(
+                            selected = i == safeIndex,
+                            onClick = {
+                                onSelect(i)
+                                showSheet.value = false
+                                scope.launch { animateHide(sheetState) {} }
+                            },
+                            shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
+                        ) {
+                            Text(label)
+                        }
                     }
                 }
             }

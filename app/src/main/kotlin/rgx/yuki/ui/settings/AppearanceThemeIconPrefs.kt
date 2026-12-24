@@ -15,6 +15,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,31 +98,43 @@ private fun AnimationSpeedGroup(prefs: AppearancePrefs) {
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
+    val showSheet = remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { scope.launch { sheetState.show() } }) {
+        TextButton(
+            onClick = {
+                showSheet.value = true
+                scope.launch { sheetState.show() }
+            },
+        ) {
             Text(labels[safeIndex])
         }
-        BottomSheet(
-            onDismissRequest = { scope.launch { animateHide(sheetState) {} } },
-            title = stringResource(R.string.animation_speed),
-            options =
-                SheetOptions(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    fillMaxHeight = false,
-                    sheetState = sheetState,
-                ),
-        ) {
-            SingleChoiceSegmentedButtonRow {
-                labels.forEachIndexed { i, label ->
-                    SegmentedButton(
-                        selected = i == safeIndex,
-                        onClick = {
-                            prefs.animationSpeed.value = i
-                            scope.launch { animateHide(sheetState) {} }
-                        },
-                        shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
-                    ) {
-                        Text(label)
+        if (showSheet.value) {
+            BottomSheet(
+                onDismissRequest = {
+                    showSheet.value = false
+                    scope.launch { animateHide(sheetState) {} }
+                },
+                title = stringResource(R.string.animation_speed),
+                options =
+                    SheetOptions(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        fillMaxHeight = false,
+                        sheetState = sheetState,
+                    ),
+            ) {
+                SingleChoiceSegmentedButtonRow {
+                    labels.forEachIndexed { i, label ->
+                        SegmentedButton(
+                            selected = i == safeIndex,
+                            onClick = {
+                                prefs.animationSpeed.value = i
+                                showSheet.value = false
+                                scope.launch { animateHide(sheetState) {} }
+                            },
+                            shape = SegmentedButtonDefaults.itemShape(index = i, count = labels.size),
+                        ) {
+                            Text(label)
+                        }
                     }
                 }
             }

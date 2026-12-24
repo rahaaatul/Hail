@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -74,7 +75,7 @@ fun BottomSheet(
         ) ||
             LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (isSideSheet) {
-        SideSheet(onDismissRequest = onDismissRequest, title = title, content = content)
+        SideSheet(onDismissRequest = onDismissRequest, title = title, sheetState = options.sheetState, content = content)
     } else {
         BottomSheetImpl(onDismissRequest = onDismissRequest, options = options, content = content)
     }
@@ -92,7 +93,14 @@ private fun BottomSheetImpl(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
-    if (options.sheetState == null) {
+    val isControlled = options.sheetState != null
+    // Only keep the dialog window in composition while the sheet is visible
+    // or animating. An always-composed ModalBottomSheet leaves a transparent
+    // scrim/dialog window on screen even when hidden, which blocks touches.
+    if (isControlled && state.currentValue == SheetValue.Hidden && state.targetValue == SheetValue.Hidden) {
+        return
+    }
+    if (!isControlled) {
         LaunchedEffect(Unit) { runCatching { state.show() }.onFailure { } }
     }
     ModalBottomSheet(
@@ -117,13 +125,30 @@ private fun BottomSheetImpl(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun rememberSideSheetVisible(sheetState: SheetState?): Boolean {
+    var visible by remember { mutableStateOf(sheetState == null) }
+    LaunchedEffect(sheetState) {
+        if (sheetState != null) {
+            snapshotFlow { sheetState.targetValue }.collect { target ->
+                visible = target != SheetValue.Hidden
+            }
+        } else {
+            visible = true
+        }
+    }
+    return visible
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 private fun SideSheet(
     onDismissRequest: () -> Unit,
     title: String? = null,
+    sheetState: SheetState? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
+    val visible = rememberSideSheetVisible(sheetState)
+    if (!visible) return
     val layoutDirection = LocalLayoutDirection.current
     val isRtl = layoutDirection == LayoutDirection.Rtl
     val slideOffset by animateFloatAsState(
@@ -131,14 +156,18 @@ private fun SideSheet(
         animationSpec = tween(durationMillis = 300),
         label = "slideOffset",
     )
+    val dismiss: () -> Unit = {
+        visible = false
+        onDismissRequest()
+    }
     Dialog(
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = dismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, scrimAlpha = 0f, windowShape = RoundedCornerShape(16.dp)),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Scrim(
                 contentDescription = "Dismiss",
-                onClick = onDismissRequest,
+                onClick = dismiss,
                 color = MaterialTheme.colorScheme.scrim,
                 alpha = { 0.32f },
             )
@@ -146,35 +175,53 @@ private fun SideSheet(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = if (isRtl) Alignment.CenterStart else Alignment.CenterEnd,
             ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(16.dp),
-                    shadowElevation = 1.dp,
-                    tonalElevation = 0.dp,
-                    modifier =
-                        Modifier
-                            .fillMaxHeight()
-                            .widthIn(min = 256.dp, max = 400.dp)
-                            .padding(16.dp)
-                            .graphicsLayer {
-                                translationX = if (isRtl) -slideOffset * size.width else slideOffset * size.width
-                            },
-                ) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxHeight()
-                                .padding(horizontal = 24.dp)
-                                .padding(top = 16.dp),
-                    ) {
-                        if (title != null) {
-                            SideSheetHeader(title = title, onDismissRequest = onDismissRequest)
-                            Spacer(modifier = Modifier.height(12.dp))
-                        }
-                        content()
-                    }
-                }
+                SideSheetPanel(
+                    isRtl = isRtl,
+                    slideOffset = slideOffset,
+                    title = title,
+                    onDismissRequest = onDismissRequest,
+                    content = content,
+                )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SideSheetPanel(
+    isRtl: Boolean,
+    slideOffset: Float,
+    title: String?,
+    onDismissRequest: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 1.dp,
+        tonalElevation = 0.dp,
+        modifier =
+            Modifier
+                .fillMaxHeight()
+                .widthIn(min = 256.dp, max = 400.dp)
+                .padding(16.dp)
+                .graphicsLayer {
+                    translationX = if (isRtl) -slideOffset * size.width else slideOffset * size.width
+                },
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxHeight()
+                    .padding(horizontal = 24.dp)
+                    .padding(top = 16.dp),
+        ) {
+            if (title != null) {
+                SideSheetHeader(title = title, onDismissRequest = onDismissRequest)
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+            content()
         }
     }
 }
