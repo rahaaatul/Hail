@@ -31,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import rgx.yuki.R
+import rgx.yuki.ui.RowTokens
 import rgx.yuki.ui.components.YukiBarLarge
 import rgx.yuki.ui.icons.Search
 import rgx.yuki.ui.navigation.Navigator
@@ -86,13 +87,13 @@ private fun SettingsContent(
     val cardImage = painterResource(if (darkTheme) R.drawable.yuki_dark else R.drawable.yuki_light)
     LazyColumn(
         modifier = modifier.padding(contentPadding),
-        contentPadding = PaddingValues(top = SettingsTokens.GroupGap, bottom = SettingsTokens.BottomGap),
+        contentPadding = PaddingValues(top = RowTokens.GroupGap, bottom = RowTokens.BottomGap),
     ) {
         item {
             Card(
                 modifier =
                     Modifier
-                        .padding(horizontal = SettingsTokens.RowOuterHorizontalPadding)
+                        .padding(horizontal = RowTokens.RowOuterHorizontalPadding)
                         .fillMaxWidth()
                         .aspectRatio(CARD_ASPECT_RATIO),
             ) {
@@ -105,7 +106,7 @@ private fun SettingsContent(
             }
         }
         item {
-            Spacer(modifier = Modifier.height(SettingsTokens.AfterCardGap))
+            Spacer(modifier = Modifier.height(RowTokens.AfterCardGap))
         }
         settingsRows(navigator = navigator, darkTheme = darkTheme)
     }
@@ -145,7 +146,7 @@ private fun LazyListScope.settingsRows(
         }
         if (groupIndex < settingsGroups.lastIndex) {
             item(key = "gap_${group.id}") {
-                Spacer(modifier = Modifier.height(SettingsTokens.BetweenGroupsGap))
+                Spacer(modifier = Modifier.height(RowTokens.BetweenGroupsGap))
             }
         }
     }

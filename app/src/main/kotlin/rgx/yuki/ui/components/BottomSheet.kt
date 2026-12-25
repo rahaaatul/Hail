@@ -41,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -94,22 +95,19 @@ private fun BottomSheetImpl(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
-    val isControlled = options.sheetState != null
-    var hasShown by remember { mutableStateOf(false) }
-    LaunchedEffect(state) {
-        snapshotFlow { state.targetValue }.collect { target ->
-            if (target != SheetValue.Hidden) hasShown = true
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        if (state.currentValue == SheetValue.Hidden) {
+            runCatching { state.show() }
         }
     }
-    val isFullyHidden = state.currentValue == SheetValue.Hidden && state.targetValue == SheetValue.Hidden
-    if (isControlled && hasShown && isFullyHidden) {
-        return
-    }
-    if (!isControlled) {
-        LaunchedEffect(Unit) { runCatching { state.show() }.onFailure { } }
-    }
     ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = {
+            scope.launch {
+                runCatching { state.hide() }
+                onDismissRequest()
+            }
+        },
         sheetState = state,
         containerColor = options.containerColor,
         contentWindowInsets = {

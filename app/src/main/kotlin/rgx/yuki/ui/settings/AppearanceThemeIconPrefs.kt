@@ -2,7 +2,6 @@ package rgx.yuki.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -14,28 +13,28 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import rgx.yuki.R
+import rgx.yuki.ui.RowTokens
 import rgx.yuki.ui.components.BottomSheet
 import rgx.yuki.ui.components.SheetOptions
 import rgx.yuki.ui.components.animateHide
-import rgx.yuki.ui.icons.Apps
 import rgx.yuki.ui.icons.DarkMode
 import rgx.yuki.ui.icons.DashboardCustomize
 import rgx.yuki.ui.icons.FilterBAndW
+import rgx.yuki.ui.icons.HighDensity
 import rgx.yuki.ui.icons.Layers
-import rgx.yuki.ui.icons.Palette
+import rgx.yuki.ui.icons.PlayingCards
+import rgx.yuki.ui.icons.Speed
 import rgx.yuki.ui.icons.TextFields
 import rgx.yuki.ui.navigation.FontsKey
 import rgx.yuki.ui.navigation.Navigator
@@ -75,74 +74,88 @@ fun androidx.compose.foundation.lazy.LazyListScope.appearanceThemePreferences(
         )
     }
     item(key = R.string.animation_speed, contentType = "SettingsRow") {
-        SettingsRow(
-            row =
-                SettingsRowModel(
-                    id = "animation_speed",
-                    title = R.string.animation_speed,
-                    icon = TextFields,
-                    iconColor = SettingsTileColor.PURPLE,
-                ),
-            darkTheme = darkTheme,
-            shapeState = SettingsShapeState.END,
-            trailing = { AnimationSpeedGroup(prefs = prefs) },
-        )
+        AnimationSpeedRow(prefs = prefs, darkTheme = darkTheme)
     }
 }
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun AnimationSpeedGroup(prefs: AppearancePrefs) {
+private fun AnimationSpeedSheet(
+    prefs: AppearancePrefs,
+    sheetState: androidx.compose.material3.SheetState,
+    showSheet: androidx.compose.runtime.MutableState<Boolean>,
+) {
     val labels = listOf("None", "Slow", "Normal", "Fast")
     val safeIndex = prefs.animationSpeed.value.coerceIn(0, labels.lastIndex)
-    val scope = rememberCoroutineScope()
+    BottomSheet(
+        onDismissRequest = { showSheet.value = false },
+        title = stringResource(R.string.animation_speed),
+        options =
+            SheetOptions(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                fillMaxHeight = false,
+                sheetState = sheetState,
+            ),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        ) {
+            labels.forEachIndexed { i, label ->
+                SegmentedListItem(
+                    selected = i == safeIndex,
+                    onClick = {
+                        prefs.animationSpeed.value = i
+                    },
+                    shapes = segmentedStaticShapes(index = i, count = labels.size),
+                    colors =
+                        ListItemDefaults.segmentedColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            selectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                            selectedTrailingContentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                    contentPadding = ListItemDefaults.ContentPadding,
+                    trailingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
+                    content = { Text(label) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun AnimationSpeedRow(
+    prefs: AppearancePrefs,
+    darkTheme: Boolean,
+) {
+    val labels = listOf("None", "Slow", "Normal", "Fast")
+    val safeIndex = prefs.animationSpeed.value.coerceIn(0, labels.lastIndex)
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
     val showSheet = remember { mutableStateOf(false) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { showSheet.value = true }) {
-            Text(labels[safeIndex])
-        }
-        if (showSheet.value) {
-            BottomSheet(
-                onDismissRequest = { showSheet.value = false },
-                title = stringResource(R.string.animation_speed),
-                options =
-                    SheetOptions(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        fillMaxHeight = false,
-                        sheetState = sheetState,
-                    ),
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                ) {
-                    labels.forEachIndexed { i, label ->
-                        SegmentedListItem(
-                            selected = i == safeIndex,
-                            onClick = {
-                                prefs.animationSpeed.value = i
-                                scope.launch { animateHide(sheetState) { showSheet.value = false } }
-                            },
-                            shapes = segmentedStaticShapes(index = i, count = labels.size),
-                            colors =
-                                ListItemDefaults.segmentedColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    selectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    selectedContentColor = MaterialTheme.colorScheme.onSurface,
-                                    selectedTrailingContentColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                            contentPadding = ListItemDefaults.ContentPadding,
-                            trailingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
-                            content = { Text(label) },
-                        )
-                    }
-                }
-            }
-        }
+    SettingsRow(
+        row =
+            SettingsRowModel(
+                id = "animation_speed",
+                title = R.string.animation_speed,
+                icon = Speed,
+                iconColor = SettingsTileColor.PURPLE,
+            ),
+        darkTheme = darkTheme,
+        shapeState = SettingsShapeState.END,
+        onClick = { showSheet.value = true },
+        trailing = { Text(labels[safeIndex]) },
+    )
+    if (showSheet.value) {
+        AnimationSpeedSheet(
+            prefs = prefs,
+            sheetState = sheetState,
+            showSheet = showSheet,
+        )
     }
 }
 
@@ -153,7 +166,7 @@ fun androidx.compose.foundation.lazy.LazyListScope.appearanceIconPreferences(
     showIconPackDialog: MutableState<Boolean>,
 ) {
     item(key = "gap_icon", contentType = "Spacer") {
-        Spacer(modifier = Modifier.height(SettingsTokens.BetweenGroupsGap))
+        Spacer(modifier = Modifier.height(RowTokens.BetweenGroupsGap))
     }
     appearanceIconPackRow(
         prefs = prefs,
@@ -177,7 +190,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.appearanceIconPackRow
                 SettingsRowModel(
                     id = "icon_pack",
                     title = R.string.icon_pack,
-                    icon = Palette,
+                    icon = PlayingCards,
                     iconColor = SettingsTileColor.PINK,
                 ),
             darkTheme = darkTheme,
@@ -198,7 +211,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.appearanceCompactIcon
                 SettingsRowModel(
                     id = "compact_icon",
                     title = R.string.compact_icon,
-                    icon = Apps,
+                    icon = HighDensity,
                     iconColor = SettingsTileColor.TEAL,
                 ),
             darkTheme = darkTheme,

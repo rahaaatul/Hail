@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import rgx.yuki.R
+import rgx.yuki.ui.RowTokens
 import rgx.yuki.ui.backup.BackupDialog
 import rgx.yuki.ui.backup.BackupRestoreViewModel
 import rgx.yuki.ui.backup.BackupUiState
@@ -114,7 +115,7 @@ private fun DataListContent(
             onClick = onChooseArchive,
             summary = stringResource(R.string.summary_restore),
         )
-        Spacer(modifier = Modifier.height(SettingsTokens.BetweenGroupsGap))
+        Spacer(modifier = Modifier.height(RowTokens.BetweenGroupsGap))
         itemRow(
             row =
                 SettingsRowModel(id = "rebuild_cache", title = R.string.action_rebuild_cache, icon = DeleteSweep, iconColor = SettingsTileColor.RED),

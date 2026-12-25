@@ -22,13 +22,18 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -52,7 +57,10 @@ import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
+import rgx.yuki.ui.components.BottomSheet
+import rgx.yuki.ui.components.SheetOptions
 import rgx.yuki.ui.components.YukiBarLarge
+import rgx.yuki.ui.components.animateHide
 import rgx.yuki.ui.components.isCompactWidth
 import rgx.yuki.ui.icons.Adb
 import rgx.yuki.ui.icons.ArrowBack
@@ -210,17 +218,19 @@ private fun GeneralList(
                 darkTheme = darkTheme,
                 shapeState = SettingsShapeState.ALL,
                 onClick = onShowDialog,
-            )
-            Text(
-                text = summaryText,
-                modifier = Modifier.padding(start = 60.dp, top = 0.dp, bottom = 8.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                trailing = {
+                    Text(
+                        text = summaryText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
             )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GeneralWorkingModeDialog(
     showDialog: MutableState<Boolean>,
@@ -228,27 +238,34 @@ private fun GeneralWorkingModeDialog(
     workingModeState: MutableState<String>,
     onWorkingModeChange: (MutableState<String>, String) -> Boolean,
 ) {
-    AlertDialog(
+    val scope = rememberCoroutineScope()
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
+        )
+    BottomSheet(
         onDismissRequest = { showDialog.value = false },
-        title = { Text(text = stringResource(R.string.working_mode)) },
-        text = {
-            Column {
-                YukiData.WORKING_MODE_VALUES.forEachIndexed { index, value ->
-                    TextButton(
-                        onClick = {
-                            if (onWorkingModeChange(workingModeState, value)) workingModeState.value = value
-                            showDialog.value = false
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(text = entries.getOrElse(index) { value })
-                    }
+        title = stringResource(R.string.working_mode),
+        options =
+            SheetOptions(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                fillMaxHeight = false,
+                sheetState = sheetState,
+            ),
+    ) {
+        Column {
+            YukiData.WORKING_MODE_VALUES.forEachIndexed { index, value ->
+                TextButton(
+                    onClick = {
+                        if (onWorkingModeChange(workingModeState, value)) workingModeState.value = value
+                        scope.launch { animateHide(sheetState) { showDialog.value = false } }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(text = entries.getOrElse(index) { value })
                 }
             }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = { showDialog.value = false }) { Text(text = stringResource(android.R.string.cancel)) }
-        },
-    )
+        }
+    }
 }

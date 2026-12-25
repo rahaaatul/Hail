@@ -45,6 +45,7 @@ import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
+import rgx.yuki.ui.RowTokens
 import rgx.yuki.ui.components.YukiBarLarge
 import rgx.yuki.ui.components.isCompactWidth
 import rgx.yuki.ui.icons.AppShortcut
@@ -180,7 +181,7 @@ private fun AdvancedListContent(
             showTileDialog = showTileDialog,
         )
         item(key = "gap1", contentType = "Spacer") {
-            Spacer(modifier = Modifier.height(SettingsTokens.BetweenGroupsGap))
+            Spacer(modifier = Modifier.height(RowTokens.BetweenGroupsGap))
         }
         advancedShortcutPreferences(
             darkTheme = darkTheme,

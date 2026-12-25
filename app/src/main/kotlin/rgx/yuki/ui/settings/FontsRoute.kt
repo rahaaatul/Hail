@@ -40,9 +40,9 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
 import rgx.yuki.R
 import rgx.yuki.YukiSettings
+import rgx.yuki.ui.RowTokens
 import rgx.yuki.ui.components.BottomSheet
 import rgx.yuki.ui.components.SheetOptions
 import rgx.yuki.ui.components.YukiBarLarge
@@ -121,7 +121,6 @@ private fun FontsScreen(
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 private fun FontRow(fontState: androidx.compose.runtime.MutableState<String>) {
-    val scope = rememberCoroutineScope()
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
@@ -155,7 +154,6 @@ private fun FontRow(fontState: androidx.compose.runtime.MutableState<String>) {
                         selected = font.id == fontState.value,
                         onClick = {
                             fontState.value = font.id
-                            scope.launch { animateHide(sheetState) { showSheet.value = false } }
                         },
                         shapes = segmentedStaticShapes(index = i, count = ALL_FONTS.size),
                         colors =

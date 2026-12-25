@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
+import rgx.yuki.ui.RowTokens
 import rgx.yuki.ui.components.YukiBar
 import rgx.yuki.ui.components.isCompactWidth
 import rgx.yuki.ui.icons.ArrowBack
@@ -56,7 +57,6 @@ import rgx.yuki.ui.settings.SettingsRow
 import rgx.yuki.ui.settings.SettingsRowModel
 import rgx.yuki.ui.settings.SettingsShapeState
 import rgx.yuki.ui.settings.SettingsTileColor
-import rgx.yuki.ui.settings.SettingsTokens
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.Packages

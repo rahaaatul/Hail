@@ -48,13 +48,14 @@ import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
+import rgx.yuki.ui.RowTokens
 import rgx.yuki.ui.components.YukiBarLarge
 import rgx.yuki.ui.icons.Apps
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.icons.DarkMode
-import rgx.yuki.ui.icons.DashboardCustomize
 import rgx.yuki.ui.icons.FilterBAndW
 import rgx.yuki.ui.icons.Layers
+import rgx.yuki.ui.icons.PageHeader
 import rgx.yuki.ui.icons.Palette
 import rgx.yuki.ui.icons.TextFields
 import rgx.yuki.ui.navigation.Navigator
@@ -161,7 +162,7 @@ private fun AppearanceListContent(
             navigator = navigator,
         )
         item(key = "gap1", contentType = "Spacer") {
-            Spacer(modifier = Modifier.height(SettingsTokens.BetweenGroupsGap))
+            Spacer(modifier = Modifier.height(RowTokens.BetweenGroupsGap))
         }
         appearanceIconPreferences(
             prefs = prefs,
@@ -170,12 +171,12 @@ private fun AppearanceListContent(
             showIconPackDialog = showIconPackDialog,
         )
         item(key = "gap2", contentType = "Spacer") {
-            Spacer(modifier = Modifier.height(SettingsTokens.BetweenGroupsGap))
+            Spacer(modifier = Modifier.height(RowTokens.BetweenGroupsGap))
         }
         item(key = R.string.hide_section_headers, contentType = "SettingsRow") {
             SettingsRow(
                 row =
-                    SettingsRowModel(id = "hide_section_headers", title = R.string.hide_section_headers, icon = DashboardCustomize, iconColor = SettingsTileColor.PINK),
+                    SettingsRowModel(id = "hide_section_headers", title = R.string.hide_section_headers, icon = PageHeader, iconColor = SettingsTileColor.PINK),
                 darkTheme = darkTheme,
                 shapeState = SettingsShapeState.ALL,
                 onClick = { prefs.hideSectionHeaders.value = !prefs.hideSectionHeaders.value },

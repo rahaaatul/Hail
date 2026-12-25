@@ -47,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -57,6 +58,7 @@ import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
+import rgx.yuki.ui.RowTokens
 import rgx.yuki.ui.components.BottomSheet
 import rgx.yuki.ui.components.SheetOptions
 import rgx.yuki.ui.components.animateHide
@@ -122,18 +124,18 @@ private val presetColors: List<Color> =
 
 private val contrastLabels = listOf("Reduced", "Standard", "Medium", "High")
 
+private const val PALETTE_CONTRAST_REDUCED = -1.0
+private const val PALETTE_CONTRAST_STANDARD = 0.0
+private const val PALETTE_CONTRAST_MEDIUM = 0.5
+private const val PALETTE_CONTRAST_HIGH = 1.0
+
+private const val CONTRAST_IDX_REDUCED = 0
+private const val CONTRAST_IDX_MEDIUM = 2
+private const val CONTRAST_IDX_HIGH = 3
+
 @Composable
 fun ThemeRoute(navigator: rgx.yuki.ui.navigation.Navigator? = null) {
     val state = rememberThemeState()
-    val schemeListState = rememberLazyListState()
-    val paletteListState = rememberLazyListState()
-
-    LaunchedEffect(state.selectedScheme) {
-        schemeListState.animateScrollToItem(state.selectedScheme)
-    }
-    LaunchedEffect(state.paletteIndex) {
-        paletteListState.animateScrollToItem(state.paletteIndex.coerceAtLeast(0))
-    }
 
     Scaffold(
         topBar = {
@@ -154,109 +156,369 @@ fun ThemeRoute(navigator: rgx.yuki.ui.navigation.Navigator? = null) {
     ) { padding ->
         ThemeBody(
             state = state,
-            schemeListState = schemeListState,
-            paletteListState = paletteListState,
             padding = padding,
         )
     }
 
     if (state.showCustomPicker) {
-        CustomColorDialog(state = state)
+        CustomColorSheet(state = state)
     }
-    SchemeListDialog(state = state)
-    PaletteListDialog(state = state)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SchemeRow(state: ThemeUiState) {
+    val labels = themeSchemes.map { it.name }
+    val safeIndex = state.selectedScheme.coerceIn(0, labels.lastIndex)
+    val seed =
+        if (YukiSettings.themeSeedColor == 0L) Color(C1) else Color(YukiSettings.themeSeedColor.toULong())
+    val style =
+        if (safeIndex == themeSchemes.lastIndex) PaletteStyle.Cmf(seed) else themeSchemes[safeIndex].style
+    val scheme = rememberDynamicColorScheme(seedColor = seed, isDark = false, style = style)
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
+        )
+    val showSheet = remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.clickable { showSheet.value = true },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SchemeColorCircle(
+            primary = scheme.primary,
+            secondary = scheme.secondary,
+            tertiary = scheme.tertiary,
+            selected = false,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text("Scheme")
+        Spacer(modifier = Modifier.weight(1f))
+        Text(labels[safeIndex])
+    }
+    if (showSheet.value) {
+        SchemeListSheet(
+            state = state,
+            sheetState = sheetState,
+            showSheet = showSheet,
+        )
+    }
 }
 
 @Composable
-private fun SchemeListDialog(state: ThemeUiState) {
-    if (state.showSchemeList) {
-        AlertDialog(
-            onDismissRequest = { state.showSchemeList = false },
-            title = { Text("All schemes") },
-            text = {
-                androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp)) {
-                    itemsIndexed(themeSchemes) { index, scheme ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        state.selectedScheme = index
-                                        YukiSettings.themeSchemeIndex = index
-                                        state.showSchemeList = false
-                                    }.padding(ITEM_GAP_DP.dp),
-                        ) {
-                            GeometricArtCard(
-                                spec =
-                                    TileSpec(
-                                        seed = (index + 1).toLong(),
-                                        archetype = TileArchetype.entries[index % TileArchetype.entries.size],
-                                    ),
-                                title = scheme.name,
-                                selected = state.selectedScheme == index,
-                                onClick = {
-                                    state.selectedScheme = index
-                                    YukiSettings.themeSchemeIndex = index
-                                    state.showSchemeList = false
-                                },
-                                modifier = Modifier.size(SCHEME_CARD_WIDTH_DP.dp),
-                            )
-                        }
-                    }
+private fun rememberPaletteScheme(
+    state: ThemeUiState,
+    seed: Color,
+): androidx.compose.material3.ColorScheme {
+    val schemeStyle =
+        if (state.selectedScheme == themeSchemes.lastIndex) PaletteStyle.Cmf(seed) else themeSchemes[state.selectedScheme].style
+    val specVersion =
+        if (state.selectedScheme == themeSchemes.lastIndex) {
+            com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2026
+        } else {
+            when (state.specVersion) {
+                0 -> com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2021
+                1 -> com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2025
+                else -> com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2026
+            }
+        }
+    val contrastLevel =
+        when (state.contrastIndex.coerceIn(CONTRAST_IDX_REDUCED, CONTRAST_IDX_HIGH)) {
+            CONTRAST_IDX_REDUCED -> PALETTE_CONTRAST_REDUCED
+            CONTRAST_IDX_MEDIUM -> PALETTE_CONTRAST_MEDIUM
+            CONTRAST_IDX_HIGH -> PALETTE_CONTRAST_HIGH
+            else -> PALETTE_CONTRAST_STANDARD
+        }
+    return rememberDynamicColorScheme(
+        seedColor = seed,
+        isDark = false,
+        style = schemeStyle,
+        contrastLevel = contrastLevel,
+        specVersion = specVersion,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PaletteRow(state: ThemeUiState) {
+    val safeIndex = state.paletteIndex.coerceIn(0, presetColors.lastIndex)
+    val seed =
+        if (state.paletteIndex == presetColors.size) {
+            if (state.customColor == Color.Unspecified) Color.Gray else state.customColor
+        } else {
+            presetColors[safeIndex]
+        }
+    val scheme = rememberPaletteScheme(state = state, seed = seed)
+    val scope = rememberCoroutineScope()
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
+        )
+    val showSheet = remember { mutableStateOf(false) }
+    LaunchedEffect(state.reopenPaletteSheet) {
+        if (state.reopenPaletteSheet) {
+            showSheet.value = true
+            state.reopenPaletteSheet = false
+        }
+    }
+    Row(
+        modifier = Modifier.clickable { showSheet.value = true },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SchemeColorCircle(
+            primary = scheme.primary,
+            secondary = scheme.secondary,
+            tertiary = scheme.tertiary,
+            selected = false,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text("Palette")
+        Spacer(modifier = Modifier.weight(1f))
+        Text("Color ${safeIndex + 1}")
+    }
+    if (showSheet.value) {
+        PaletteListSheet(
+            state = state,
+            sheetState = sheetState,
+            showSheet = showSheet,
+            scope = scope,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SchemeListSheet(
+    state: ThemeUiState,
+    sheetState: androidx.compose.material3.SheetState,
+    showSheet: androidx.compose.runtime.MutableState<Boolean>,
+) {
+    BottomSheet(
+        onDismissRequest = { showSheet.value = false },
+        title = "All schemes",
+        options =
+            SheetOptions(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                fillMaxHeight = false,
+                sheetState = sheetState,
+            ),
+    ) {
+        androidx.compose.foundation.lazy.LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            itemsIndexed(themeSchemes) { index, scheme ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                state.selectedScheme = index
+                                YukiSettings.themeSchemeIndex = index
+                            }.padding(ITEM_GAP_DP.dp),
+                ) {
+                    GeometricArtCard(
+                        spec =
+                            TileSpec(
+                                seed = (index + 1).toLong(),
+                                archetype = TileArchetype.entries[index % TileArchetype.entries.size],
+                            ),
+                        title = scheme.name,
+                        selected = state.selectedScheme == index,
+                        onClick = {
+                            state.selectedScheme = index
+                            YukiSettings.themeSchemeIndex = index
+                        },
+                        modifier = Modifier.size(SCHEME_CARD_WIDTH_DP.dp),
+                    )
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PaletteListSheet(
+    state: ThemeUiState,
+    sheetState: androidx.compose.material3.SheetState,
+    showSheet: androidx.compose.runtime.MutableState<Boolean>,
+    scope: kotlinx.coroutines.CoroutineScope,
+) {
+    BottomSheet(
+        onDismissRequest = { showSheet.value = false },
+        title = "All colors",
+        options =
+            SheetOptions(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                fillMaxHeight = false,
+                sheetState = sheetState,
+            ),
+    ) {
+        val hide: () -> Unit = { scope.launch { animateHide(sheetState) { showSheet.value = false } } }
+        PaletteListSheetContent(
+            state = state,
+            onSelectPreset = { index ->
+                state.paletteIndex = index
+                YukiSettings.themePaletteIndex = index
+                YukiSettings.themeSeedColor = presetColors[index].value.toLong()
             },
-            confirmButton = {
-                TextButton(onClick = { state.showSchemeList = false }) { Text("Close") }
+            onSelectCustom = {
+                state.paletteIndex = presetColors.size
+                YukiSettings.themePaletteIndex = presetColors.size
+                state.showCustomPicker = true
+                hide()
             },
         )
     }
 }
 
 @Composable
-private fun PaletteListDialog(state: ThemeUiState) {
-    if (state.showPaletteList) {
-        AlertDialog(
-            onDismissRequest = { state.showPaletteList = false },
-            title = { Text("All colors") },
-            text = {
-                androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp)) {
-                    itemsIndexed(presetColors) { index, seed ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        state.paletteIndex = index
-                                        YukiSettings.themePaletteIndex = index
-                                        YukiSettings.themeSeedColor = presetColors[index].value.toLong()
-                                        state.showPaletteList = false
-                                    }.padding(ITEM_GAP_DP.dp),
-                        ) {
-                            val scheme =
-                                rememberDynamicColorScheme(
-                                    seedColor = seed,
-                                    isDark = false,
-                                    style = if (state.selectedScheme == themeSchemes.lastIndex) PaletteStyle.Cmf(seed) else themeSchemes[state.selectedScheme].style,
-                                )
-                            SchemeColorCircle(
-                                primary = scheme.primary,
-                                secondary = scheme.secondary,
-                                tertiary = scheme.tertiary,
-                                selected = state.paletteIndex == index,
-                                modifier = Modifier.size(SWATCH_DP.dp),
-                            )
-                            Spacer(modifier = Modifier.width(ITEM_GAP_DP.dp))
-                            Text("Color ${index + 1}")
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { state.showPaletteList = false }) { Text("Close") }
-            },
+private fun PaletteListSheetContent(
+    state: ThemeUiState,
+    onSelectPreset: (Int) -> Unit,
+    onSelectCustom: () -> Unit,
+) {
+    androidx.compose.foundation.lazy.LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        item {
+            PaletteCustomItem(
+                customColor = state.customColor,
+                state = state,
+                selected = state.paletteIndex == presetColors.size,
+                onSelect = onSelectCustom,
+                label = "Create your own",
+            )
+        }
+        item {
+            Spacer(modifier = Modifier.height(ITEM_GAP_DP.dp))
+        }
+        itemsIndexed(presetColors) { index, seed ->
+            PalettePresetItem(
+                index = index,
+                seed = seed,
+                state = state,
+                selected = state.paletteIndex == index,
+                onSelect = { onSelectPreset(index) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PalettePresetItem(
+    index: Int,
+    seed: Color,
+    state: ThemeUiState,
+    selected: Boolean,
+    onSelect: () -> Unit,
+) {
+    val schemeStyle =
+        if (state.selectedScheme == themeSchemes.lastIndex) PaletteStyle.Cmf(seed) else themeSchemes[state.selectedScheme].style
+    val specVersion =
+        if (state.selectedScheme == themeSchemes.lastIndex) {
+            com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2026
+        } else {
+            when (state.specVersion) {
+                0 -> com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2021
+                1 -> com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2025
+                else -> com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2026
+            }
+        }
+    val contrastLevel =
+        when (state.contrastIndex.coerceIn(CONTRAST_IDX_REDUCED, CONTRAST_IDX_HIGH)) {
+            CONTRAST_IDX_REDUCED -> PALETTE_CONTRAST_REDUCED
+            CONTRAST_IDX_MEDIUM -> PALETTE_CONTRAST_MEDIUM
+            CONTRAST_IDX_HIGH -> PALETTE_CONTRAST_HIGH
+            else -> PALETTE_CONTRAST_STANDARD
+        }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onSelect() }
+                .padding(ITEM_GAP_DP.dp),
+    ) {
+        val scheme =
+            rememberDynamicColorScheme(
+                seedColor = seed,
+                isDark = false,
+                style = schemeStyle,
+                contrastLevel = contrastLevel,
+                specVersion = specVersion,
+            )
+        SchemeColorCircle(
+            primary = scheme.primary,
+            secondary = scheme.secondary,
+            tertiary = scheme.tertiary,
+            selected = selected,
+            modifier = Modifier.size(SWATCH_DP.dp),
         )
+        Spacer(modifier = Modifier.width(ITEM_GAP_DP.dp))
+        Text("Color ${index + 1}")
+    }
+}
+
+@Composable
+private fun PaletteCustomItem(
+    customColor: Color,
+    state: ThemeUiState,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    label: String = "Custom",
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onSelect() }
+                .padding(ITEM_GAP_DP.dp),
+    ) {
+        val seed = if (customColor == Color.Unspecified) Color.Gray else customColor
+        val schemeStyle =
+            if (state.selectedScheme == themeSchemes.lastIndex) PaletteStyle.Cmf(seed) else themeSchemes[state.selectedScheme].style
+        val specVersion =
+            if (state.selectedScheme == themeSchemes.lastIndex) {
+                com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2026
+            } else {
+                when (state.specVersion) {
+                    0 -> com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2021
+                    1 -> com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2025
+                    else -> com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2026
+                }
+            }
+        val contrastLevel =
+            when (state.contrastIndex.coerceIn(CONTRAST_IDX_REDUCED, CONTRAST_IDX_HIGH)) {
+                CONTRAST_IDX_REDUCED -> PALETTE_CONTRAST_REDUCED
+                CONTRAST_IDX_MEDIUM -> PALETTE_CONTRAST_MEDIUM
+                CONTRAST_IDX_HIGH -> PALETTE_CONTRAST_HIGH
+                else -> PALETTE_CONTRAST_STANDARD
+            }
+        val scheme =
+            rememberDynamicColorScheme(
+                seedColor = seed,
+                isDark = false,
+                style = schemeStyle,
+                contrastLevel = contrastLevel,
+                specVersion = specVersion,
+            )
+        SchemeColorCircle(
+            primary = scheme.primary,
+            secondary = scheme.secondary,
+            tertiary = scheme.tertiary,
+            selected = selected,
+            modifier = Modifier.size(SWATCH_DP.dp),
+        )
+        Spacer(modifier = Modifier.width(ITEM_GAP_DP.dp))
+        Text(label)
     }
 }
 
@@ -322,13 +584,12 @@ private class ThemeUiState {
     var showCustomPicker by mutableStateOf(false)
     var showSchemeList by mutableStateOf(false)
     var showPaletteList by mutableStateOf(false)
+    var reopenPaletteSheet by mutableStateOf(false)
 }
 
 @Composable
 private fun ThemeBody(
     state: ThemeUiState,
-    schemeListState: androidx.compose.foundation.lazy.LazyListState,
-    paletteListState: androidx.compose.foundation.lazy.LazyListState,
     padding: androidx.compose.foundation.layout.PaddingValues,
 ) {
     Column(
@@ -339,25 +600,12 @@ private fun ThemeBody(
                 .padding(horizontal = H_PAD_DP.dp),
         verticalArrangement = Arrangement.spacedBy(GAP_DP.dp),
     ) {
-        ThemeSections(
-            state = state,
-            schemeListState = schemeListState,
-            paletteListState = paletteListState,
-        )
+        ThemeSections(state = state)
     }
 }
 
 @Composable
-private fun ThemeSections(
-    state: ThemeUiState,
-    schemeListState: androidx.compose.foundation.lazy.LazyListState,
-    paletteListState: androidx.compose.foundation.lazy.LazyListState,
-) {
-    SchemeCarouselWithShowAll(
-        state = state,
-        listState = schemeListState,
-    )
-    Spacer(modifier = Modifier.height(GAP_DP.dp))
+private fun ThemeSections(state: ThemeUiState) {
     ThemeModeRow(
         themeMode = state.themeMode,
         onSelect = { idx ->
@@ -372,17 +620,8 @@ private fun ThemeSections(
             app.setAppTheme(value)
         },
     )
-    PaletteSection(
-        state = state,
-        paletteListState = paletteListState,
-    )
-    DynamicRow(
-        dynamic = state.dynamic,
-        onToggle = { v ->
-            state.dynamic = v
-            YukiSettings.themeDynamic = v
-        },
-    )
+    Spacer(modifier = Modifier.height(GAP_DP.dp))
+    SchemeRow(state = state)
     SpecRow(
         isCmf = state.selectedScheme == themeSchemes.lastIndex,
         specVersion = state.specVersion,
@@ -391,6 +630,14 @@ private fun ThemeSections(
             YukiSettings.themeSpecVersion = v
         },
     )
+    DynamicRow(
+        dynamic = state.dynamic,
+        onToggle = { v ->
+            state.dynamic = v
+            YukiSettings.themeDynamic = v
+        },
+    )
+    PaletteRow(state = state)
     ContrastRow(
         contrastIndex = state.contrastIndex,
         onSelect = { v ->
@@ -398,73 +645,6 @@ private fun ThemeSections(
             YukiSettings.themeContrastLevel = v
         },
     )
-}
-
-@Composable
-private fun PaletteSection(
-    state: ThemeUiState,
-    paletteListState: androidx.compose.foundation.lazy.LazyListState,
-) {
-    if (!themeSchemes[state.selectedScheme].showPalette) return
-    Spacer(modifier = Modifier.height(ITEM_GAP_DP.dp))
-    PaletteRow(
-        state = state,
-        selectedStyle = themeSchemes[state.selectedScheme].style,
-        isCmf = state.selectedScheme == themeSchemes.lastIndex,
-        listState = paletteListState,
-    )
-    Spacer(modifier = Modifier.height(ITEM_GAP_DP.dp))
-    TextButton(onClick = { state.showPaletteList = true }) { Text("Show all") }
-}
-
-@Composable
-private fun SchemeCarousel(
-    selectedScheme: Int,
-    listState: androidx.compose.foundation.lazy.LazyListState,
-    onSelect: (Int) -> Unit,
-) {
-    LazyRow(
-        state = listState,
-        horizontalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp),
-    ) {
-        itemsIndexed(themeSchemes, key = { index, _ -> "scheme-$index" }) { index, scheme ->
-            GeometricArtCard(
-                spec =
-                    TileSpec(
-                        seed = (index + 1).toLong(),
-                        archetype = TileArchetype.entries[index % TileArchetype.entries.size],
-                    ),
-                title = scheme.name,
-                selected = selectedScheme == index,
-                onClick = { onSelect(index) },
-                modifier = Modifier.size(SCHEME_CARD_WIDTH_DP.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SchemeCarouselWithShowAll(
-    state: ThemeUiState,
-    listState: androidx.compose.foundation.lazy.LazyListState,
-) {
-    Box(modifier = Modifier.fillMaxWidth()) {
-        SchemeCarousel(
-            selectedScheme = state.selectedScheme,
-            listState = listState,
-            onSelect = { idx ->
-                state.selectedScheme = idx
-                YukiSettings.themeSchemeIndex = idx
-            },
-        )
-        TextButton(
-            onClick = { state.showSchemeList = true },
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-            modifier = Modifier.align(Alignment.TopEnd),
-        ) {
-            Text("Show all", style = MaterialTheme.typography.labelSmall)
-        }
-    }
 }
 
 @Composable
@@ -493,6 +673,52 @@ private fun ThemeModeRow(
     }
 }
 
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun SpecSheet(
+    specVersion: Int,
+    sheetState: androidx.compose.material3.SheetState,
+    showSheet: androidx.compose.runtime.MutableState<Boolean>,
+    onSelect: (Int) -> Unit,
+) {
+    val labels = listOf("2021", "2025", "2026")
+    val safeIndex = specVersion.coerceIn(0, labels.lastIndex)
+    BottomSheet(
+        onDismissRequest = { showSheet.value = false },
+        title = stringResource(R.string.spec),
+        options =
+            SheetOptions(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                fillMaxHeight = false,
+                sheetState = sheetState,
+            ),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        ) {
+            labels.forEachIndexed { i, label ->
+                SegmentedListItem(
+                    selected = i == safeIndex,
+                    onClick = {
+                        onSelect(i)
+                    },
+                    shapes = segmentedStaticShapes(index = i, count = labels.size),
+                    colors =
+                        ListItemDefaults.segmentedColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            selectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                            selectedTrailingContentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                    contentPadding = ListItemDefaults.ContentPadding,
+                    trailingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
+                    content = { Text(label) },
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SpecRow(
@@ -500,62 +726,37 @@ private fun SpecRow(
     specVersion: Int,
     onSelect: (Int) -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    if (isCmf) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.spec))
+            Spacer(modifier = Modifier.weight(1f))
+            Text("2026")
+        }
+        return
+    }
+    val labels = listOf("2021", "2025", "2026")
+    val safeIndex = specVersion.coerceIn(0, labels.lastIndex)
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
+        )
+    val showSheet = remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.clickable { showSheet.value = true },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(stringResource(R.string.spec))
         Spacer(modifier = Modifier.weight(1f))
-        if (isCmf) {
-            Text("2026")
-        } else {
-            val labels = listOf("2021", "2025", "2026")
-            val safeIndex = specVersion.coerceIn(0, labels.lastIndex)
-            val scope = rememberCoroutineScope()
-            val sheetState =
-                rememberBottomSheetState(
-                    initialValue = SheetValue.Hidden,
-                    enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
-                )
-            val showSheet = remember { mutableStateOf(false) }
-            TextButton(onClick = { showSheet.value = true }) {
-                Text(labels[safeIndex])
-            }
-            if (showSheet.value) {
-                BottomSheet(
-                    onDismissRequest = { showSheet.value = false },
-                    title = stringResource(R.string.spec),
-                    options =
-                        SheetOptions(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            fillMaxHeight = false,
-                            sheetState = sheetState,
-                        ),
-                ) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                    ) {
-                        labels.forEachIndexed { i, label ->
-                            SegmentedListItem(
-                                selected = i == safeIndex,
-                                onClick = {
-                                    onSelect(i)
-                                    scope.launch { animateHide(sheetState) { showSheet.value = false } }
-                                },
-                                shapes = segmentedStaticShapes(index = i, count = labels.size),
-                                colors =
-                                    ListItemDefaults.segmentedColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                        selectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                        selectedContentColor = MaterialTheme.colorScheme.onSurface,
-                                        selectedTrailingContentColor = MaterialTheme.colorScheme.onSurface,
-                                    ),
-                                contentPadding = ListItemDefaults.ContentPadding,
-                                trailingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
-                                content = { Text(label) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        Text(labels[safeIndex])
+    }
+    if (showSheet.value) {
+        SpecSheet(
+            specVersion = specVersion,
+            sheetState = sheetState,
+            showSheet = showSheet,
+            onSelect = onSelect,
+        )
     }
 }
 
@@ -571,6 +772,52 @@ private fun DynamicRow(
     }
 }
 
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun ContrastSheet(
+    contrastIndex: Int,
+    sheetState: androidx.compose.material3.SheetState,
+    showSheet: androidx.compose.runtime.MutableState<Boolean>,
+    onSelect: (Int) -> Unit,
+) {
+    val labels = contrastLabels
+    val safeIndex = contrastIndex.coerceIn(0, labels.lastIndex)
+    BottomSheet(
+        onDismissRequest = { showSheet.value = false },
+        title = stringResource(R.string.contrast),
+        options =
+            SheetOptions(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                fillMaxHeight = false,
+                sheetState = sheetState,
+            ),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        ) {
+            labels.forEachIndexed { i, label ->
+                SegmentedListItem(
+                    selected = i == safeIndex,
+                    onClick = {
+                        onSelect(i)
+                    },
+                    shapes = segmentedStaticShapes(index = i, count = labels.size),
+                    colors =
+                        ListItemDefaults.segmentedColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            selectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                            selectedTrailingContentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                    contentPadding = ListItemDefaults.ContentPadding,
+                    trailingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
+                    content = { Text(label) },
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ContrastRow(
@@ -579,197 +826,100 @@ private fun ContrastRow(
 ) {
     val labels = contrastLabels
     val safeIndex = contrastIndex.coerceIn(0, labels.lastIndex)
-    val scope = rememberCoroutineScope()
     val sheetState =
         rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
     val showSheet = remember { mutableStateOf(false) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("Contrast: ${labels[safeIndex]}")
+    Row(
+        modifier = Modifier.clickable { showSheet.value = true },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.contrast))
         Spacer(modifier = Modifier.weight(1f))
-        TextButton(onClick = { showSheet.value = true }) {
-            Text(labels[safeIndex])
-        }
-        if (showSheet.value) {
-            BottomSheet(
-                onDismissRequest = { showSheet.value = false },
-                title = stringResource(R.string.contrast),
-                options =
-                    SheetOptions(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        fillMaxHeight = false,
-                        sheetState = sheetState,
-                    ),
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                ) {
-                    labels.forEachIndexed { i, label ->
-                        SegmentedListItem(
-                            selected = i == safeIndex,
-                            onClick = {
-                                onSelect(i)
-                                scope.launch { animateHide(sheetState) { showSheet.value = false } }
-                            },
-                            shapes = segmentedStaticShapes(index = i, count = labels.size),
-                            colors =
-                                ListItemDefaults.segmentedColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    selectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    selectedContentColor = MaterialTheme.colorScheme.onSurface,
-                                    selectedTrailingContentColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                            contentPadding = ListItemDefaults.ContentPadding,
-                            trailingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
-                            content = { Text(label) },
-                        )
-                    }
-                }
-            }
-        }
+        Text(labels[safeIndex])
     }
-}
-
-@Composable
-private fun PaletteRow(
-    state: ThemeUiState,
-    selectedStyle: PaletteStyle,
-    isCmf: Boolean,
-    listState: androidx.compose.foundation.lazy.LazyListState,
-) {
-    LazyRow(
-        state = listState,
-        horizontalArrangement = Arrangement.spacedBy(ITEM_GAP_DP.dp),
-    ) {
-        itemsIndexed(presetColors, key = { index, _ -> "color-$index" }) { index, seed ->
-            PresetSwatch(
-                index = index,
-                seed = seed,
-                styleForSeed = { s -> if (isCmf) PaletteStyle.Cmf(s) else selectedStyle },
-                state = state,
-            )
-        }
-        item { CustomSwatch(state = state, selectedStyle = selectedStyle, isCmf = isCmf) }
-    }
-}
-
-@Composable
-private fun PresetSwatch(
-    index: Int,
-    seed: Color,
-    styleForSeed: (Color) -> PaletteStyle,
-    state: ThemeUiState,
-) {
-    val scheme =
-        rememberDynamicColorScheme(
-            seedColor = seed,
-            isDark = false,
-            style = styleForSeed(seed),
-        )
-    androidx.compose.foundation.layout.Box(
-        modifier =
-            Modifier
-                .size(SWATCH_DP.dp)
-                .clickable {
-                    state.paletteIndex = index
-                    YukiSettings.themePaletteIndex = index
-                    YukiSettings.themeSeedColor = presetColors[index].value.toLong()
-                },
-    ) {
-        SchemeColorCircle(
-            primary = scheme.primary,
-            secondary = scheme.secondary,
-            tertiary = scheme.tertiary,
-            selected = state.paletteIndex == index,
-            modifier = Modifier.size(SWATCH_DP.dp),
+    if (showSheet.value) {
+        ContrastSheet(
+            contrastIndex = contrastIndex,
+            sheetState = sheetState,
+            showSheet = showSheet,
+            onSelect = onSelect,
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CustomSwatch(
-    state: ThemeUiState,
-    selectedStyle: PaletteStyle,
-    isCmf: Boolean,
-) {
-    val seed =
-        if (state.customColor == Color.Unspecified) Color.Gray else state.customColor
-    val style = if (isCmf) PaletteStyle.Cmf(seed) else selectedStyle
-    val scheme =
-        rememberDynamicColorScheme(
-            seedColor = seed,
-            isDark = false,
-            style = style,
-        )
-    androidx.compose.foundation.layout.Box(
-        modifier =
-            Modifier
-                .size(SWATCH_DP.dp)
-                .clickable {
-                    state.paletteIndex = presetColors.size
-                    YukiSettings.themePaletteIndex = presetColors.size
-                    state.showCustomPicker = true
-                },
-    ) {
-        SchemeColorCircle(
-            primary = scheme.primary,
-            secondary = scheme.secondary,
-            tertiary = scheme.tertiary,
-            selected = state.paletteIndex == presetColors.size,
-            modifier = Modifier.size(SWATCH_DP.dp),
-        )
-    }
-}
-
-@Composable
-private fun CustomColorDialog(state: ThemeUiState) {
+private fun CustomColorSheet(state: ThemeUiState) {
     val initial = state.customColor.takeIf { it != Color.Unspecified } ?: Color.Gray
     var r by remember { mutableStateOf(initial.red) }
     var g by remember { mutableStateOf(initial.green) }
     var b by remember { mutableStateOf(initial.blue) }
     val preview = Color(r, g, b)
-    AlertDialog(
-        onDismissRequest = { state.showCustomPicker = false },
-        title = { Text("Custom color") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(48.dp)
-                            .background(preview, shape = androidx.compose.foundation.shape.CircleShape),
-                )
-                Text("Red")
-                val rSliderState = rememberSliderState(value = r, steps = 0, trackRange = 0f..1f)
-                Slider(
-                    state = rSliderState,
-                    onValueChange = { r = it },
-                )
-                Text("Green")
-                val gSliderState = rememberSliderState(value = g, steps = 0, trackRange = 0f..1f)
-                Slider(
-                    state = gSliderState,
-                    onValueChange = { g = it },
-                )
-                Text("Blue")
-                val bSliderState = rememberSliderState(value = b, steps = 0, trackRange = 0f..1f)
-                Slider(
-                    state = bSliderState,
-                    onValueChange = { b = it },
-                )
+    val scope = rememberCoroutineScope()
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
+        )
+    BottomSheet(
+        onDismissRequest = {
+            state.showCustomPicker = false
+            state.reopenPaletteSheet = true
+        },
+        title = "Custom color",
+        options =
+            SheetOptions(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                fillMaxHeight = false,
+                sheetState = sheetState,
+            ),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(48.dp)
+                        .background(preview, shape = androidx.compose.foundation.shape.CircleShape),
+            )
+            ColorChannelSlider(label = "Red", value = r) { r = it }
+            ColorChannelSlider(label = "Green", value = g) { g = it }
+            ColorChannelSlider(label = "Blue", value = b) { b = it }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = {
+                    state.showCustomPicker = false
+                    state.reopenPaletteSheet = true
+                }) { Text("Cancel") }
+                TextButton(onClick = {
+                    state.customColor = preview
+                    YukiSettings.themeSeedColor = preview.value.toLong()
+                    scope.launch {
+                        animateHide(sheetState) {
+                            state.showCustomPicker = false
+                            state.reopenPaletteSheet = true
+                        }
+                    }
+                }) { Text("OK") }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                state.customColor = preview
-                YukiSettings.themeSeedColor = preview.value.toLong()
-                state.showCustomPicker = false
-            }) { Text("OK") }
-        },
-        dismissButton = {
-            TextButton(onClick = { state.showCustomPicker = false }) { Text("Cancel") }
+        }
+    }
+}
+
+@Composable
+private fun ColorChannelSlider(
+    label: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+) {
+    Text(label)
+    val sliderState = rememberSliderState(value = value, steps = 0, trackRange = 0f..1f)
+    Slider(
+        state = sliderState,
+        onValueChange = {
+            sliderState.value = it
+            onValueChange(it)
         },
     )
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import rgx.yuki.ui.RowTokens
 import rgx.yuki.ui.actions.ChevronRightIcon
 
 @Composable
@@ -45,10 +46,10 @@ fun SettingsRow(
             Modifier
                 .fillMaxWidth()
                 .padding(
-                    start = SettingsTokens.RowOuterHorizontalPadding,
-                    end = SettingsTokens.RowOuterHorizontalPadding,
-                    top = SettingsTokens.RowOuterTopPadding,
-                    bottom = SettingsTokens.RowOuterBottomPadding,
+                    start = RowTokens.RowOuterHorizontalPadding,
+                    end = RowTokens.RowOuterHorizontalPadding,
+                    top = RowTokens.RowOuterTopPadding,
+                    bottom = RowTokens.RowOuterBottomPadding,
                 ).clip(shape)
                 .background(MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
@@ -64,8 +65,8 @@ fun SettingsRow(
                         },
                     ).minimumInteractiveComponentSize()
                     .padding(
-                        horizontal = SettingsTokens.RowInnerHorizontalPadding,
-                        vertical = SettingsTokens.RowInnerVerticalPadding,
+                        horizontal = RowTokens.RowInnerHorizontalPadding,
+                        vertical = RowTokens.RowInnerVerticalPadding,
                     ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -73,7 +74,7 @@ fun SettingsRow(
                 icon = row.icon,
                 color = row.iconColor.resolve(darkTheme),
             )
-            Spacer(modifier = Modifier.width(SettingsTokens.RowContentGap))
+            Spacer(modifier = Modifier.width(RowTokens.RowContentGap))
             Text(
                 modifier = Modifier.weight(1f),
                 text = stringResource(row.title),
@@ -81,12 +82,12 @@ fun SettingsRow(
                 color = LocalContentColor.current,
             )
             if (trailing != null) {
-                Spacer(modifier = Modifier.width(SettingsTokens.RowContentGap))
+                Spacer(modifier = Modifier.width(RowTokens.RowContentGap))
                 trailing()
             } else if (onClick != null) {
-                Spacer(modifier = Modifier.width(SettingsTokens.RowContentGap))
+                Spacer(modifier = Modifier.width(RowTokens.RowContentGap))
                 Icon(
-                    modifier = Modifier.size(SettingsTokens.RowChevronSize),
+                    modifier = Modifier.size(RowTokens.RowChevronSize),
                     imageVector = ChevronRightIcon,
                     contentDescription = null,
                 )
@@ -104,16 +105,16 @@ private fun SettingsIconTile(
     Box(
         modifier =
             modifier
-                .size(SettingsTokens.IconTileSize)
-                .clip(SettingsTokens.IconTileShape)
+                .size(RowTokens.IconTileSize)
+                .clip(RowTokens.IconTileShape)
                 .background(color),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            modifier = Modifier.size(SettingsTokens.IconTileIconSize),
+            modifier = Modifier.size(RowTokens.IconTileIconSize),
             imageVector = icon,
             contentDescription = null,
-            tint = SettingsTokens.IconTileIconTint,
+            tint = RowTokens.IconTileIconTint,
         )
     }
 }
@@ -143,7 +144,7 @@ fun settingsShapeState(
 @Composable
 fun settingsRowShape(shapeState: Int): CornerBasedShape {
     val large = MaterialTheme.shapes.large
-    val inner = CornerSize(SettingsTokens.RowInnerCornerSize)
+    val inner = CornerSize(RowTokens.RowInnerCornerSize)
     return when (shapeState) {
         SettingsShapeState.START -> {
             large.copy(bottomStart = inner, bottomEnd = inner)
