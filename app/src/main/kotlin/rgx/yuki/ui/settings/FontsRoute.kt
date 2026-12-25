@@ -7,7 +7,6 @@ package rgx.yuki.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +16,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -157,9 +157,15 @@ private fun FontRow(fontState: androidx.compose.runtime.MutableState<String>) {
                             fontState.value = font.id
                             scope.launch { animateHide(sheetState) { showSheet.value = false } }
                         },
-                        shapes = ListItemDefaults.segmentedShapes(index = i, count = ALL_FONTS.size),
-                        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                        shapes = segmentedStaticShapes(index = i, count = ALL_FONTS.size),
+                        colors =
+                            ListItemDefaults.segmentedColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                selectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                                selectedTrailingContentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                        contentPadding = ListItemDefaults.ContentPadding,
                         trailingContent = { RadioButton(selected = font.id == fontState.value, onClick = null) },
                         content = { Text(text = font.name) },
                     )

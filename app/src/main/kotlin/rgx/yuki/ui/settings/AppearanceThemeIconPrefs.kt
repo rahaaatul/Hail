@@ -2,12 +2,12 @@ package rgx.yuki.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
@@ -127,9 +127,15 @@ private fun AnimationSpeedGroup(prefs: AppearancePrefs) {
                                 prefs.animationSpeed.value = i
                                 scope.launch { animateHide(sheetState) { showSheet.value = false } }
                             },
-                            shapes = ListItemDefaults.segmentedShapes(index = i, count = labels.size),
-                            colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                            shapes = segmentedStaticShapes(index = i, count = labels.size),
+                            colors =
+                                ListItemDefaults.segmentedColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    selectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    selectedContentColor = MaterialTheme.colorScheme.onSurface,
+                                    selectedTrailingContentColor = MaterialTheme.colorScheme.onSurface,
+                                ),
+                            contentPadding = ListItemDefaults.ContentPadding,
                             trailingContent = { RadioButton(selected = i == safeIndex, onClick = null) },
                             content = { Text(label) },
                         )
@@ -252,4 +258,20 @@ private fun androidx.compose.foundation.lazy.LazyListScope.appearanceSynthesizeG
             },
         )
     }
+}
+
+@Composable
+fun segmentedStaticShapes(
+    index: Int,
+    count: Int,
+): ListItemShapes {
+    val seg = ListItemDefaults.segmentedShapes(index = index, count = count)
+    return ListItemShapes(
+        shape = seg.shape,
+        selectedShape = seg.shape,
+        pressedShape = seg.pressedShape,
+        focusedShape = seg.focusedShape,
+        hoveredShape = seg.hoveredShape,
+        draggedShape = seg.draggedShape,
+    )
 }
