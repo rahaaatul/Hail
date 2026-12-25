@@ -43,8 +43,9 @@ internal object DatabaseIntegrity {
             } catch (e: SQLiteDatabaseCorruptException) {
                 IntegrityResult.Corrupt(cause = e)
             } catch (e: SQLiteException) {
-                if (e.message?.contains("malformed", ignoreCase = true) == true ||
-                    e.message?.contains("corrupt", ignoreCase = true) == true
+                val message = e.message ?: e.toString()
+                if (message.contains("malformed", ignoreCase = true) ||
+                    message.contains("corrupt", ignoreCase = true)
                 ) {
                     IntegrityResult.Corrupt(cause = e)
                 } else {
