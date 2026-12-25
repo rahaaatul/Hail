@@ -3,6 +3,7 @@ package rgx.yuki.utils
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteException
 import androidx.room3.RoomDatabase
+import kotlinx.coroutines.runBlocking
 import rgx.yuki.YukiApp
 import java.io.File
 
@@ -26,24 +27,29 @@ internal sealed interface IntegrityResult {
  */
 internal object DatabaseIntegrity {
     fun check(db: RoomDatabase): IntegrityResult =
-        try {
-            val sqliteDb = db.openHelper.writableDatabase
-            val cursor = sqliteDb.query("PRAGMA quick_check")
-            val result = cursor.use { if (it.moveToFirst()) it.getString(0) else "error" }
-            if (result != "ok") {
-                IntegrityResult.Corrupt(cause = null)
-            } else {
-                IntegrityResult.Healthy
-            }
-        } catch (e: SQLiteDatabaseCorruptException) {
-            IntegrityResult.Corrupt(cause = e)
-        } catch (e: SQLiteException) {
-            if (e.message?.contains("malformed", ignoreCase = true) == true ||
-                e.message?.contains("corrupt", ignoreCase = true) == true
-            ) {
+        runBlocking {
+            try {
+                val result =
+                    db.useConnection(true) { conn ->
+                        conn.usePrepared("PRAGMA quick_check") { stmt ->
+                            if (stmt.step()) stmt.getText(0) else "error"
+                        }
+                    }
+                if (result != "ok") {
+                    IntegrityResult.Corrupt(cause = null)
+                } else {
+                    IntegrityResult.Healthy
+                }
+            } catch (e: SQLiteDatabaseCorruptException) {
                 IntegrityResult.Corrupt(cause = e)
-            } else {
-                throw e
+            } catch (e: SQLiteException) {
+                if (e.message?.contains("malformed", ignoreCase = true) == true ||
+                    e.message?.contains("corrupt", ignoreCase = true) == true
+                ) {
+                    IntegrityResult.Corrupt(cause = e)
+                } else {
+                    throw e
+                }
             }
         }
 

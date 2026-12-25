@@ -1,5 +1,7 @@
 package rgx.yuki.utils
 
+import rgx.yuki.YukiAppInfo
+
 /**
  * Pure, read-only validation of persisted metadata so a corrupt row can be surfaced instead of
  * silently reinterpreted.
@@ -36,7 +38,7 @@ internal object RowValidator {
 
     /** True when [frozen] is a valid index into [YukiAppInfo.State]. Pure and side-effect free. */
     internal fun validateStoredState(frozen: Int): Result {
-        if (frozen !in YukiAppInfo.State.entries) {
+        if (frozen !in YukiAppInfo.State.entries.indices) {
             return Result.InvalidValue(
                 field = "frozen",
                 reason = "stored value $frozen is not a valid YukiAppInfo.State index (0..${YukiAppInfo.State.entries.lastIndex})",

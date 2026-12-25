@@ -41,7 +41,7 @@ internal object YukiDataStore {
     private val appsPath get() = "$dir/apps.json"
     private val tagsPath get() = "$dir/tags.json"
 
-    private val scope =
+    internal val scope =
         CoroutineScope(
             SupervisorJob() +
                 Dispatchers.IO +
@@ -188,7 +188,7 @@ private fun CheckedAppEntity.toYukiAppInfo(): YukiAppInfo {
     // The raw tagIds stay on the entity; the in-memory list is empty so the bad ids cannot
     // silently narrow the app's membership. The raw string is preserved in the entity.
     if (!result.isValid) {
-        Log.e("Quarantine", "checked_apps row $packageName has invalid tagIds: $tagIds")
+        android.util.Log.e("Quarantine", "checked_apps row $packageName has invalid tagIds: $tagIds")
         return YukiAppInfo(packageName = packageName, pinned = pinned, tagIdList = mutableListOf())
     }
     return YukiAppInfo(

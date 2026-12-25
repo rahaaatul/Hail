@@ -73,8 +73,8 @@ object AppMetaCache {
     // production database enforces FK constraints without changing any schema or migration.
     private val foreignKeyCallback =
         object : RoomDatabase.Callback() {
-            override fun onOpen(db: SupportSQLiteDatabase) {
-                db.execSQL("PRAGMA foreign_keys = ON")
+            override suspend fun onOpen(db: androidx.sqlite.SQLiteConnection) {
+                db.prepare("PRAGMA foreign_keys = ON").use { it.step() }
             }
         }
 
@@ -103,44 +103,45 @@ object AppMetaCache {
 
     internal fun database(): AppMetadataDatabase {
         databaseOverride?.let { return it }
-        synchronized(databaseLock) {
-            databaseInstance?.let { return it }
-            val buildDb: () -> AppMetadataDatabase = {
-                Room
-                    .databaseBuilder(YukiApp.app, AppMetadataDatabase::class.java, "app_metadata.db")
-                    .addMigrations(
-                        MIGRATION_1_2,
-                        MIGRATION_2_3,
-                        MIGRATION_3_4,
-                        MIGRATION_4_5,
-                        MIGRATION_5_6,
-                        MIGRATION_6_7,
-                        MIGRATION_7_8,
-                        MIGRATION_8_9,
-                    ).setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
-                    .addCallback(foreignKeyCallback)
-                    .build()
-            }
-            val db = buildDb()
-            // Force open and run a lightweight integrity check so physical corruption is
-            // detected at startup rather than surfacing as a crash mid-query.
-            val integrity = DatabaseIntegrity.check(db)
-            val result =
-                if (integrity is IntegrityResult.Corrupt) {
-                    val quarantined = DatabaseIntegrity.quarantine(db, "app_metadata.db")
-                    if (quarantined != null) {
-                        _quarantinedFilePath.value = quarantined.first
-                        _quarantinedTimestamp.value = quarantined.second
-                    }
-                    _databaseQuarantined.value = true
-                    integrity.cause?.let { android.util.Log.e("AppMetaCache", "Database corrupt; quarantined", it) }
-                        ?: android.util.Log.e("AppMetaCache", "Database corrupt (quick_check failed); quarantined")
-                    buildDb()
-                } else {
-                    db
+        return synchronized(databaseLock) {
+            databaseInstance ?: run {
+                val buildDb: () -> AppMetadataDatabase = {
+                    Room
+                        .databaseBuilder(YukiApp.app, AppMetadataDatabase::class.java, "app_metadata.db")
+                        .addMigrations(
+                            MIGRATION_1_2,
+                            MIGRATION_2_3,
+                            MIGRATION_3_4,
+                            MIGRATION_4_5,
+                            MIGRATION_5_6,
+                            MIGRATION_6_7,
+                            MIGRATION_7_8,
+                            MIGRATION_8_9,
+                        ).setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
+                        .addCallback(foreignKeyCallback)
+                        .build()
                 }
-            databaseInstance = result
-            result
+                val db = buildDb()
+                // Force open and run a lightweight integrity check so physical corruption is
+                // detected at startup rather than surfacing as a crash mid-query.
+                val integrity = DatabaseIntegrity.check(db)
+                val result =
+                    if (integrity is IntegrityResult.Corrupt) {
+                        val quarantined = DatabaseIntegrity.quarantine(db, "app_metadata.db")
+                        if (quarantined != null) {
+                            _quarantinedFilePath.value = quarantined.first
+                            _quarantinedTimestamp.value = quarantined.second
+                        }
+                        _databaseQuarantined.value = true
+                        integrity.cause?.let { android.util.Log.e("AppMetaCache", "Database corrupt; quarantined", it) }
+                            ?: android.util.Log.e("AppMetaCache", "Database corrupt (quick_check failed); quarantined")
+                        buildDb()
+                    } else {
+                        db
+                    }
+                databaseInstance = result
+                result
+            }
         }
     }
 

@@ -67,8 +67,13 @@ internal object AppMetaState {
         val result = RowValidator.validateStoredState(entity.frozen)
         val corruption =
             when (result) {
-                is RowValidator.Result.InvalidValue -> EntryCorruption(entity.packageName, listOf(result))
-                RowValidator.Result.Valid -> null
+                is RowValidator.Result.InvalidValue -> {
+                    EntryCorruption(entity.packageName, listOf(RowValidator.InvalidField(result.field, result.reason)))
+                }
+
+                RowValidator.Result.Valid -> {
+                    null
+                }
             }
         val state =
             RowValidator.stateOrNull(entity.frozen)

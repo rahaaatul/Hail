@@ -1,6 +1,6 @@
 package rgx.yuki.utils
 
-import androidx.room3.RoomDatabaseKt.withWriteTransaction
+import androidx.room3.withWriteTransaction
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import rgx.yuki.YukiApp.Companion.app
@@ -22,7 +22,7 @@ internal object StateWriter {
     internal const val JSON_IMPORTED_KEY = "json_imported"
     internal const val JSON_IMPORTED = 1
 
-    private suspend fun <R> write(block: suspend androidx.room3.TransactionScope.() -> R): R = writeMutex.withLock { withWriteTransaction(db) { block() } }
+    private suspend fun <R> write(block: suspend androidx.room3.TransactionScope<R>.() -> R): R = writeMutex.withLock { db.withWriteTransaction(block) }
 
     // ── Row-level mutations (normal UI actions) ──
     suspend fun setPinned(
@@ -43,7 +43,8 @@ internal object StateWriter {
                 } else {
                     db.checkedAppDao().upsert(
                         CheckedAppEntity(packageName = packageName, pinned = false, tagIds = tagId.toString()),
-                    ) > 0
+                    )
+                    true
                 }
             result
         }
@@ -55,7 +56,11 @@ internal object StateWriter {
         tagIds: List<Int>,
     ): Boolean = write { db.checkedAppDao().updateTagIds(packageName, tagIds.joinToString(",")) > 0 }
 
-    suspend fun addTag(tag: TagEntity): Boolean = write { db.tagDao().upsert(tag) > 0 }
+    suspend fun addTag(tag: TagEntity): Boolean =
+        write {
+            db.tagDao().upsert(tag)
+            true
+        }
 
     suspend fun removeTag(id: Int): Boolean = write { db.tagDao().deleteTag(id) > 0 }
 

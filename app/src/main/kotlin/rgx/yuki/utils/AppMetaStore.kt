@@ -33,7 +33,7 @@ internal object AppMetaStore {
             }
             if (quarantined.isNotEmpty()) {
                 quarantined.forEach { corruption ->
-                    Log.e(
+                    android.util.Log.e(
                         "Quarantine",
                         "skipping app_metadata row ${corruption.packageName}: " +
                             corruption.fields.joinToString { "${it.field}=${it.reason}" },
