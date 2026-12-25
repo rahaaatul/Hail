@@ -61,7 +61,20 @@ android {
                     keyAlias = props.getProperty("keyAlias")
                     keyPassword = props.getProperty("keyPassword")
                 }
-            } else signingConfigs.getByName("debug")
+            } else {
+                val ciKeystore = System.getenv("RELEASE_KEYSTORE_PATH")
+                val ciStorePassword = project.findProperty("releaseStorePassword") as String?
+                val ciKeyAlias = project.findProperty("releaseKeyAlias") as String?
+                val ciKeyPassword = project.findProperty("releaseKeyPassword") as String?
+                if (ciKeystore != null && ciStorePassword != null && ciKeyAlias != null && ciKeyPassword != null) {
+                    signingConfigs.create("release") {
+                        storeFile = file(ciKeystore)
+                        storePassword = ciStorePassword
+                        keyAlias = ciKeyAlias
+                        keyPassword = ciKeyPassword
+                    }
+                } else signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             )
