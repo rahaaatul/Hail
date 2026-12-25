@@ -41,8 +41,8 @@ class DatabaseIntegrityTest {
         runBlocking {
             val db = mockk<RoomDatabase>()
             coEvery { db.useConnection(true, any<suspend (androidx.room3.Transactor) -> String>()) } throws
-                object : SQLiteException("x") {
-                    override fun getMessage(): String? = "database disk image is malformed"
+                object : SQLiteException(null as String?) {
+                    override fun toString(): String = "android.database.sqlite.SQLiteException: database disk image is malformed"
                 }
             assertTrue(DatabaseIntegrity.check(db) is IntegrityResult.Corrupt)
         }
