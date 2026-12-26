@@ -277,7 +277,7 @@ class MainActivity : ComponentActivity() {
                     entry<FontsKey>(metadata = ListDetailSceneStrategy.detailPane()) { FontsRoute(navigator) }
                     entry<SecurityKey>(metadata = ListDetailSceneStrategy.listPane()) { SecurityRoute(navigator) }
                     entry<PrivacyKey>(metadata = ListDetailSceneStrategy.listPane()) { PrivacyRoute(navigator) }
-                    entry<DataKey>(metadata = ListDetailSceneStrategy.listPane()) { DataRoute() }
+                    entry<DataKey>(metadata = ListDetailSceneStrategy.listPane()) { DataRoute(navigator) }
                     entry<AdvancedKey>(metadata = ListDetailSceneStrategy.listPane()) { AdvancedRoute(navigator) }
                     entry<AutomationKey>(metadata = ListDetailSceneStrategy.listPane()) { AutomationRoute(navigator) }
                     entry<DeveloperKey>(metadata = ListDetailSceneStrategy.listPane()) { DeveloperRoute(navigator) }

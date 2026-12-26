@@ -18,6 +18,7 @@ data class SettingsRowModel(
     @StringRes val title: Int,
     val icon: ImageVector,
     val iconColor: SettingsTileColor,
+    @StringRes val subtitle: Int? = null,
 )
 
 internal data class SettingsGroupModel(
