@@ -210,11 +210,13 @@
     <string name="animation_speed">Animation speed</string>
     <string name="action_reinstall">Reinstall</string>
     <string name="fuzzy_search">Fuzzy Search</string>
-    <string name="app_theme">App theme</string>
+    <string name="app_theme">Mode</string>
     <string name="theme">Theme</string>
+    <string name="scheme">Scheme</string>
+    <string name="palette">Palette</string>
     <string name="spec">Spec</string>
     <string name="contrast">Contrast</string>
-    <string name="follow_system">Follow system</string>
+    <string name="follow_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="state_enabled">Enabled</string>

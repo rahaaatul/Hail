@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemColors
@@ -34,7 +36,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -72,7 +73,6 @@ import rgx.yuki.ui.components.YukiBarLarge
 import rgx.yuki.ui.components.animateHide
 import rgx.yuki.ui.icons.Appearance
 import rgx.yuki.ui.icons.ArrowBack
-import rgx.yuki.ui.icons.BrightnessLow
 import rgx.yuki.ui.icons.DarkMode
 import rgx.yuki.ui.icons.DarkModeFilled
 import rgx.yuki.ui.icons.FilterBAndW
@@ -99,6 +99,9 @@ private val themeSchemes: List<ThemeScheme> =
         ThemeScheme("Fruit Salad", PaletteStyle.FruitSalad),
         ThemeScheme("CMF", PaletteStyle.Cmf()),
     )
+
+private const val DEFAULT_THEME_SCHEME_INDEX = 9
+private const val DEFAULT_THEME_PALETTE_INDEX = 13
 
 private const val ITEM_GAP_DP = 8
 private const val SWATCH_DP = 24
@@ -228,9 +231,6 @@ private fun ThemeScreen(
                 item(key = "spec", contentType = "SettingsRow") {
                     SpecRow(state = state, darkTheme = darkTheme)
                 }
-                item(key = "dynamic", contentType = "SettingsRow") {
-                    DynamicRow(state = state, darkTheme = darkTheme)
-                }
                 item(key = "gap", contentType = "Spacer") {
                     Spacer(modifier = Modifier.height(RowTokens.BetweenGroupsGap))
                 }
@@ -355,7 +355,7 @@ private fun SchemeRow(
         row =
             SettingsRowModel(
                 id = "scheme",
-                title = R.string.theme,
+                title = R.string.scheme,
                 icon = Appearance,
                 iconColor = SettingsTileColor.BLUE,
             ),
@@ -364,14 +364,6 @@ private fun SchemeRow(
         onClick = { showSheet.value = true },
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SchemeColorCircle(
-                    primary = scheme.primary,
-                    secondary = scheme.secondary,
-                    tertiary = scheme.tertiary,
-                    selected = false,
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(modifier = Modifier.size(RowTokens.RowContentGap))
                 Text(
                     text = labels[safeIndex],
                     style = MaterialTheme.typography.labelLarge,
@@ -431,13 +423,19 @@ private fun PaletteRow(
     state: ThemeUiState,
     darkTheme: Boolean,
 ) {
-    val safeIndex = state.paletteIndex.coerceIn(0, presetColors.lastIndex)
     val isCustom = state.paletteIndex == presetColors.size
+    val isDynamic = state.paletteIndex == presetColors.size + 1
+    val safeIndex = state.paletteIndex.coerceIn(0, presetColors.lastIndex)
     val seed =
-        if (isCustom) state.customColor.takeIf { it != Color.Unspecified } ?: Color.Gray else presetColors[safeIndex].color
+        when {
+            isCustom -> state.customColor.takeIf { it != Color.Unspecified } ?: Color.Gray
+            isDynamic -> Color(C1)
+            else -> presetColors[safeIndex].color
+        }
     val scheme = rememberPaletteScheme(state = state, seed = seed)
     val paletteName =
         when {
+            isDynamic -> "Dynamic"
             !isCustom -> presetColors[safeIndex].name
             state.customColor == Color.Unspecified -> "Create your own"
             else -> remember(seed) { nearestColorName(seed) }
@@ -455,7 +453,7 @@ private fun PaletteRow(
         row =
             SettingsRowModel(
                 id = "palette",
-                title = R.string.theme,
+                title = R.string.palette,
                 icon = Palette,
                 iconColor = SettingsTileColor.PURPLE,
             ),
@@ -464,14 +462,6 @@ private fun PaletteRow(
         onClick = { showSheet.value = true },
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SchemeColorCircle(
-                    primary = scheme.primary,
-                    secondary = scheme.secondary,
-                    tertiary = scheme.tertiary,
-                    selected = false,
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(modifier = Modifier.size(RowTokens.RowContentGap))
                 Text(
                     text = paletteName,
                     style = MaterialTheme.typography.labelLarge,
@@ -618,33 +608,46 @@ private fun PaletteListSheet(
         val hide: () -> Unit = { scope.launch { animateHide(sheetState) { showSheet.value = false } } }
         val count = presetColors.size + 1
         val customSeed = if (state.customColor == Color.Unspecified) Color.Gray else state.customColor
-        val customLabel =
-            remember(state.customColor) {
-                if (state.customColor == Color.Unspecified) "Create your own" else nearestColorName(customSeed)
-            }
-        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+        val customLabel = "Custom"
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        ) {
             PaletteItem(
                 scheme = rememberPaletteScheme(state = state, seed = customSeed),
                 label = customLabel,
-                shapes = segmentedStaticShapes(index = 0, count = count),
+                shapes = segmentedStaticShapes(index = 0, count = count + 1),
                 selected = state.paletteIndex == presetColors.size,
                 onSelect = {
                     state.paletteIndex = presetColors.size
                     YukiSettings.themePaletteIndex = presetColors.size
+                    YukiSettings.themeDynamic = false
                     state.showCustomPicker = true
                     hide()
+                },
+            )
+            PaletteItem(
+                scheme = rememberPaletteScheme(state = state, seed = Color(C1)),
+                label = "Dynamic",
+                shapes = segmentedStaticShapes(index = 1, count = count + 1),
+                selected = state.paletteIndex == presetColors.size + 1,
+                onSelect = {
+                    state.paletteIndex = presetColors.size + 1
+                    YukiSettings.themePaletteIndex = presetColors.size + 1
+                    YukiSettings.themeDynamic = true
                 },
             )
             presetColors.forEachIndexed { index, preset ->
                 PaletteItem(
                     scheme = rememberPaletteScheme(state = state, seed = preset.color),
                     label = preset.name,
-                    shapes = segmentedStaticShapes(index = index + 1, count = count),
+                    shapes = segmentedStaticShapes(index = index + 2, count = count + 1),
                     selected = state.paletteIndex == index,
                     onSelect = {
                         state.paletteIndex = index
                         YukiSettings.themePaletteIndex = index
                         YukiSettings.themeSeedColor = preset.color.value.toLong()
+                        YukiSettings.themeDynamic = false
                     },
                 )
             }
@@ -737,12 +740,12 @@ private val ThemeUiStateSaver =
     )
 
 private class ThemeUiState {
-    var selectedScheme by mutableIntStateOf(0)
+    var selectedScheme by mutableIntStateOf(DEFAULT_THEME_SCHEME_INDEX)
     var themeMode by mutableIntStateOf(1)
-    var specVersion by mutableIntStateOf(1)
+    var specVersion by mutableIntStateOf(2)
     var dynamic by mutableStateOf(true)
     var contrastIndex by mutableIntStateOf(1)
-    var paletteIndex by mutableIntStateOf(0)
+    var paletteIndex by mutableIntStateOf(DEFAULT_THEME_PALETTE_INDEX)
     var customColor by mutableStateOf(Color.Unspecified)
     var showCustomPicker by mutableStateOf(false)
     var showSchemeList by mutableStateOf(false)
@@ -809,33 +812,6 @@ private fun SpecRow(
             },
         )
     }
-}
-
-@Composable
-private fun DynamicRow(
-    state: ThemeUiState,
-    darkTheme: Boolean,
-) {
-    SettingsRow(
-        row =
-            SettingsRowModel(
-                id = "dynamic",
-                title = R.string.app_theme,
-                icon = BrightnessLow,
-                iconColor = SettingsTileColor.ORANGE,
-            ),
-        darkTheme = darkTheme,
-        shapeState = SettingsShapeState.END,
-        trailing = {
-            Switch(
-                checked = state.dynamic,
-                onCheckedChange = { v ->
-                    state.dynamic = v
-                    YukiSettings.themeDynamic = v
-                },
-            )
-        },
-    )
 }
 
 @Composable

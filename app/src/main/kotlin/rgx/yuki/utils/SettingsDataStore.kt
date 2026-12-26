@@ -14,6 +14,10 @@ import java.io.OutputStream
  * All user settings, mirrored from YukiData constants.
  * This is the in-memory representation backed by Proto DataStore.
  */
+private const val DEFAULT_THEME_SCHEME_INDEX = 9
+private const val DEFAULT_THEME_PALETTE_INDEX = 13
+private const val DEFAULT_THEME_SPEC_VERSION = 2
+
 data class SettingsData(
     val sortBy: String = YukiData.SORT_NAME,
     val sortDirections: Map<String, Boolean> = emptyMap(),
@@ -44,10 +48,10 @@ data class SettingsData(
     val skipNotifyingApp: Boolean = false,
     val dynamicShortcutAction: String = YukiData.ACTION_NONE,
     val settingsMigratedFromSp: Boolean = false,
-    val themeSchemeIndex: Int = 0,
-    val themePaletteIndex: Int = 0,
+    val themeSchemeIndex: Int = DEFAULT_THEME_SCHEME_INDEX,
+    val themePaletteIndex: Int = DEFAULT_THEME_PALETTE_INDEX,
     val themeSeedColor: Long = 0L,
-    val themeSpecVersion: Int = 1,
+    val themeSpecVersion: Int = DEFAULT_THEME_SPEC_VERSION,
     val themeDynamic: Boolean = true,
     val themeContrastLevel: Int = 1,
     val themeAnimationSpeed: Int = 2,
@@ -100,10 +104,10 @@ fun SettingsBackup.toSettingsData(): SettingsData =
         skipNotifyingApp = valueOrDefault(hasSkipNotifyingApp(), skipNotifyingApp, false),
         dynamicShortcutAction = valueOrDefault(hasDynamicShortcutAction(), dynamicShortcutAction, YukiData.ACTION_NONE),
         settingsMigratedFromSp = valueOrDefault(hasSettingsMigratedFromSp(), settingsMigratedFromSp, false),
-        themeSchemeIndex = valueOrDefault(hasThemeSchemeIndex(), themeSchemeIndex, 0),
-        themePaletteIndex = valueOrDefault(hasThemePaletteIndex(), themePaletteIndex, 0),
+        themeSchemeIndex = valueOrDefault(hasThemeSchemeIndex(), themeSchemeIndex, DEFAULT_THEME_SCHEME_INDEX),
+        themePaletteIndex = valueOrDefault(hasThemePaletteIndex(), themePaletteIndex, DEFAULT_THEME_PALETTE_INDEX),
         themeSeedColor = valueOrDefault(hasThemeSeedColor(), themeSeedColor, 0L),
-        themeSpecVersion = valueOrDefault(hasThemeSpecVersion(), themeSpecVersion, 1),
+        themeSpecVersion = valueOrDefault(hasThemeSpecVersion(), themeSpecVersion, DEFAULT_THEME_SPEC_VERSION),
         themeDynamic = valueOrDefault(hasThemeDynamic(), themeDynamic, true),
         themeContrastLevel = valueOrDefault(hasThemeContrastLevel(), themeContrastLevel, 1),
         themeAnimationSpeed = valueOrDefault(hasThemeAnimationSpeed(), themeAnimationSpeed, 2),

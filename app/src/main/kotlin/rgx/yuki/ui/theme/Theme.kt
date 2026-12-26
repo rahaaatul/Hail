@@ -2,6 +2,8 @@
 
 package rgx.yuki.ui.theme
 
+import android.app.WallpaperManager
+import android.os.Build
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -13,6 +15,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -189,6 +192,19 @@ private fun contrastLevelFor(index: Int): Double =
     }
 
 @Composable
+private fun rememberWallpaperSeedColor(): Color? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return null
+    val context = LocalContext.current
+    return remember(context) {
+        runCatching {
+            val colors = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+            val primary = colors?.primaryColor?.toArgb() ?: 0
+            if (primary == 0) null else Color(primary)
+        }.getOrNull()
+    }
+}
+
+@Composable
 fun AppTheme(
     darkTheme: Boolean = rememberAppDarkTheme(),
     // Dynamic color is available on Android 12+
@@ -205,15 +221,27 @@ fun AppTheme(
     val contrastIndex = settings.themeContrastLevel
     val animationSpeed = settings.themeAnimationSpeed
 
-    val useDynamic = dynamicColor && themeDynamic && Target.S
+    val useSystemDynamic = dynamicColor && themeDynamic && Target.S
+    val wallpaperSeed =
+        if (dynamicColor && themeDynamic && !Target.S) rememberWallpaperSeedColor() else null
     val seedColor =
         if (seedLong == 0L) Color.Unspecified else Color(seedLong.toULong())
 
     val colorScheme =
         when {
-            useDynamic -> {
+            useSystemDynamic -> {
                 val context = LocalContext.current
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
+
+            wallpaperSeed != null -> {
+                rememberDynamicColorScheme(
+                    seedColor = wallpaperSeed,
+                    isDark = darkTheme,
+                    style = PaletteStyle.TonalSpot,
+                    contrastLevel = contrastLevelFor(contrastIndex),
+                    specVersion = com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2026,
+                )
             }
 
             seedColor != Color.Unspecified -> {
