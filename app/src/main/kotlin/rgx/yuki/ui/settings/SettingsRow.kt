@@ -75,7 +75,7 @@ fun SettingsRow(
                 color = row.iconColor.resolve(darkTheme),
             )
             Spacer(modifier = Modifier.width(RowTokens.RowContentGap))
-            SettingsRowTitle(row = row)
+            SettingsRowTitle(row = row, modifier = Modifier.weight(1f))
             if (trailing != null) {
                 Spacer(modifier = Modifier.width(RowTokens.RowContentGap))
                 trailing()
@@ -92,8 +92,11 @@ fun SettingsRow(
 }
 
 @Composable
-private fun SettingsRowTitle(row: SettingsRowModel) {
-    Column(modifier = Modifier.weight(1f)) {
+private fun SettingsRowTitle(
+    row: SettingsRowModel,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
         Text(
             text = stringResource(row.title),
             style = MaterialTheme.typography.titleMedium,
