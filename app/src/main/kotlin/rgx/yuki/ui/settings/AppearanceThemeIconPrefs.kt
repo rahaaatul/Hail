@@ -148,7 +148,7 @@ private fun AnimationSpeedRow(
         darkTheme = darkTheme,
         shapeState = SettingsShapeState.END,
         onClick = { showSheet.value = true },
-        trailing = { Text(labels[safeIndex]) },
+        trailing = { Text(text = labels[safeIndex], style = MaterialTheme.typography.labelLarge) },
     )
     if (showSheet.value) {
         AnimationSpeedSheet(
@@ -196,7 +196,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.appearanceIconPackRow
             darkTheme = darkTheme,
             shapeState = SettingsShapeState.START,
             onClick = { showIconPackDialog.value = true },
-            trailing = { Text(text = iconPackNames[prefs.iconPack.value] ?: prefs.iconPack.value) },
+            trailing = {
+                Text(
+                    text = iconPackNames[prefs.iconPack.value] ?: prefs.iconPack.value,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            },
         )
     }
 }

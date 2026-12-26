@@ -194,7 +194,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.automationFreezePrefe
             shapeState = SettingsShapeState.CENTER,
             onClick = { if (enabled) showDelayDialog.value = true },
             trailing = {
-                Text(text = "%.0f".format(prefs.autoFreezeDelay.value))
+                Text(
+                    text = "%.0f".format(prefs.autoFreezeDelay.value),
+                    style = MaterialTheme.typography.labelLarge,
+                )
             },
         )
     }

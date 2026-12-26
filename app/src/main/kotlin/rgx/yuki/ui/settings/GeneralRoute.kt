@@ -221,7 +221,7 @@ private fun GeneralList(
                 trailing = {
                     Text(
                         text = summaryText,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
