@@ -79,7 +79,7 @@ fun BottomSheet(
     if (isSideSheet) {
         SideSheet(onDismissRequest = onDismissRequest, title = title, content = content)
     } else {
-        BottomSheetImpl(onDismissRequest = onDismissRequest, title = title, options = options, content = content)
+        BottomSheetImpl(onDismissRequest = onDismissRequest, options = options, content = content)
     }
 }
 
@@ -87,7 +87,6 @@ fun BottomSheet(
 @Composable
 private fun BottomSheetImpl(
     onDismissRequest: () -> Unit,
-    title: String? = null,
     options: SheetOptions,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -123,13 +122,6 @@ private fun BottomSheetImpl(
                     .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())
                     .padding(horizontal = 16.dp),
             ) {
-                if (title != null) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
-                    )
-                }
                 content()
             }
         },
