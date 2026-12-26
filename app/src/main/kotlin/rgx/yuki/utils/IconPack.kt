@@ -41,7 +41,7 @@ object IconPack {
                 ) {
                     return parser.getAttributeValue(1)
                 }
-            }
+            }.onFailure { }
             parser.next()
         }
         return null

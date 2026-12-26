@@ -15,6 +15,10 @@ import rgx.yuki.BuildConfig
 import rgx.yuki.YukiApi
 import rgx.yuki.utils.Target
 
+private const val UNFREEZE_WAIT_MILLIS = 300
+private const val UNFREEZE_POLL_ATTEMPTS = 6
+private const val UNFREEZE_POLL_INTERVAL_MILLIS = 75
+
 class LaunchAppHook : XposedModule() {
     @Throws(Throwable::class)
     override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {
@@ -83,10 +87,10 @@ class LaunchAppHook : XposedModule() {
             /* It took about 500 milliseconds from [Context.startActivity]
              * to start [rgx.yuki.ui.api.ApiActivity] and successfully unfreeze.
              * We lack communication between applications, we can only wait. */
-            Thread.sleep(300)
-            repeat(6) {
+            Thread.sleep(UNFREEZE_WAIT_MILLIS.toLong())
+            repeat(UNFREEZE_POLL_ATTEMPTS) {
                 if (!(method.invoke(packageManager, packageName) as Boolean)) return@repeat
-                Thread.sleep(75)
+                Thread.sleep(UNFREEZE_POLL_INTERVAL_MILLIS.toLong())
             }
         }
     }

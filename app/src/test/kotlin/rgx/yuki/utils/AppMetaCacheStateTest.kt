@@ -12,7 +12,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import rgx.yuki.YukiApp
 import rgx.yuki.YukiAppInfo
-import rgx.yuki.utils.AppMetaCache.withFreshState
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = YukiApp::class)
@@ -35,39 +34,39 @@ class AppMetaCacheStateTest {
 
     @Test
     fun `stateFrom returns NOT_FOUND for null info`() {
-        assertEquals(YukiAppInfo.State.NOT_FOUND, AppMetaCache.stateFrom(null))
+        assertEquals(YukiAppInfo.State.NOT_FOUND, AppMetaState.stateFrom(null))
     }
 
     @Test
     fun `stateFrom returns UNINSTALLED when FLAG_INSTALLED is clear`() {
-        assertEquals(YukiAppInfo.State.UNINSTALLED, AppMetaCache.stateFrom(info(flags = 0)))
+        assertEquals(YukiAppInfo.State.UNINSTALLED, AppMetaState.stateFrom(info(flags = 0)))
     }
 
     @Test
     fun `stateFrom returns ENABLED for an installed app`() {
-        assertEquals(YukiAppInfo.State.ENABLED, AppMetaCache.stateFrom(info(ApplicationInfo.FLAG_INSTALLED)))
+        assertEquals(YukiAppInfo.State.ENABLED, AppMetaState.stateFrom(info(ApplicationInfo.FLAG_INSTALLED)))
     }
 
     @Test
     fun `stateFrom returns STOPPED for a stopped app`() {
         val flags = ApplicationInfo.FLAG_INSTALLED or ApplicationInfo.FLAG_STOPPED
-        assertEquals(YukiAppInfo.State.STOPPED, AppMetaCache.stateFrom(info(flags)))
+        assertEquals(YukiAppInfo.State.STOPPED, AppMetaState.stateFrom(info(flags)))
     }
 
     @Test
     fun `stateFrom returns DISABLED when the app is disabled`() {
-        assertEquals(YukiAppInfo.State.DISABLED, AppMetaCache.stateFrom(info(ApplicationInfo.FLAG_INSTALLED, enabled = false)))
+        assertEquals(YukiAppInfo.State.DISABLED, AppMetaState.stateFrom(info(ApplicationInfo.FLAG_INSTALLED, enabled = false)))
     }
 
     @Test
     fun `installedFrom is false for null info`() {
-        assertEquals(false, AppMetaCache.installedFrom(null))
+        assertEquals(false, AppMetaState.installedFrom(null))
     }
 
     @Test
     fun `installedFrom reads FLAG_INSTALLED`() {
-        assertEquals(true, AppMetaCache.installedFrom(info(ApplicationInfo.FLAG_INSTALLED)))
-        assertEquals(false, AppMetaCache.installedFrom(info(0)))
+        assertEquals(true, AppMetaState.installedFrom(info(ApplicationInfo.FLAG_INSTALLED)))
+        assertEquals(false, AppMetaState.installedFrom(info(0)))
     }
 
     @Test
@@ -78,8 +77,8 @@ class AppMetaCacheStateTest {
                 enabled = true
             }
 
-        assertEquals(YukiAppInfo.State.UNINSTALLED, AppMetaCache.stateFrom(info))
-        assertEquals(false, AppMetaCache.installedFrom(info))
+        assertEquals(YukiAppInfo.State.UNINSTALLED, AppMetaState.stateFrom(info))
+        assertEquals(false, AppMetaState.installedFrom(info))
     }
 
     private fun seedEntry() =
@@ -160,8 +159,8 @@ class AppMetaCacheStateTest {
                 enabled = true
             }
 
-        assertFalse(AppMetaCache.installedFrom(info))
-        assertEquals(YukiAppInfo.State.UNINSTALLED, AppMetaCache.stateFrom(info))
+        assertFalse(AppMetaState.installedFrom(info))
+        assertEquals(YukiAppInfo.State.UNINSTALLED, AppMetaState.stateFrom(info))
     }
 
     @Test
@@ -173,7 +172,7 @@ class AppMetaCacheStateTest {
                 enabled = true
             }
 
-        assertTrue(AppMetaCache.installedFrom(info))
+        assertTrue(AppMetaState.installedFrom(info))
     }
 
     @Test

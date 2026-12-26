@@ -35,7 +35,6 @@ internal fun ActionMenuSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
-    LaunchedEffect(Unit) { sheetState.show() }
     val scope = rememberCoroutineScope()
     BottomSheet(
         onDismissRequest = { ui.menuTarget = null },

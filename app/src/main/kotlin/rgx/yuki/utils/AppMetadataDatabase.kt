@@ -11,8 +11,13 @@ import androidx.room3.RoomDatabase
         CheckedAppEntity::class,
         TagEntity::class,
         StateFlagEntity::class,
+        ThemeSettingsEntity::class,
+        FilterSettingsEntity::class,
+        AppearanceSettingsEntity::class,
+        SortProfileEntity::class,
+        SortDirectionEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = false,
 )
 abstract class AppMetadataDatabase : RoomDatabase() {
@@ -25,4 +30,12 @@ abstract class AppMetadataDatabase : RoomDatabase() {
     abstract fun tagDao(): TagDao
 
     abstract fun stateFlagDao(): StateFlagDao
+
+    abstract fun themeSettingsDao(): ThemeSettingsDao
+
+    abstract fun filterSettingsDao(): FilterSettingsDao
+
+    abstract fun appearanceSettingsDao(): AppearanceSettingsDao
+
+    abstract fun sortSettingsDao(): SortSettingsDao
 }

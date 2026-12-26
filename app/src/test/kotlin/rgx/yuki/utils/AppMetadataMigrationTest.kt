@@ -42,7 +42,7 @@ class AppMetadataMigrationTest {
         // `exportSchema = false` leaves no schema files for MigrationTestHelper.createDatabase, and
         // KSP is not applied to test sources, so the v6 database is created by hand. The version is
         // stamped into user_version so Room treats the file as a v6 database and runs the migration
-        // chain all the way to the current v8 schema.
+        // chain all the way to the current v9 schema.
         SQLiteDatabase
             .openOrCreateDatabase(file.path, null)
             .apply {
@@ -84,7 +84,7 @@ class AppMetadataMigrationTest {
         val db =
             Room
                 .databaseBuilder(context, AppMetadataDatabase::class.java, file.absolutePath)
-                .addMigrations(AppMetaCache.MIGRATION_6_7, AppMetaCache.MIGRATION_7_8)
+                .addMigrations(AppMetaCache.MIGRATION_6_7, AppMetaCache.MIGRATION_7_8, AppMetaCache.MIGRATION_8_9)
                 // Robolectric runs the test body on the main thread, so Room's main-thread guard
                 // would reject every blocking DAO call below.
                 .allowMainThreadQueries()
@@ -118,7 +118,7 @@ class AppMetadataMigrationTest {
         val db =
             Room
                 .databaseBuilder(context, AppMetadataDatabase::class.java, file.absolutePath)
-                .addMigrations(AppMetaCache.MIGRATION_7_8)
+                .addMigrations(AppMetaCache.MIGRATION_7_8, AppMetaCache.MIGRATION_8_9)
                 .allowMainThreadQueries()
                 .build()
 

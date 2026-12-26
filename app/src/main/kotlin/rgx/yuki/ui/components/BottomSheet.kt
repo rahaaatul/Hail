@@ -1,5 +1,6 @@
 package rgx.yuki.ui.components
 
+import android.content.res.Configuration
 import android.util.Log
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -8,11 +9,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -38,17 +41,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.window.core.layout.WindowSizeClass
+import kotlinx.coroutines.launch
 import rgx.yuki.ui.icons.Close
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
@@ -64,9 +71,11 @@ fun BottomSheet(
         ),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val adaptiveInfo = currentWindowAdaptiveInfoV2()
     val isSideSheet =
-        adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+        currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(
+            WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
+        ) ||
+            LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (isSideSheet) {
         SideSheet(onDismissRequest = onDismissRequest, title = title, content = content)
     } else {
@@ -86,11 +95,19 @@ private fun BottomSheetImpl(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
-    if (options.sheetState == null) {
-        LaunchedEffect(Unit) { runCatching { state.show() } }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        if (state.currentValue == SheetValue.Hidden) {
+            runCatching { state.show() }
+        }
     }
     ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = {
+            scope.launch {
+                runCatching { state.hide() }
+                onDismissRequest()
+            }
+        },
         sheetState = state,
         containerColor = options.containerColor,
         contentWindowInsets = {
@@ -101,7 +118,9 @@ private fun BottomSheetImpl(
         content = {
             val fillModifier = if (options.fillMaxHeight) Modifier.fillMaxHeight() else Modifier
             Column(
-                fillModifier.animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+                fillModifier
+                    .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())
+                    .padding(horizontal = 16.dp),
             ) {
                 content()
             }
@@ -116,23 +135,24 @@ private fun SideSheet(
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
     val layoutDirection = LocalLayoutDirection.current
     val isRtl = layoutDirection == LayoutDirection.Rtl
     val slideOffset by animateFloatAsState(
-        targetValue = if (visible) 0f else 1f,
+        targetValue = 0f,
         animationSpec = tween(durationMillis = 300),
         label = "slideOffset",
     )
+    val dismiss: () -> Unit = {
+        onDismissRequest()
+    }
     Dialog(
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = dismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, scrimAlpha = 0f, windowShape = RoundedCornerShape(16.dp)),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Scrim(
                 contentDescription = "Dismiss",
-                onClick = onDismissRequest,
+                onClick = dismiss,
                 color = MaterialTheme.colorScheme.scrim,
                 alpha = { 0.32f },
             )
@@ -140,34 +160,53 @@ private fun SideSheet(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = if (isRtl) Alignment.CenterStart else Alignment.CenterEnd,
             ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(16.dp),
-                    shadowElevation = 1.dp,
-                    tonalElevation = 0.dp,
-                    modifier =
-                        Modifier
-                            .fillMaxHeight()
-                            .widthIn(min = 256.dp, max = 400.dp)
-                            .padding(16.dp)
-                            .graphicsLayer {
-                                translationX = if (isRtl) -slideOffset * size.width else slideOffset * size.width
-                            },
-                ) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxHeight()
-                                .padding(horizontal = 24.dp)
-                                .padding(top = 16.dp),
-                    ) {
-                        if (title != null) {
-                            SideSheetHeader(title = title, onDismissRequest = onDismissRequest)
-                        }
-                        content()
-                    }
-                }
+                SideSheetPanel(
+                    isRtl = isRtl,
+                    slideOffset = slideOffset,
+                    title = title,
+                    onDismissRequest = onDismissRequest,
+                    content = content,
+                )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SideSheetPanel(
+    isRtl: Boolean,
+    slideOffset: Float,
+    title: String?,
+    onDismissRequest: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 1.dp,
+        tonalElevation = 0.dp,
+        modifier =
+            Modifier
+                .fillMaxHeight()
+                .widthIn(min = 256.dp, max = 400.dp)
+                .padding(16.dp)
+                .graphicsLayer {
+                    translationX = if (isRtl) -slideOffset * size.width else slideOffset * size.width
+                },
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxHeight()
+                    .padding(horizontal = 24.dp)
+                    .padding(top = 16.dp),
+        ) {
+            if (title != null) {
+                SideSheetHeader(title = title, onDismissRequest = onDismissRequest)
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+            content()
         }
     }
 }

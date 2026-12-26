@@ -1,6 +1,7 @@
 package rgx.yuki.ui.apps
 
 import android.app.Application
+import android.app.usage.UsageStats
 import android.app.usage.UsageStatsManager
 import android.content.pm.ApplicationInfo
 import androidx.core.content.getSystemService
@@ -17,6 +18,7 @@ import rgx.yuki.YukiApp
 import rgx.yuki.YukiData
 import rgx.yuki.utils.AppIconCache
 import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.AppMetaState
 import rgx.yuki.utils.FuzzySearch
 import rgx.yuki.utils.NameComparator
 import rgx.yuki.utils.NineKeySearch
@@ -88,7 +90,7 @@ class AppsViewModel(
      * */
     fun updateAppList(forceRefresh: Boolean = false) {
         val now = System.currentTimeMillis()
-        if (!forceRefresh && now - lastUpdateTime < 1000) return
+        if (!forceRefresh && now - lastUpdateTime < REFRESH_THROTTLE_MS) return
         lastUpdateTime = now
         if (forceRefresh) {
             appListRefreshJob?.cancel()
@@ -158,67 +160,83 @@ class AppsViewModel(
     private suspend fun filterList(
         appList: List<ApplicationInfo>,
         query: String?,
-    ): List<ApplicationInfo> {
-        return withContext(Dispatchers.Default) {
+    ): List<ApplicationInfo> =
+        withContext(Dispatchers.Default) {
             val statusFilter = currentStatusFilter()
-            return@withContext appList
-                .filter {
-                    val metadata = AppMetaCache.get(it.packageName)
-                    val isSystemApp = metadata?.isSystemApp ?: it.isSystemApp
-                    // Before metadata loads, hide apps that are not really installed (data-only or
-                    // broken records whose APK is gone). A user app is hidden unconditionally, a
-                    // system app only while the Uninstalled filter is off; installed apps stay.
-                    if (metadata == null) {
-                        val installed = AppMetaCache.installedFrom(it)
-                        if (!installed && (!isSystemApp || !YukiData.filterUninstalledApps)) {
-                            return@filter false
-                        }
-                    }
-                    val name = AppMetaCache.displayName(it.packageName)
-                    (
-                        (YukiData.filterUserApps && !isSystemApp) ||
-                            (YukiData.filterSystemApps && isSystemApp)
-                    ) &&
-                        matchesStatusFilter(metadata?.state, metadata?.enabled, isSystemApp, statusFilter) &&
-                        // Search apps
-                        (
-                            (
-                                YukiData.nineKeySearch &&
-                                    (NineKeySearch.search(query, it.packageName, name))
-                            ) ||
-                                FuzzySearch.search(it.packageName, query) ||
-                                FuzzySearch.search(name, query) ||
-                                PinyinSearch.searchPinyinAll(name, query)
-                        )
-                }.run {
-                    val ascending = YukiData.sortAscending(YukiData.sortBy)
-                    val usageStats =
-                        if (YukiData.sortBy == YukiData.SORT_LAST_USED || YukiData.sortBy == YukiData.SORT_MOST_USED) {
-                            withContext(Dispatchers.IO) { loadUsageStats() }
-                        } else {
-                            emptyMap()
-                        }
-                    val sizes =
-                        if (YukiData.sortBy == YukiData.SORT_SIZE) {
-                            withContext(Dispatchers.IO) {
-                                associate { it.packageName to (it.sourceDir?.let { dir -> File(dir).length() } ?: 0L) }
-                            }
-                        } else {
-                            emptyMap()
-                        }
-                    val comparator: Comparator<ApplicationInfo> =
-                        when (YukiData.sortBy) {
-                            YukiData.SORT_INSTALL -> compareBy { AppMetaCache.get(it.packageName)?.firstInstallTime ?: 0L }
-                            YukiData.SORT_UPDATE -> compareBy { AppMetaCache.get(it.packageName)?.lastUpdateTime ?: 0L }
-                            YukiData.SORT_SIZE -> compareBy { sizes[it.packageName] ?: 0L }
-                            YukiData.SORT_LAST_USED -> compareBy { usageStats[it.packageName]?.lastTimeUsed ?: 0L }
-                            YukiData.SORT_MOST_USED -> compareBy { usageStats[it.packageName]?.totalTimeInForeground ?: 0L }
-                            else -> Comparator { a, b -> NameComparator.compare(a, b) }
-                        }
-                    if (ascending) sortedWith(comparator) else sortedWith(comparator.reversed())
-                }
+            sortApps(appList.filter { matchesFilter(it, query, statusFilter) })
         }
+
+    private fun matchesFilter(
+        info: ApplicationInfo,
+        query: String?,
+        statusFilter: StatusFilter,
+    ): Boolean {
+        val metadata = AppMetaCache.get(info.packageName)
+        // Before metadata loads, hide apps that are not really installed (data-only or
+        // broken records whose APK is gone). A user app is hidden unconditionally, a
+        // system app only while the Uninstalled filter is off; installed apps stay.
+        if (metadata == null) {
+            val installed = AppMetaState.installedFrom(info)
+            if (!installed && (!info.isSystemApp || !YukiData.filterUninstalledApps)) {
+                return false
+            }
+        }
+        return matchesQuery(info, query, metadata, statusFilter)
     }
+
+    private fun matchesQuery(
+        info: ApplicationInfo,
+        query: String?,
+        metadata: AppMetaCache.Entry?,
+        statusFilter: StatusFilter,
+    ): Boolean {
+        val isSystemApp = metadata?.isSystemApp ?: info.isSystemApp
+        val name = AppMetaCache.displayName(info.packageName)
+        val matchesAppType =
+            (YukiData.filterUserApps && !isSystemApp) ||
+                (YukiData.filterSystemApps && isSystemApp)
+        val matchesSearch =
+            (YukiData.nineKeySearch && NineKeySearch.search(query, info.packageName, name)) ||
+                FuzzySearch.search(info.packageName, query) ||
+                FuzzySearch.search(name, query) ||
+                PinyinSearch.searchPinyinAll(name, query)
+        return matchesAppType &&
+            matchesStatusFilter(metadata?.state, metadata?.enabled, isSystemApp, statusFilter) &&
+            matchesSearch
+    }
+
+    private suspend fun sortApps(appList: List<ApplicationInfo>): List<ApplicationInfo> {
+        val ascending = YukiData.sortAscending(YukiData.sortBy)
+        val usageStats =
+            if (YukiData.sortBy == YukiData.SORT_LAST_USED || YukiData.sortBy == YukiData.SORT_MOST_USED) {
+                withContext(Dispatchers.IO) { loadUsageStats() }
+            } else {
+                emptyMap()
+            }
+        val sizes =
+            if (YukiData.sortBy == YukiData.SORT_SIZE) {
+                withContext(Dispatchers.IO) {
+                    appList.associate { it.packageName to (it.sourceDir?.let { dir -> File(dir).length() } ?: 0L) }
+                }
+            } else {
+                emptyMap()
+            }
+        val comparator = comparatorFor(usageStats, sizes)
+        return if (ascending) appList.sortedWith(comparator) else appList.sortedWith(comparator.reversed())
+    }
+
+    private fun comparatorFor(
+        usageStats: Map<String, UsageStats>,
+        sizes: Map<String, Long>,
+    ): Comparator<ApplicationInfo> =
+        when (YukiData.sortBy) {
+            YukiData.SORT_INSTALL -> compareBy { AppMetaCache.get(it.packageName)?.firstInstallTime ?: 0L }
+            YukiData.SORT_UPDATE -> compareBy { AppMetaCache.get(it.packageName)?.lastUpdateTime ?: 0L }
+            YukiData.SORT_SIZE -> compareBy { sizes[it.packageName] ?: 0L }
+            YukiData.SORT_LAST_USED -> compareBy { usageStats[it.packageName]?.lastTimeUsed ?: 0L }
+            YukiData.SORT_MOST_USED -> compareBy { usageStats[it.packageName]?.totalTimeInForeground ?: 0L }
+            else -> Comparator { a, b -> NameComparator.compare(a, b) }
+        }
 
     /**
      * The current status-filter selection, read once per list pass so every row is judged against
@@ -234,7 +252,7 @@ class AppsViewModel(
             uninstalled = YukiData.filterUninstalledApps,
         )
 
-    private fun loadUsageStats(): Map<String, android.app.usage.UsageStats> {
+    private fun loadUsageStats(): Map<String, UsageStats> {
         val usageStatsManager = YukiApp.app.getSystemService<UsageStatsManager>()!!
         return usageStatsManager
             .queryUsageStats(UsageStatsManager.INTERVAL_BEST, 0, System.currentTimeMillis())
@@ -244,5 +262,6 @@ class AppsViewModel(
     companion object {
         // Bound the wait so a slow first Room read can never block the initial list forever.
         private const val CACHE_READY_TIMEOUT_MS = 5_000L
+        private const val REFRESH_THROTTLE_MS = 1000L
     }
 }

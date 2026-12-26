@@ -55,7 +55,7 @@ class AutoFreezeService : NotificationListenerService() {
                 freezeUnpinned,
             )
         }
-        startForeground(100, notification.build())
+        startForeground(FOREGROUND_NOTIFICATION_ID, notification.build())
         return START_STICKY
     }
 
@@ -85,6 +85,8 @@ class AutoFreezeService : NotificationListenerService() {
     }
 
     companion object {
+        private const val FOREGROUND_NOTIFICATION_ID = 100
+
         @Volatile
         var instance: AutoFreezeService? = null
             private set

@@ -22,6 +22,12 @@ data object GeneralKey : NavKey
 data object AppearanceKey : NavKey
 
 @Serializable
+data object ThemeKey : NavKey
+
+@Serializable
+data object FontsKey : NavKey
+
+@Serializable
 data object SecurityKey : NavKey
 
 @Serializable

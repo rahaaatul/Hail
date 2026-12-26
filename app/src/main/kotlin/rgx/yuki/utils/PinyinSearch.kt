@@ -5,6 +5,9 @@ import java.util.Locale
 
 /** 中文拼音搜索类 */
 object PinyinSearch {
+    private const val MAX_PINYIN_CAP_LENGTH = 8
+    private const val MAX_PINYIN_ALL_LENGTH = 48
+
     /**
      * 当前语言是中文时使用首字母和全拼进行搜索，满足任一条件则显示在搜索结果中
      * @param raw 需要匹配的原始字符串
@@ -13,15 +16,21 @@ object PinyinSearch {
     fun searchPinyinAll(
         raw: String?,
         query: String?,
-    ): Boolean {
-        if (query.isNullOrEmpty()) return true
-        if (raw.isNullOrEmpty()) return false
-        return if (Locale.getDefault().language != Locale.CHINESE.language) {
-            false
-        } else {
-            searchCap(raw, query) || searchAllSpell(raw, query)
+    ): Boolean =
+        when {
+            query.isNullOrEmpty() -> {
+                true
+            }
+
+            raw.isNullOrEmpty() -> {
+                false
+            }
+
+            else -> {
+                Locale.getDefault().language == Locale.CHINESE.language &&
+                    (searchCap(raw, query) || searchAllSpell(raw, query))
+            }
         }
-    }
 
     /**
      * 根据拼音首字母进行搜索
@@ -31,13 +40,8 @@ object PinyinSearch {
         raw: String,
         pinyinCap: String,
     ): Boolean {
-        if (pinyinCap.length > 8) return false // "最强多媒体播放器".length
-        for (index in getNameStringList(raw)) {
-            if (index.contains(pinyinCap, true)) {
-                return true
-            }
-        }
-        return false
+        if (pinyinCap.length > MAX_PINYIN_CAP_LENGTH) return false // "最强多媒体播放器".length
+        return getNameStringList(raw).any { it.contains(pinyinCap, true) }
     }
 
     /**
@@ -48,13 +52,8 @@ object PinyinSearch {
         raw: String,
         pinyinAll: String,
     ): Boolean {
-        if (pinyinAll.length > 48) return false // "chuang".length * 8
-        for (index in getNameStringPinyinAll(raw)) {
-            if (index.contains(pinyinAll, true)) {
-                return true
-            }
-        }
-        return false
+        if (pinyinAll.length > MAX_PINYIN_ALL_LENGTH) return false // "chuang".length * 8
+        return getNameStringPinyinAll(raw).any { it.contains(pinyinAll, true) }
     }
 
     private fun getNameStringPinyinAll(target: String): ArrayList<String> {

@@ -12,10 +12,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import rgx.yuki.R
 import rgx.yuki.ui.backup.BackupRestoreViewModel
+import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
 
 @Composable
-fun DataRoute() {
+fun DataRoute(navigator: Navigator? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val dialogState = remember { SettingsDialogState() }
@@ -45,6 +46,7 @@ fun DataRoute() {
         DataScreen(
             viewModel = viewModel,
             dialogState = dialogState,
+            navigator = navigator,
             onCreateBackupClick = { createBackupLauncher.launch(backupFileName(context)) },
             onChooseArchive = { chooseArchiveLauncher.launch(arrayOf("application/zip")) },
         )

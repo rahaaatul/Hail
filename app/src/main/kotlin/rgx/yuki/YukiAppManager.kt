@@ -4,12 +4,15 @@ import android.content.Intent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import rgx.yuki.BuildConfig
-import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.AppMetaStore
 import rgx.yuki.utils.BatchResult
 import rgx.yuki.utils.DevicePolicy
 import rgx.yuki.utils.DhizukuPolicy
+import rgx.yuki.utils.PackageState
 import rgx.yuki.utils.Packages
+import rgx.yuki.utils.ShellOperations
 import rgx.yuki.utils.ShellPolicy
+import rgx.yuki.utils.ShizukuCommands
 import rgx.yuki.utils.ShizukuPolicy
 import rgx.yuki.utils.UI
 
@@ -27,25 +30,25 @@ object YukiAppManager {
     fun isAppFrozen(packageName: String): Boolean =
         when {
             YukiSettings.workingMode.endsWith(YukiData.STOP) -> {
-                Packages.isAppStopped(packageName)
+                PackageState.isAppStopped(packageName)
             }
 
             YukiSettings.workingMode.endsWith(YukiData.DISABLE) -> {
-                Packages.isAppDisabled(packageName)
+                PackageState.isAppDisabled(packageName)
             }
 
             YukiSettings.workingMode.endsWith(YukiData.HIDE) -> {
-                Packages.isAppHidden(packageName)
+                PackageState.isAppHidden(packageName)
             }
 
             YukiSettings.workingMode.endsWith(YukiData.SUSPEND) -> {
-                Packages.isAppSuspended(packageName)
+                PackageState.isAppSuspended(packageName)
             }
 
             else -> {
-                Packages.isAppDisabled(packageName) ||
-                    Packages.isAppHidden(packageName) ||
-                    Packages.isAppSuspended(packageName)
+                PackageState.isAppDisabled(packageName) ||
+                    PackageState.isAppHidden(packageName) ||
+                    PackageState.isAppSuspended(packageName)
             }
         }
 
@@ -68,7 +71,7 @@ object YukiAppManager {
     ): BatchResult {
         val targets = packages.filter { it != BuildConfig.APPLICATION_ID }
         val result = batchFreeze(frozen, targets, ::setAppFrozenInternal)
-        if (result.succeeded > 0) AppMetaCache.invalidateState(targets)
+        if (result.succeeded > 0) AppMetaStore.invalidateState(targets)
         return result
     }
 
@@ -77,7 +80,7 @@ object YukiAppManager {
         frozen: Boolean,
     ): Boolean =
         setAppFrozenInternal(packageName, frozen).also {
-            if (it) AppMetaCache.invalidateState(listOf(packageName))
+            if (it) AppMetaStore.invalidateState(listOf(packageName))
         }
 
     private fun setAppFrozenInternal(
@@ -96,11 +99,11 @@ object YukiAppManager {
                 // SU/Shizuku own the uninstall and surface errors; OWNER/DHIZUKU fall back to
                 // the system dialog on failure; other modes always use the system dialog.
                 workingMode.startsWith(YukiData.SU) || workingMode.startsWith(YukiData.JAILBREAK) -> {
-                    ShellPolicy.uninstallApp(packageName)
+                    ShellOperations.uninstallApp(packageName)
                 }
 
                 workingMode.startsWith(YukiData.SHIZUKU) -> {
-                    ShizukuPolicy.uninstallApp(packageName)
+                    ShizukuCommands.uninstallApp(packageName)
                 }
 
                 workingMode.startsWith(YukiData.OWNER) && DevicePolicy.uninstallApp(packageName) -> {
@@ -121,8 +124,8 @@ object YukiAppManager {
 
     fun reinstallApp(packageName: String): Pair<Boolean, String?> =
         when {
-            YukiSettings.workingMode.startsWith(YukiData.SU) || YukiSettings.workingMode.startsWith(YukiData.JAILBREAK) -> ShellPolicy.reinstallApp(packageName)
-            YukiSettings.workingMode.startsWith(YukiData.SHIZUKU) -> ShizukuPolicy.reinstallApp(packageName)
+            YukiSettings.workingMode.startsWith(YukiData.SU) || YukiSettings.workingMode.startsWith(YukiData.JAILBREAK) -> ShellOperations.reinstallApp(packageName)
+            YukiSettings.workingMode.startsWith(YukiData.SHIZUKU) -> ShizukuCommands.reinstallApp(packageName)
             else -> false to null
         }
 
@@ -141,7 +144,7 @@ object YukiAppManager {
         val workingMode = YukiSettings.workingMode
         return when {
             workingMode.startsWith(YukiData.SU) || workingMode.startsWith(YukiData.JAILBREAK) -> {
-                ShellPolicy.forceStopApp(packageName)
+                ShellOperations.forceStopApp(packageName)
             }
 
             workingMode.startsWith(YukiData.SHIZUKU) -> {
@@ -162,7 +165,7 @@ object YukiAppManager {
         withContext(Dispatchers.IO) {
             when {
                 YukiSettings.workingMode.startsWith(YukiData.SU) || YukiSettings.workingMode.startsWith(YukiData.JAILBREAK) -> ShellPolicy.execute(command, true)
-                YukiSettings.workingMode.startsWith(YukiData.SHIZUKU) -> ShizukuPolicy.execute(command)
+                YukiSettings.workingMode.startsWith(YukiData.SHIZUKU) -> ShizukuCommands.execute(command)
                 else -> 0 to null
             }
         }

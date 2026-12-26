@@ -30,10 +30,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +57,7 @@ import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.DevicePolicy
 import rgx.yuki.utils.Files
+import rgx.yuki.utils.PackageState
 import rgx.yuki.utils.Packages
 import rgx.yuki.utils.UI
 import java.io.FileInputStream
@@ -376,7 +377,7 @@ private fun uninstallApp(
     onShowUninstallDialog: (String, String) -> Unit,
 ) {
     when {
-        Packages.isAppUninstalled(pkg) -> {
+        PackageState.isAppUninstalled(pkg) -> {
             UI.showToast(R.string.app_not_installed)
         }
 

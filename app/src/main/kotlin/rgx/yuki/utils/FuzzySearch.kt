@@ -15,11 +15,17 @@ object FuzzySearch {
     fun search(
         raw: String?,
         query: String?,
+    ): Boolean =
+        when {
+            query.isNullOrEmpty() -> true
+            raw.isNullOrEmpty() -> false
+            else -> raw.contains(query, true) || (YukiSettings.fuzzySearch && fuzzyMatches(raw, query))
+        }
+
+    private fun fuzzyMatches(
+        raw: String,
+        query: String,
     ): Boolean {
-        if (query.isNullOrEmpty()) return true
-        if (raw.isNullOrEmpty()) return false
-        if (raw.contains(query, true)) return true
-        if (!YukiSettings.fuzzySearch) return false
         val rawUpp = raw.uppercase()
         val queryUpp = query.uppercase()
         val diff = levenshteinDistance.apply(rawUpp, queryUpp)

@@ -38,13 +38,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -69,6 +69,7 @@ import rgx.yuki.ui.navigation.AppsKey
 import rgx.yuki.ui.navigation.AutomationKey
 import rgx.yuki.ui.navigation.DataKey
 import rgx.yuki.ui.navigation.DeveloperKey
+import rgx.yuki.ui.navigation.FontsKey
 import rgx.yuki.ui.navigation.GeneralKey
 import rgx.yuki.ui.navigation.HomeKey
 import rgx.yuki.ui.navigation.LicensesKey
@@ -78,6 +79,7 @@ import rgx.yuki.ui.navigation.PrivacyKey
 import rgx.yuki.ui.navigation.SecurityKey
 import rgx.yuki.ui.navigation.SettingsKey
 import rgx.yuki.ui.navigation.SettingsSearchKey
+import rgx.yuki.ui.navigation.ThemeKey
 import rgx.yuki.ui.navigation.rememberNavigationState
 import rgx.yuki.ui.navigation.toEntries
 import rgx.yuki.ui.settings.AdvancedRoute
@@ -85,11 +87,13 @@ import rgx.yuki.ui.settings.AppearanceRoute
 import rgx.yuki.ui.settings.AutomationRoute
 import rgx.yuki.ui.settings.DataRoute
 import rgx.yuki.ui.settings.DeveloperRoute
+import rgx.yuki.ui.settings.FontsRoute
 import rgx.yuki.ui.settings.GeneralRoute
 import rgx.yuki.ui.settings.PrivacyRoute
 import rgx.yuki.ui.settings.SecurityRoute
 import rgx.yuki.ui.settings.SettingsRoute
 import rgx.yuki.ui.settings.SettingsSearchRoute
+import rgx.yuki.ui.settings.ThemeRoute
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.BiometricGate
@@ -267,15 +271,17 @@ class MainActivity : ComponentActivity() {
                             ),
                     ) { SettingsRoute(navigator) }
                     entry<SettingsSearchKey> { SettingsSearchRoute(navigator) }
-                    entry<GeneralKey>(metadata = ListDetailSceneStrategy.detailPane()) { GeneralRoute(navigator) }
-                    entry<AppearanceKey>(metadata = ListDetailSceneStrategy.detailPane()) { AppearanceRoute(navigator) }
-                    entry<SecurityKey>(metadata = ListDetailSceneStrategy.detailPane()) { SecurityRoute(navigator) }
-                    entry<PrivacyKey>(metadata = ListDetailSceneStrategy.detailPane()) { PrivacyRoute(navigator) }
-                    entry<DataKey>(metadata = ListDetailSceneStrategy.detailPane()) { DataRoute() }
-                    entry<AdvancedKey>(metadata = ListDetailSceneStrategy.detailPane()) { AdvancedRoute(navigator) }
-                    entry<AutomationKey>(metadata = ListDetailSceneStrategy.detailPane()) { AutomationRoute(navigator) }
-                    entry<DeveloperKey>(metadata = ListDetailSceneStrategy.detailPane()) { DeveloperRoute(navigator) }
-                    entry<AboutKey>(metadata = ListDetailSceneStrategy.detailPane()) { AboutRoute(navigator = navigator) }
+                    entry<GeneralKey>(metadata = ListDetailSceneStrategy.listPane()) { GeneralRoute(navigator) }
+                    entry<AppearanceKey>(metadata = ListDetailSceneStrategy.listPane()) { AppearanceRoute(navigator) }
+                    entry<ThemeKey>(metadata = ListDetailSceneStrategy.detailPane()) { ThemeRoute(navigator) }
+                    entry<FontsKey>(metadata = ListDetailSceneStrategy.detailPane()) { FontsRoute(navigator) }
+                    entry<SecurityKey>(metadata = ListDetailSceneStrategy.listPane()) { SecurityRoute(navigator) }
+                    entry<PrivacyKey>(metadata = ListDetailSceneStrategy.listPane()) { PrivacyRoute(navigator) }
+                    entry<DataKey>(metadata = ListDetailSceneStrategy.listPane()) { DataRoute(navigator) }
+                    entry<AdvancedKey>(metadata = ListDetailSceneStrategy.listPane()) { AdvancedRoute(navigator) }
+                    entry<AutomationKey>(metadata = ListDetailSceneStrategy.listPane()) { AutomationRoute(navigator) }
+                    entry<DeveloperKey>(metadata = ListDetailSceneStrategy.listPane()) { DeveloperRoute(navigator) }
+                    entry<AboutKey>(metadata = ListDetailSceneStrategy.listPane()) { AboutRoute(navigator = navigator) }
                     entry<LicensesKey> { LicensesRoute() }
                 }
             NavDisplay(

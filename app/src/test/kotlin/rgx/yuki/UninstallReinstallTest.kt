@@ -14,6 +14,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import rgx.yuki.YukiApp
 import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.AppMetaStore
 import rgx.yuki.utils.AppMetadataDatabase
 
 @RunWith(RobolectricTestRunner::class)
@@ -49,7 +50,7 @@ class UninstallReinstallTest {
             YukiData.flush()
             assertEquals(1, db.checkedAppDao().loadAll().size)
 
-            AppMetaCache.clearAndRebuild().join()
+            AppMetaStore.clearAndRebuild().join()
 
             // Rebuilding app_metadata must not touch checked_apps: the checked/tag state is the
             // restore state and has to survive an uninstall/reinstall.
