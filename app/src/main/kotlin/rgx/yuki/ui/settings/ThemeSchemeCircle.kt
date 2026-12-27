@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
@@ -19,7 +20,6 @@ import androidx.compose.ui.unit.sp
 private const val RING_EXTRA_RADIUS = 4f
 private const val RING_STROKE_WIDTH = 3f
 private const val CHECK_FONT_SIZE = 14
-private const val BORDER_STROKE_WIDTH = 1.5f
 
 /**
  * A circle showing the color breakdown of a scheme: top half = primary,
@@ -38,40 +38,16 @@ fun SchemeColorCircle(
     Canvas(modifier = modifier) {
         val radius = size.minDimension / 2f
         val center = Offset(size.width / 2f, size.height / 2f)
-        val diam = radius * 2f
-        // Top half: primary
-        drawArc(
-            color = primary,
-            startAngle = 180f,
-            sweepAngle = 180f,
-            useCenter = true,
-            topLeft = Offset(center.x - radius, center.y - radius),
-            size = Size(diam, diam),
-        )
-        // Bottom-left: secondary
-        drawArc(
-            color = secondary,
-            startAngle = 0f,
-            sweepAngle = 90f,
-            useCenter = true,
-            topLeft = Offset(center.x - radius, center.y - radius),
-            size = Size(diam, diam),
-        )
-        // Bottom-right: tertiary
-        drawArc(
-            color = tertiary,
-            startAngle = 90f,
-            sweepAngle = 90f,
-            useCenter = true,
-            topLeft = Offset(center.x - radius, center.y - radius),
-            size = Size(diam, diam),
-        )
-        // Border
+        // Seamless gradient blending primary, secondary and tertiary
+        val gradient =
+            Brush.sweepGradient(
+                colors = listOf(primary, secondary, tertiary, primary),
+                center = center,
+            )
         drawCircle(
-            color = Color.Gray,
+            brush = gradient,
             radius = radius,
             center = center,
-            style = Stroke(width = BORDER_STROKE_WIDTH),
         )
         if (selected) {
             drawCircle(
