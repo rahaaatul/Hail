@@ -29,7 +29,6 @@ internal fun ActionEditorSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
-    LaunchedEffect(Unit) { sheetState.show() }
     val scope = rememberCoroutineScope()
     BottomSheet(
         onDismissRequest = {

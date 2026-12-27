@@ -11,13 +11,15 @@ import rgx.yuki.YukiSettings
 import rgx.yuki.services.AutoFreezeService
 import rgx.yuki.utils.YukiSystem
 
+private const val FREEZE_ATTEMPTS = 3
+
 class AutoFreezeWorker(
     context: Context,
     params: WorkerParameters,
 ) : Worker(context, params) {
     override fun doWork(): Result {
         val actionLock = inputData.getBoolean(YukiData.ACTION_LOCK, true)
-        if (
+        val skip =
             AutoFreezeDecision.shouldSkip(
                 actionLock = actionLock,
                 autoFreezeAfterLock = YukiSettings.autoFreezeAfterLock,
@@ -25,21 +27,17 @@ class AutoFreezeWorker(
                 isInteractive = YukiSystem.isInteractive(applicationContext),
                 skipWhileCharging = isSkipWhileCharging(applicationContext),
             )
-        ) {
-            return Result.success() // Not stopping the AutoFreezeService here.
-        }
-        // The worker will run at some point. Then we'll stop the Service
-        val checkedList = YukiData.checkedList.filter { !isSkipApp(applicationContext, it) }
-        repeat(3) {
-            val result = YukiAppManager.setListFrozen(true, checkedList.map { it.packageName })
-            if (result.succeeded > 0) {
-                app.setAutoFreezeService()
-                return Result.success()
+        if (!skip) {
+            // The worker will run at some point. Then we'll stop the Service
+            val checkedList = YukiData.checkedList.filter { !isSkipApp(applicationContext, it) }
+            var attempt = 0
+            while (attempt < FREEZE_ATTEMPTS && YukiAppManager.setListFrozen(true, checkedList.map { it.packageName }).succeeded <= 0) {
+                attempt++
             }
+            // Nothing was frozen: let the service re-evaluate and stop itself when no eligible apps remain.
+            app.setAutoFreezeService()
         }
-        // Nothing was frozen: let the service re-evaluate and stop itself when no eligible apps remain.
-        app.setAutoFreezeService()
-        return Result.success() // 3 tries failed -> stop WorkManager retries
+        return Result.success() // 3 tries failed -> stop WorkManager retries (not stopping the AutoFreezeService on skip)
     }
 
     private fun isSkipWhileCharging(context: Context): Boolean = YukiSettings.skipWhileCharging && YukiSystem.isCharging(context)

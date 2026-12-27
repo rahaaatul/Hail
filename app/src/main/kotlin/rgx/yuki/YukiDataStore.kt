@@ -7,8 +7,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -17,7 +15,9 @@ import rgx.yuki.utils.AppMetaCache
 import rgx.yuki.utils.CheckedAppEntity
 import rgx.yuki.utils.Files
 import rgx.yuki.utils.Log
+import rgx.yuki.utils.RowValidator
 import rgx.yuki.utils.StateFlagEntity
+import rgx.yuki.utils.StateWriter
 import rgx.yuki.utils.TagEntity
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -27,10 +27,12 @@ import java.util.concurrent.CopyOnWriteArrayList
  * Room is canonical. The JSON files are read exactly once, guarded by a `state_flags` marker, and
  * then left on disk untouched as a read-only fallback. The public API keeps returning the same
  * mutable list instances so existing callers can mutate and re-read them without change.
+ *
+ * All persistence writes funnel through [StateWriter], the single-writer boundary: normal UI
+ * actions become row-level mutations (no full-table replaceAll), and the JSON import commits data
+ * plus its completion marker in one Room transaction.
  */
 internal object YukiDataStore {
-    private const val JSON_IMPORTED_KEY = "json_imported"
-    private const val JSON_IMPORTED = 1
     private const val JSON_NOT_IMPORTED = 0
     private const val DEFAULT_TAG_NAME = "Default"
     private const val DEFAULT_TAG_ID = 0
@@ -39,15 +41,14 @@ internal object YukiDataStore {
     private val appsPath get() = "$dir/apps.json"
     private val tagsPath get() = "$dir/tags.json"
 
-    private val scope =
+    internal val scope =
         CoroutineScope(
             SupervisorJob() +
                 Dispatchers.IO +
-                // A write is best-effort: log and drop a failed background save instead of letting
-                // it escape as an uncaught exception (which would also fail unrelated runTest tests).
+                // A failed background save is logged (never swallowed silently) and does not escape
+                // as an uncaught exception that would fail unrelated runTest tests.
                 CoroutineExceptionHandler { _, throwable -> Log.e(throwable) },
         )
-    private val writeMutex = Mutex()
 
     /** The most recent fire-and-forget save; [flush] joins it so the write is durable on return. */
     @Volatile
@@ -81,8 +82,7 @@ internal object YukiDataStore {
     /** Writes both snapshots synchronously; callers that must know the rows are durable use this. */
     suspend fun flush() {
         withContext(Dispatchers.IO) {
-            // Saves queue on writeMutex in launch order, so joining the newest also waits for any
-            // earlier save that is still ahead of it.
+            // Joining the newest pending save also waits for any earlier save still ahead of it.
             pendingSave?.join()
             writeSnapshot()
         }
@@ -94,7 +94,7 @@ internal object YukiDataStore {
         val db = AppMetaCache.database()
         db.checkedAppDao().deleteAll()
         db.tagDao().deleteAll()
-        db.stateFlagDao().set(StateFlagEntity(JSON_IMPORTED_KEY, JSON_NOT_IMPORTED))
+        db.stateFlagDao().set(StateFlagEntity(StateWriter.JSON_IMPORTED_KEY, JSON_NOT_IMPORTED))
     }
 
     /** Drops only the in-memory snapshot, keeping the Room rows and the import marker. */
@@ -117,24 +117,19 @@ internal object YukiDataStore {
             }.also { snapshot = it }
         }
 
+    /** Row-level diff write of the current snapshot to Room, inside one StateWriter transaction. */
     private suspend fun writeSnapshot() {
-        writeMutex.withLock {
-            val current = snapshot()
-            // Copy first: the UI mutates the live copy-on-write lists while this write is running.
-            val apps = current.apps.toList().map { it.toEntity() }
-            val tags = current.tags.toList().map { TagEntity(id = it.second, name = it.first) }
-            val db = AppMetaCache.database()
-            db.checkedAppDao().replaceAll(apps)
-            db.tagDao().replaceAll(tags)
-        }
+        val current = snapshot()
+        // Copy first: the UI mutates the live copy-on-write lists while this write is running.
+        StateWriter.writeSnapshot(current.apps.toList(), current.tags.toList())
     }
 
-    private fun importFromJsonOnce() {
+    private suspend fun importFromJsonOnce() {
         val db = AppMetaCache.database()
-        if (db.stateFlagDao().get(JSON_IMPORTED_KEY) == JSON_IMPORTED) return
-        db.tagDao().replaceAll(readTagsFromJson())
-        db.checkedAppDao().replaceAll(readAppsFromJson())
-        db.stateFlagDao().set(StateFlagEntity(JSON_IMPORTED_KEY, JSON_IMPORTED))
+        if (db.stateFlagDao().get(StateWriter.JSON_IMPORTED_KEY) == StateWriter.JSON_IMPORTED) return
+        // Data and the completion marker commit atomically; a crash cannot leave data without its
+        // marker (or resurrect stale data on the next launch).
+        StateWriter.importJson(readAppsFromJson(), readTagsFromJson())
     }
 
     private fun readTagsFromJson(): List<TagEntity> {
@@ -187,16 +182,18 @@ private fun JSONObject.toCheckedAppEntity() =
             } ?: optInt(YukiData.KEY_TAG).toString(),
     )
 
-private fun CheckedAppEntity.toYukiAppInfo() =
-    YukiAppInfo(
+private fun CheckedAppEntity.toYukiAppInfo(): YukiAppInfo {
+    val result = RowValidator.validateCheckedApp(this)
+    // A quarantined row is not reinterpreted: no token is dropped and no neighbour is used.
+    // The raw tagIds stay on the entity; the in-memory list is empty so the bad ids cannot
+    // silently narrow the app's membership. The raw string is preserved in the entity.
+    if (!result.isValid) {
+        android.util.Log.e("Quarantine", "checked_apps row $packageName has invalid tagIds: $tagIds")
+        return YukiAppInfo(packageName = packageName, pinned = pinned, tagIdList = mutableListOf())
+    }
+    return YukiAppInfo(
         packageName = packageName,
         pinned = pinned,
-        tagIdList = tagIds.split(",").mapNotNull { it.toIntOrNull() }.toMutableList(),
+        tagIdList = result.tagIds.toMutableList(),
     )
-
-private fun YukiAppInfo.toEntity() =
-    CheckedAppEntity(
-        packageName = packageName,
-        pinned = pinned,
-        tagIds = tagIdList.joinToString(","),
-    )
+}

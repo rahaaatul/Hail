@@ -148,27 +148,47 @@ object Shortcuts : CoroutineScope {
 
     fun addDynamicShortcutAction(action: String) {
         if (action == YukiData.ACTION_NONE) return
-        val id =
+        val (id, icon, label) =
             when (action) {
-                YukiData.ACTION_FREEZE_ALL -> YukiApi.ACTION_FREEZE_ALL
-                YukiData.ACTION_FREEZE_NON_WHITELISTED -> YukiApi.ACTION_FREEZE_NON_WHITELISTED
-                YukiData.ACTION_LOCK -> YukiApi.ACTION_LOCK
-                YukiData.ACTION_LOCK_FREEZE -> YukiApi.ACTION_LOCK_FREEZE
-                else -> YukiApi.ACTION_UNFREEZE_ALL
-            }
-        val icon =
-            when (action) {
-                YukiData.ACTION_FREEZE_ALL, YukiData.ACTION_FREEZE_NON_WHITELISTED -> R.drawable.ic_round_frozen_shortcut
-                YukiData.ACTION_LOCK, YukiData.ACTION_LOCK_FREEZE -> R.drawable.ic_outline_lock_shortcut
-                else -> R.drawable.ic_round_unfrozen_shortcut
-            }
-        val label =
-            when (action) {
-                YukiData.ACTION_FREEZE_ALL -> R.string.action_freeze_all
-                YukiData.ACTION_FREEZE_NON_WHITELISTED -> R.string.action_freeze_unpinned
-                YukiData.ACTION_LOCK -> R.string.action_lock
-                YukiData.ACTION_LOCK_FREEZE -> R.string.action_lock_freeze
-                else -> R.string.action_unfreeze_all
+                YukiData.ACTION_FREEZE_ALL -> {
+                    Triple(
+                        YukiApi.ACTION_FREEZE_ALL,
+                        R.drawable.ic_round_frozen_shortcut,
+                        R.string.action_freeze_all,
+                    )
+                }
+
+                YukiData.ACTION_FREEZE_NON_WHITELISTED -> {
+                    Triple(
+                        YukiApi.ACTION_FREEZE_NON_WHITELISTED,
+                        R.drawable.ic_round_frozen_shortcut,
+                        R.string.action_freeze_unpinned,
+                    )
+                }
+
+                YukiData.ACTION_LOCK -> {
+                    Triple(
+                        YukiApi.ACTION_LOCK,
+                        R.drawable.ic_outline_lock_shortcut,
+                        R.string.action_lock,
+                    )
+                }
+
+                YukiData.ACTION_LOCK_FREEZE -> {
+                    Triple(
+                        YukiApi.ACTION_LOCK_FREEZE,
+                        R.drawable.ic_outline_lock_shortcut,
+                        R.string.action_lock_freeze,
+                    )
+                }
+
+                else -> {
+                    Triple(
+                        YukiApi.ACTION_UNFREEZE_ALL,
+                        R.drawable.ic_round_unfrozen_shortcut,
+                        R.string.action_unfreeze_all,
+                    )
+                }
             }
         launch {
             val shortcut =

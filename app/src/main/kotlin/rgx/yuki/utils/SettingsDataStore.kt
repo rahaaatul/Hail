@@ -1,18 +1,11 @@
 package rgx.yuki.utils
 
-import android.content.Context
 import androidx.datastore.core.CorruptionException
-import androidx.datastore.core.DataStore
-import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Serializer
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.runBlocking
-import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.backup.SettingsBackup
-import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -21,6 +14,10 @@ import java.io.OutputStream
  * All user settings, mirrored from YukiData constants.
  * This is the in-memory representation backed by Proto DataStore.
  */
+private const val DEFAULT_THEME_SCHEME_INDEX = 9
+private const val DEFAULT_THEME_PALETTE_INDEX = 13
+private const val DEFAULT_THEME_SPEC_VERSION = 2
+
 data class SettingsData(
     val sortBy: String = YukiData.SORT_NAME,
     val sortDirections: Map<String, Boolean> = emptyMap(),
@@ -51,6 +48,14 @@ data class SettingsData(
     val skipNotifyingApp: Boolean = false,
     val dynamicShortcutAction: String = YukiData.ACTION_NONE,
     val settingsMigratedFromSp: Boolean = false,
+    val themeSchemeIndex: Int = DEFAULT_THEME_SCHEME_INDEX,
+    val themePaletteIndex: Int = DEFAULT_THEME_PALETTE_INDEX,
+    val themeSeedColor: Long = 0L,
+    val themeSpecVersion: Int = DEFAULT_THEME_SPEC_VERSION,
+    val themeDynamic: Boolean = true,
+    val themeContrastLevel: Int = 1,
+    val themeAnimationSpeed: Int = 2,
+    val font: String = "system",
 )
 
 /**
@@ -99,6 +104,14 @@ fun SettingsBackup.toSettingsData(): SettingsData =
         skipNotifyingApp = valueOrDefault(hasSkipNotifyingApp(), skipNotifyingApp, false),
         dynamicShortcutAction = valueOrDefault(hasDynamicShortcutAction(), dynamicShortcutAction, YukiData.ACTION_NONE),
         settingsMigratedFromSp = valueOrDefault(hasSettingsMigratedFromSp(), settingsMigratedFromSp, false),
+        themeSchemeIndex = valueOrDefault(hasThemeSchemeIndex(), themeSchemeIndex, DEFAULT_THEME_SCHEME_INDEX),
+        themePaletteIndex = valueOrDefault(hasThemePaletteIndex(), themePaletteIndex, DEFAULT_THEME_PALETTE_INDEX),
+        themeSeedColor = valueOrDefault(hasThemeSeedColor(), themeSeedColor, 0L),
+        themeSpecVersion = valueOrDefault(hasThemeSpecVersion(), themeSpecVersion, DEFAULT_THEME_SPEC_VERSION),
+        themeDynamic = valueOrDefault(hasThemeDynamic(), themeDynamic, true),
+        themeContrastLevel = valueOrDefault(hasThemeContrastLevel(), themeContrastLevel, 1),
+        themeAnimationSpeed = valueOrDefault(hasThemeAnimationSpeed(), themeAnimationSpeed, 2),
+        font = valueOrDefault(hasFont(), font, "system"),
     )
 
 /**
@@ -135,10 +148,20 @@ fun SettingsData.toSettingsBackup(): SettingsBackup =
         .setSkipNotifyingApp(skipNotifyingApp)
         .setHomeFontSize(homeFontSize)
         .setAutoFreezeDelay(autoFreezeDelay)
+        .setThemeSchemeIndex(themeSchemeIndex)
+        .setThemePaletteIndex(themePaletteIndex)
+        .setThemeSeedColor(themeSeedColor)
+        .setThemeSpecVersion(themeSpecVersion)
+        .setThemeDynamic(themeDynamic)
+        .setThemeContrastLevel(themeContrastLevel)
+        .setThemeAnimationSpeed(themeAnimationSpeed)
+        .setFont(font)
         .build()
 
 /**
- * Protobuf Serializer for Proto DataStore.
+ * Protobuf Serializer for SettingsBackup (kept for the backup/restore serialization path and
+ * its serialization tests). Live settings are no longer stored here; [SettingsDataStore] is now
+ * a thin facade over [SettingsRepository] (Room).
  */
 object SettingsSerializer : Serializer<SettingsBackup> {
     override val defaultValue: SettingsBackup = SettingsBackup.getDefaultInstance()
@@ -159,57 +182,45 @@ object SettingsSerializer : Serializer<SettingsBackup> {
 }
 
 /**
- * Proto DataStore for user settings.
+ * Thin facade over [SettingsRepository] so existing call sites (YukiApp, HomeViewModel, Backup,
+ * tests) keep compiling. Live settings persistence is SettingsData-direct via Room; the
+ * Builder-based [updateSettings] is adapted through [SettingsData] <-> [SettingsBackup].
  */
 object SettingsDataStore {
-    private const val DATA_STORE_NAME = "yuki_settings.pb"
-
-    private val dataStore: DataStore<SettingsBackup> by lazy {
-        DataStoreFactory.create(
-            serializer = SettingsSerializer,
-            produceFile = { settingsFile(app, DATA_STORE_NAME) },
-            corruptionHandler = ReplaceFileCorruptionHandler { SettingsBackup.getDefaultInstance() },
-        )
-    }
-
     /**
-     * Ensures the DataStore instance is created. Call this early in app startup to
-     * initialize DataStore eagerly rather than on first read.
+     * Ensures the Room database is created. Kept for call-site compatibility; Room creates the
+     * database lazily on first access, so this just touches it.
      */
-    fun ensureInitialized() = dataStore
+    fun ensureInitialized() = AppMetaCache.database()
 
-    val settingsFlow: kotlinx.coroutines.flow.Flow<SettingsData>
-        get() = dataStore.data.map { it.toSettingsData() }
+    val settingsFlow: Flow<SettingsData>
+        get() = SettingsRepository.settingsFlow
 
     /**
-     * Atomically updates the DataStore value using [transform] on the current [SettingsBackup.Builder].
+     * Reads current settings from Room (suspends until Room is ready).
+     */
+    suspend fun readSettings(): SettingsData = SettingsRepository.readSettings()
+
+    /**
+     * Atomically updates Room using [transform] on the current [SettingsBackup.Builder]. The
+     * Builder is applied to a copy of the current SettingsData and the result is persisted to
+     * Room as SettingsData (SettingsData-direct persistence, not a Builder boundary).
      */
     suspend fun updateSettings(transform: suspend SettingsBackup.Builder.() -> Unit) {
-        dataStore.updateData { current ->
-            current.toBuilder().apply { transform() }.build()
+        SettingsRepository.updateSettings { current ->
+            current
+                .toSettingsBackup()
+                .toBuilder()
+                .apply { transform() }
+                .build()
+                .toSettingsData()
         }
     }
 
     /**
-     * Reads current settings from DataStore (suspends until DataStore is ready).
-     */
-    suspend fun readSettings(): SettingsData = dataStore.data.first().toSettingsData()
-
-    /**
-     * Restores the default settings for tests. DataStore has no public reset API, so the default
-     * proto is written through the same single instance production code uses.
+     * Restores the default settings for tests. Resets Room to defaults.
      */
     internal fun resetForTest() {
-        runBlocking {
-            dataStore.updateData { SettingsBackup.getDefaultInstance() }
-        }
+        runBlocking { SettingsRepository.resetToDefaults() }
     }
 }
-
-/**
- * Returns the file DataStore will use for storage.
- */
-private fun settingsFile(
-    context: Context,
-    name: String,
-): File = File(context.filesDir, "datastore/$name")

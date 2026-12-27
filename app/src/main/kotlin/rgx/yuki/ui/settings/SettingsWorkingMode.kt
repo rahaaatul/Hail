@@ -18,7 +18,8 @@ import rgx.yuki.utils.DevicePolicy
 import rgx.yuki.utils.DhizukuPolicy
 import rgx.yuki.utils.IslandPolicy
 import rgx.yuki.utils.Log
-import rgx.yuki.utils.Packages
+import rgx.yuki.utils.PackageState
+import rgx.yuki.utils.ShellOperations
 import rgx.yuki.utils.ShellPolicy
 import rgx.yuki.utils.Target
 import rgx.yuki.utils.UI
@@ -95,7 +96,7 @@ private fun handleJailbreakMode(ctx: WorkingModeContext): Boolean {
     val granted =
         ContextCompat.checkSelfPermission(ctx.context, CHANGE_COMPONENT_ENABLED_STATE) ==
             PackageManager.PERMISSION_GRANTED ||
-            ShellPolicy.grantPermission(ctx.context.packageName, CHANGE_COMPONENT_ENABLED_STATE)
+            ShellOperations.grantPermission(ctx.context.packageName, CHANGE_COMPONENT_ENABLED_STATE)
     if (!granted) {
         UI.showToast(R.string.permission_denied)
     }
@@ -187,7 +188,7 @@ private fun handleIslandMode(
     }
 
 private fun handlePrivAppMode(): Boolean =
-    if (Packages.isPrivilegedApp(app.packageName)) {
+    if (PackageState.isPrivilegedApp(app.packageName)) {
         true
     } else {
         UI.showToast(R.string.permission_denied)

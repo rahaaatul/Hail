@@ -121,22 +121,29 @@ jobs:
           variants: ${{ matrix.task }}
       - name: Upload release APK as artifact
         if: success() && steps.build.outputs.releaseApkPath != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        # upload-artifact v7.0.2 (this SHA); archive:false uploads this single
+        # file unzipped so it downloads as the .apk, not a zip of it.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-apk-${{ github.sha }}
           path: ${{ steps.build.outputs.releaseApkPath }}
+          archive: false
+          if-no-files-found: error
           retention-days: 1
       - name: Upload debug APK as artifact
         if: success() && steps.build.outputs.debugApkPath != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        # v7.0.2; archive:false keeps the debug .apk unzipped on download.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: debug-apk-${{ github.sha }}
           path: ${{ steps.build.outputs.debugApkPath }}
+          archive: false
+          if-no-files-found: error
           retention-days: 1
       - name: Upload release mapping.txt as artifact
         if: success() && matrix.variant == 'release' && steps.build.outputs.releaseMappingPath != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        # v7.0.2; archive:false keeps the mapping.txt unzipped on download.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-mapping-${{ github.sha }}
           path: ${{ steps.build.outputs.releaseMappingPath }}
+          archive: false
+          if-no-files-found: error
           retention-days: 1

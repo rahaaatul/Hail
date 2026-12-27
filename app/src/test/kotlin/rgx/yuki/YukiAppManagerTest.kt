@@ -13,7 +13,7 @@ import org.junit.Before
 import org.junit.Test
 import rgx.yuki.BuildConfig
 import rgx.yuki.YukiApp
-import rgx.yuki.utils.Packages
+import rgx.yuki.utils.PackageState
 
 class YukiAppManagerTest {
     private lateinit var mockApp: YukiApp
@@ -24,7 +24,7 @@ class YukiAppManagerTest {
         every { mockApp.packageManager } returns mockk(relaxed = true)
         YukiApp.setAppForTest(mockApp)
         mockkObject(YukiSettings)
-        mockkObject(Packages)
+        mockkObject(PackageState)
     }
 
     @After
@@ -35,14 +35,14 @@ class YukiAppManagerTest {
     @Test
     fun `isAppFrozen returns true for STOP mode when app is stopped`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_DEFAULT + YukiData.STOP
-        every { Packages.isAppStopped("pkg") } returns true
+        every { PackageState.isAppStopped("pkg") } returns true
         assertTrue(YukiAppManager.isAppFrozen("pkg"))
     }
 
     @Test
     fun `isAppFrozen returns true for DISABLE mode when app is disabled`() {
         every { YukiSettings.workingMode } returns YukiData.MODE_DEFAULT + YukiData.DISABLE
-        every { Packages.isAppDisabled("pkg") } returns true
+        every { PackageState.isAppDisabled("pkg") } returns true
         assertTrue(YukiAppManager.isAppFrozen("pkg"))
     }
 

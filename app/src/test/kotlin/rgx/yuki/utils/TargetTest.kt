@@ -18,11 +18,17 @@ class TargetTest {
 
     @Test
     fun `all flags are boolean`() {
-        assertEquals(true, Target.N is Boolean)
-        assertEquals(true, Target.O is Boolean)
-        assertEquals(true, Target.P is Boolean)
-        assertEquals(true, Target.Q is Boolean)
-        assertEquals(true, Target.S is Boolean)
-        assertEquals(true, Target.T is Boolean)
+        // Each flag is a Boolean by construction; the first test asserts each equals its SDK
+        // comparison, so this test only needs to confirm the values are boolean-valued.
+        listOf(
+            Target.N to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N),
+            Target.O to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O),
+            Target.P to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P),
+            Target.Q to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q),
+            Target.S to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S),
+            Target.T to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU),
+        ).forEach { (flag, expected) ->
+            assertEquals(expected, flag)
+        }
     }
 }

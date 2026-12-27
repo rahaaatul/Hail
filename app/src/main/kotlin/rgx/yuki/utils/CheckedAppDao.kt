@@ -13,6 +13,24 @@ interface CheckedAppDao {
     @Upsert
     fun upsertAll(apps: List<CheckedAppEntity>)
 
+    @Upsert
+    fun upsert(app: CheckedAppEntity)
+
+    @Query("UPDATE checked_apps SET pinned = :pinned WHERE packageName = :packageName")
+    fun updatePinned(
+        packageName: String,
+        pinned: Boolean,
+    ): Int
+
+    @Query("DELETE FROM checked_apps WHERE packageName = :packageName")
+    fun deleteApp(packageName: String): Int
+
+    @Query("UPDATE checked_apps SET tagIds = :tagIds WHERE packageName = :packageName")
+    fun updateTagIds(
+        packageName: String,
+        tagIds: String,
+    ): Int
+
     @Query("DELETE FROM checked_apps")
     fun deleteAll()
 

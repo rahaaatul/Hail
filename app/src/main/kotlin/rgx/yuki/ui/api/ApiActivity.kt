@@ -76,20 +76,7 @@ class ApiActivity : ComponentActivity() {
             }
 
             YukiApi.ACTION_LAUNCH_ACTION -> {
-                lifecycleScope.launch {
-                    val actionId =
-                        intent.getStringExtra(YukiApi.EXTRA_ACTION_ID)
-                            ?: throw IllegalArgumentException(getString(R.string.action_unavailable))
-                    val action =
-                        ActionsRepository.loadById(actionId)
-                            ?: throw IllegalArgumentException(getString(R.string.action_unavailable))
-                    ActionExecutor
-                        .prepare(action)
-                        .onSuccess {
-                            startActivity(it)
-                            finish()
-                        }.onFailure(::setErrorDialog)
-                }
+                launchAction()
                 return false
             }
 
@@ -142,6 +129,23 @@ class ApiActivity : ComponentActivity() {
             }
         }
         return true
+    }
+
+    private fun launchAction() {
+        lifecycleScope.launch {
+            val actionId =
+                intent.getStringExtra(YukiApi.EXTRA_ACTION_ID)
+                    ?: throw IllegalArgumentException(getString(R.string.action_unavailable))
+            val action =
+                ActionsRepository.loadById(actionId)
+                    ?: throw IllegalArgumentException(getString(R.string.action_unavailable))
+            ActionExecutor
+                .prepare(action)
+                .onSuccess {
+                    startActivity(it)
+                    finish()
+                }.onFailure(::setErrorDialog)
+        }
     }
 
     /**

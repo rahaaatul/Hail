@@ -16,7 +16,7 @@ import rgx.yuki.YukiApp
 import rgx.yuki.utils.DevicePolicy
 import rgx.yuki.utils.DhizukuPolicy
 import rgx.yuki.utils.IslandPolicy
-import rgx.yuki.utils.ShellPolicy
+import rgx.yuki.utils.ShellOperations
 import rgx.yuki.utils.ShizukuPolicy
 
 @RunWith(RobolectricTestRunner::class)
@@ -29,17 +29,17 @@ class YukiFrozenDispatchTest {
     fun setUp() {
         YukiApp.setAppForTest(ApplicationProvider.getApplicationContext<YukiApp>())
         mockkObject(YukiSettings)
-        mockkObject(ShellPolicy)
+        mockkObject(ShellOperations)
         mockkObject(ShizukuPolicy)
         mockkObject(DevicePolicy)
         mockkObject(DhizukuPolicy)
         mockkObject(IslandPolicy)
-        every { ShellPolicy.setAppSuspended(any(), any()) } returns true
+        every { ShellOperations.setAppSuspended(any(), any()) } returns true
         every { ShizukuPolicy.setAppSuspended(any(), any()) } returns true
         every { DevicePolicy.setAppSuspended(any(), any()) } returns true
         every { DhizukuPolicy.setAppSuspended(any(), any()) } returns true
         every { IslandPolicy.setAppSuspended(any(), any()) } returns true
-        every { ShellPolicy.setAppDisabled(any(), any()) } returns true
+        every { ShellOperations.setAppDisabled(any(), any()) } returns true
     }
 
     @After
@@ -54,8 +54,8 @@ class YukiFrozenDispatchTest {
         assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, true))
         assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, false))
 
-        verify(exactly = 1) { ShellPolicy.setAppSuspended(packageName, true) }
-        verify(exactly = 1) { ShellPolicy.setAppSuspended(packageName, false) }
+        verify(exactly = 1) { ShellOperations.setAppSuspended(packageName, true) }
+        verify(exactly = 1) { ShellOperations.setAppSuspended(packageName, false) }
         verifyNoDisabledOrHiddenFallback()
     }
 
@@ -113,9 +113,9 @@ class YukiFrozenDispatchTest {
 
         assertTrue(YukiFrozenDispatch.setAppFrozen(packageName, true))
 
-        verify(exactly = 1) { ShellPolicy.setAppDisabled(packageName, true) }
+        verify(exactly = 1) { ShellOperations.setAppDisabled(packageName, true) }
         verify(exactly = 0) {
-            ShellPolicy.setAppSuspended(any(), any())
+            ShellOperations.setAppSuspended(any(), any())
             ShizukuPolicy.setAppSuspended(any(), any())
             DevicePolicy.setAppSuspended(any(), any())
             DhizukuPolicy.setAppSuspended(any(), any())
@@ -125,8 +125,8 @@ class YukiFrozenDispatchTest {
 
     private fun verifyNoDisabledOrHiddenFallback() {
         verify(exactly = 0) {
-            ShellPolicy.setAppDisabled(any(), any())
-            ShellPolicy.setAppHidden(any(), any())
+            ShellOperations.setAppDisabled(any(), any())
+            ShellOperations.setAppHidden(any(), any())
             ShizukuPolicy.setAppDisabled(any(), any())
             ShizukuPolicy.setAppHidden(any(), any())
             DevicePolicy.setAppHidden(any(), any())

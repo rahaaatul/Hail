@@ -25,6 +25,7 @@ import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
 import rgx.yuki.services.AutoFreezeService
 import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.AppMetaStore
 import rgx.yuki.utils.DhizukuPolicy
 import rgx.yuki.utils.Log
 import rgx.yuki.utils.SettingsDataStore
@@ -115,21 +116,21 @@ class YukiApp : Application() {
                 packageName: String,
                 user: UserHandle,
             ) {
-                AppMetaCache.invalidatePackage(packageName)
+                AppMetaStore.invalidatePackage(packageName)
             }
 
             override fun onPackageRemoved(
                 packageName: String,
                 user: UserHandle,
             ) {
-                AppMetaCache.invalidatePackage(packageName)
+                AppMetaStore.invalidatePackage(packageName)
             }
 
             override fun onPackageChanged(
                 packageName: String,
                 user: UserHandle,
             ) {
-                AppMetaCache.invalidatePackage(packageName)
+                AppMetaStore.invalidatePackage(packageName)
             }
 
             override fun onPackagesAvailable(
@@ -137,7 +138,7 @@ class YukiApp : Application() {
                 user: UserHandle,
                 available: Boolean,
             ) {
-                packageNames.forEach { AppMetaCache.invalidatePackage(it) }
+                packageNames.forEach { AppMetaStore.invalidatePackage(it) }
             }
 
             override fun onPackagesUnavailable(
@@ -145,21 +146,21 @@ class YukiApp : Application() {
                 user: UserHandle,
                 available: Boolean,
             ) {
-                packageNames.forEach { AppMetaCache.invalidatePackage(it) }
+                packageNames.forEach { AppMetaStore.invalidatePackage(it) }
             }
 
             override fun onPackagesSuspended(
                 packageNames: Array<String>,
                 user: UserHandle,
             ) {
-                packageNames.forEach { AppMetaCache.invalidatePackage(it) }
+                packageNames.forEach { AppMetaStore.invalidatePackage(it) }
             }
 
             override fun onPackagesUnsuspended(
                 packageNames: Array<String>,
                 user: UserHandle,
             ) {
-                packageNames.forEach { AppMetaCache.invalidatePackage(it) }
+                packageNames.forEach { AppMetaStore.invalidatePackage(it) }
             }
         }
 

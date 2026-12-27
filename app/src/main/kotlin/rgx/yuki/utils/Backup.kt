@@ -13,6 +13,8 @@ import rgx.yuki.backup.BackupOptions
 import rgx.yuki.backup.RestoreOptions
 import rgx.yuki.backup.RestorePlan
 import rgx.yuki.backup.SettingsBackup
+import rgx.yuki.utils.SettingsDataStore
+import rgx.yuki.utils.SettingsRepository
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -387,43 +389,46 @@ private suspend fun applyActions(actions: List<JSONObject>) {
 
 private suspend fun applySettings(settings: SettingsBackup?) {
     if (settings == null) return
-    SettingsDataStore.updateSettings {
-        // Restore only the settings that were backed up; never wipe fields
-        // absent from the archive. Proto3 optional fields use hasXxx() to
-        // distinguish "set" from "default".
-        val appliedSettings =
-            listOf(
-                settings.hasSortBy() to { setSortBy(settings.sortBy) },
-                // Map fields have no hasXxx(); an empty map means "not backed up".
-                settings.sortDirectionsMap.isNotEmpty() to { putAllSortDirections(settings.sortDirectionsMap) },
-                settings.hasWorkingMode() to { setWorkingMode(settings.workingMode) },
-                settings.hasAppTheme() to { setAppTheme(settings.appTheme) },
-                settings.hasIconPack() to { setIconPack(settings.iconPack) },
-                settings.hasTileAction() to { setTileAction(settings.tileAction) },
-                settings.hasDynamicShortcutAction() to { setDynamicShortcutAction(settings.dynamicShortcutAction) },
-                settings.hasFilterUserApps() to { setFilterUserApps(settings.filterUserApps) },
-                settings.hasFilterSystemApps() to { setFilterSystemApps(settings.filterSystemApps) },
-                settings.hasFilterEnabledApps() to { setFilterEnabledApps(settings.filterEnabledApps) },
-                settings.hasFilterDisabledApps() to { setFilterDisabledApps(settings.filterDisabledApps) },
-                settings.hasFilterSuspendedApps() to { setFilterSuspendedApps(settings.filterSuspendedApps) },
-                settings.hasFilterHiddenApps() to { setFilterHiddenApps(settings.filterHiddenApps) },
-                settings.hasFilterStoppedApps() to { setFilterStoppedApps(settings.filterStoppedApps) },
-                settings.hasFilterUninstalledApps() to { setFilterUninstalledApps(settings.filterUninstalledApps) },
-                settings.hasBiometricLogin() to { setBiometricLogin(settings.biometricLogin) },
-                settings.hasGrayscaleIcon() to { setGrayscaleIcon(settings.grayscaleIcon) },
-                settings.hasHideSectionHeaders() to { setHideSectionHeaders(settings.hideSectionHeaders) },
-                settings.hasCompactIcon() to { setCompactIcon(settings.compactIcon) },
-                settings.hasSynthesizeAdaptiveIcons() to { setSynthesizeAdaptiveIcons(settings.synthesizeAdaptiveIcons) },
-                settings.hasFuzzySearch() to { setFuzzySearch(settings.fuzzySearch) },
-                settings.hasNineKeySearch() to { setNineKeySearch(settings.nineKeySearch) },
-                settings.hasAutoFreezeAfterLock() to { setAutoFreezeAfterLock(settings.autoFreezeAfterLock) },
-                settings.hasSkipWhileCharging() to { setSkipWhileCharging(settings.skipWhileCharging) },
-                settings.hasSkipForegroundApp() to { setSkipForegroundApp(settings.skipForegroundApp) },
-                settings.hasSkipNotifyingApp() to { setSkipNotifyingApp(settings.skipNotifyingApp) },
-                settings.hasHomeFontSize() to { setHomeFontSize(settings.homeFontSize) },
-                settings.hasAutoFreezeDelay() to { setAutoFreezeDelay(settings.autoFreezeDelay) },
-            )
-        appliedSettings.forEach { (condition, apply) -> if (condition) apply() }
+    SettingsRepository.updateSettings { current ->
+        listOf<Pair<Boolean, (SettingsData) -> SettingsData>>(
+            settings.hasSortBy() to { it.copy(sortBy = settings.sortBy) },
+            // Map fields have no hasXxx(); an empty map means "not backed up".
+            settings.sortDirectionsMap.isNotEmpty() to { it.copy(sortDirections = settings.sortDirectionsMap.toMutableMap()) },
+            settings.hasFilterUserApps() to { it.copy(filterUserApps = settings.filterUserApps) },
+            settings.hasFilterSystemApps() to { it.copy(filterSystemApps = settings.filterSystemApps) },
+            settings.hasFilterEnabledApps() to { it.copy(filterEnabledApps = settings.filterEnabledApps) },
+            settings.hasFilterDisabledApps() to { it.copy(filterDisabledApps = settings.filterDisabledApps) },
+            settings.hasFilterSuspendedApps() to { it.copy(filterSuspendedApps = settings.filterSuspendedApps) },
+            settings.hasFilterHiddenApps() to { it.copy(filterHiddenApps = settings.filterHiddenApps) },
+            settings.hasFilterStoppedApps() to { it.copy(filterStoppedApps = settings.filterStoppedApps) },
+            settings.hasFilterUninstalledApps() to { it.copy(filterUninstalledApps = settings.filterUninstalledApps) },
+            settings.hasWorkingMode() to { it.copy(workingMode = settings.workingMode) },
+            settings.hasAppTheme() to { it.copy(appTheme = settings.appTheme) },
+            settings.hasIconPack() to { it.copy(iconPack = settings.iconPack) },
+            settings.hasTileAction() to { it.copy(tileAction = settings.tileAction) },
+            settings.hasDynamicShortcutAction() to { it.copy(dynamicShortcutAction = settings.dynamicShortcutAction) },
+            settings.hasBiometricLogin() to { it.copy(biometricLogin = settings.biometricLogin) },
+            settings.hasGrayscaleIcon() to { it.copy(grayscaleIcon = settings.grayscaleIcon) },
+            settings.hasHideSectionHeaders() to { it.copy(hideSectionHeaders = settings.hideSectionHeaders) },
+            settings.hasCompactIcon() to { it.copy(compactIcon = settings.compactIcon) },
+            settings.hasSynthesizeAdaptiveIcons() to { it.copy(synthesizeAdaptiveIcons = settings.synthesizeAdaptiveIcons) },
+            settings.hasFuzzySearch() to { it.copy(fuzzySearch = settings.fuzzySearch) },
+            settings.hasNineKeySearch() to { it.copy(nineKeySearch = settings.nineKeySearch) },
+            settings.hasAutoFreezeAfterLock() to { it.copy(autoFreezeAfterLock = settings.autoFreezeAfterLock) },
+            settings.hasSkipWhileCharging() to { it.copy(skipWhileCharging = settings.skipWhileCharging) },
+            settings.hasSkipForegroundApp() to { it.copy(skipForegroundApp = settings.skipForegroundApp) },
+            settings.hasSkipNotifyingApp() to { it.copy(skipNotifyingApp = settings.skipNotifyingApp) },
+            settings.hasHomeFontSize() to { it.copy(homeFontSize = settings.homeFontSize) },
+            settings.hasAutoFreezeDelay() to { it.copy(autoFreezeDelay = settings.autoFreezeDelay) },
+            settings.hasThemeSchemeIndex() to { it.copy(themeSchemeIndex = settings.themeSchemeIndex) },
+            settings.hasThemePaletteIndex() to { it.copy(themePaletteIndex = settings.themePaletteIndex) },
+            settings.hasThemeSeedColor() to { it.copy(themeSeedColor = settings.themeSeedColor) },
+            settings.hasThemeSpecVersion() to { it.copy(themeSpecVersion = settings.themeSpecVersion) },
+            settings.hasThemeDynamic() to { it.copy(themeDynamic = settings.themeDynamic) },
+            settings.hasThemeContrastLevel() to { it.copy(themeContrastLevel = settings.themeContrastLevel) },
+            settings.hasThemeAnimationSpeed() to { it.copy(themeAnimationSpeed = settings.themeAnimationSpeed) },
+        ).filter { it.first }
+            .fold(current) { acc, transform -> transform.second(acc) }
     }
 }
 

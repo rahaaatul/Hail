@@ -54,12 +54,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.CoroutineScope
@@ -71,6 +71,7 @@ import rgx.yuki.YukiApi
 import rgx.yuki.YukiAppInfo
 import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
+import rgx.yuki.YukiDataStore
 import rgx.yuki.extensions.exportFileName
 import rgx.yuki.ui.apps.FilterBottomSheetContent
 import rgx.yuki.ui.components.BottomSheet
@@ -87,9 +88,11 @@ import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
 import rgx.yuki.utils.AppActions
 import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.AppMetaStore
 import rgx.yuki.utils.Files
 import rgx.yuki.utils.Packages
 import rgx.yuki.utils.Shortcuts
+import rgx.yuki.utils.StateWriter
 import rgx.yuki.utils.UI
 import java.io.FileInputStream
 
@@ -128,7 +131,7 @@ fun HomeRoute(navigator: Navigator? = null) {
         val observer =
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
-                    AppMetaCache.invalidateState(YukiData.checkedList.map { it.packageName })
+                    AppMetaStore.invalidateState(YukiData.checkedList.map { it.packageName })
                     AppMetaCache.prefetchPackages(YukiData.checkedList.map { it.packageName })
                 }
             }
@@ -472,7 +475,6 @@ private fun HomeFilterSheet(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded),
         )
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { runCatching { sheetState.show() } }
 
     fun dismiss() {
         scope.launch { animateHide(sheetState) { onDismissRequest() } }
@@ -615,8 +617,10 @@ private fun applyTagSelection(
     }
     if (info.tagIdList.isEmpty()) {
         viewModel.removeFromChecked(listOf(info.packageName))
+    } else {
+        // Row-level write through StateWriter instead of a full snapshot diff.
+        YukiDataStore.scope.launch { StateWriter.setTags(info.packageName, info.tagIdList.toList()) }
     }
-    YukiData.saveApps()
 }
 
 private fun createPinShortcut(info: YukiAppInfo) {

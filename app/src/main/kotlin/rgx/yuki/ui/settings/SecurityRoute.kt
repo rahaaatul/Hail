@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -27,8 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import me.zhanghai.compose.preference.ProvidePreferenceTheme
-import me.zhanghai.compose.preference.SwitchPreference
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiSettings
@@ -38,6 +37,7 @@ import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.icons.Fingerprint
 import rgx.yuki.ui.navigation.Navigator
 import rgx.yuki.ui.theme.AppTheme
+import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.Shortcuts
 
@@ -57,14 +57,34 @@ fun SecurityRoute(
         }
 
     AppTheme {
-        ProvidePreferenceTheme {
-            SecurityScreen(
-                navigator = navigator,
-                onBack = onBack,
-                biometricLoginState = biometricLoginState,
-            )
-        }
+        SecurityScreen(
+            navigator = navigator,
+            onBack = onBack,
+            biometricLoginState = biometricLoginState,
+        )
     }
+}
+
+@Composable
+private fun SecurityTopBar(
+    navigator: Navigator?,
+    onBack: (() -> Unit)?,
+    scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior,
+) {
+    YukiBarLarge(
+        title = { Text(text = stringResource(R.string.title_security)) },
+        navigationIcon = {
+            if (isCompactWidth()) {
+                IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
+                    Icon(
+                        imageVector = ArrowBack,
+                        contentDescription = stringResource(R.string.action_back),
+                    )
+                }
+            }
+        },
+        scrollBehavior = scrollBehavior,
+    )
 }
 
 @Composable
@@ -73,6 +93,7 @@ private fun SecurityScreen(
     onBack: (() -> Unit)? = null,
     biometricLoginState: MutableState<Boolean>,
 ) {
+    val darkTheme = rememberAppDarkTheme()
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
             snapAnimationSpec =
@@ -86,40 +107,43 @@ private fun SecurityScreen(
             Modifier
                 .fillMaxSize()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            YukiBarLarge(
-                title = { Text(text = stringResource(R.string.title_security)) },
-                navigationIcon = {
-                    if (isCompactWidth()) {
-                        IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
-                            Icon(
-                                imageVector = ArrowBack,
-                                contentDescription = stringResource(R.string.action_back),
-                            )
-                        }
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-            )
-        },
+        topBar = { SecurityTopBar(navigator = navigator, onBack = onBack, scrollBehavior = scrollBehavior) },
         contentWindowInsets =
             WindowInsets.safeDrawing.only(
                 WindowInsetsSides.Horizontal,
             ),
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            ProvidePreferenceTheme {
-                androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    item(key = R.string.action_biometric, contentType = "SwitchPreference") {
-                        SwitchPreference(
-                            value = biometricLoginState.value,
-                            onValueChange = { biometricLoginState.value = it },
-                            title = { Text(text = stringResource(R.string.action_biometric)) },
-                            icon = { Icon(imageVector = Fingerprint, contentDescription = null) },
-                        )
-                    }
-                }
-            }
+            SecurityList(biometricLoginState = biometricLoginState, darkTheme = darkTheme)
+        }
+    }
+}
+
+@Composable
+private fun SecurityList(
+    biometricLoginState: MutableState<Boolean>,
+    darkTheme: Boolean,
+) {
+    androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
+        item(key = R.string.action_biometric, contentType = "SettingsRow") {
+            SettingsRow(
+                row =
+                    SettingsRowModel(
+                        id = "biometric",
+                        title = R.string.action_biometric,
+                        icon = Fingerprint,
+                        iconColor = SettingsTileColor.ORANGE,
+                    ),
+                darkTheme = darkTheme,
+                shapeState = SettingsShapeState.ALL,
+                onClick = { biometricLoginState.value = !biometricLoginState.value },
+                trailing = {
+                    Switch(
+                        checked = biometricLoginState.value,
+                        onCheckedChange = { biometricLoginState.value = it },
+                    )
+                },
+            )
         }
     }
 }

@@ -2,8 +2,10 @@ package rgx.yuki.utils
 
 import android.content.pm.ApplicationInfo
 import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
@@ -39,51 +41,117 @@ object AppMetaCache {
         val sourceSignature: String,
     )
 
-    private val cache = ConcurrentHashMap<String, Entry>()
-    private val installedApplications = ConcurrentHashMap<String, ApplicationInfo>()
-    private val packageLocks = ConcurrentHashMap<String, Mutex>()
+    internal val cache = ConcurrentHashMap<String, Entry>()
+    internal val installedApplications = ConcurrentHashMap<String, ApplicationInfo>()
+    internal val packageLocks = ConcurrentHashMap<String, Mutex>()
 
     // loadLabel() loads each app's APK resources while holding the process-wide
     // ResourcesManager lock. Fanning out one coroutine per app (100+) starves the main
     // thread on a configuration change and triggers ANRs, so cap how many load at once.
     private const val LABEL_LOAD_CONCURRENCY = 4
-    private val labelLoadPermits = Semaphore(LABEL_LOAD_CONCURRENCY)
+    internal val labelLoadPermits = Semaphore(LABEL_LOAD_CONCURRENCY)
 
     // A cache-ready gate that never completes must not hang prefetch indefinitely.
     private const val CACHE_READY_TIMEOUT_MS = 5_000L
 
     // Named so the migration versions read as a version pair rather than two bare integers.
+    private const val DB_VERSION_1 = 1
+    private const val DB_VERSION_2 = 2
+    private const val DB_VERSION_3 = 3
+    private const val DB_VERSION_4 = 4
+    private const val DB_VERSION_5 = 5
     private const val DB_VERSION_6 = 6
     private const val DB_VERSION_7 = 7
     private const val DB_VERSION_8 = 8
+    private const val DB_VERSION_9 = 9
 
-    // Tests swap in an in-memory database; production always uses the lazy builder below.
+    // Tests swap in an in-memory database; production always uses the builder below.
     private var databaseOverride: AppMetadataDatabase? = null
 
-    private val databaseDelegate by lazy {
-        Room
-            .databaseBuilder(YukiApp.app, AppMetadataDatabase::class.java, "app_metadata.db")
-            .addMigrations(
-                MIGRATION_1_2,
-                MIGRATION_2_3,
-                MIGRATION_3_4,
-                MIGRATION_4_5,
-                MIGRATION_5_6,
-                MIGRATION_6_7,
-                MIGRATION_7_8,
-            ).build()
+    // Foreign keys are declared in the schema but SQLite enforces them only when PRAGMA
+    // foreign_keys = ON is executed on each connection. Run it idempotently in onOpen so the
+    // production database enforces FK constraints without changing any schema or migration.
+    private val foreignKeyCallback =
+        object : RoomDatabase.Callback() {
+            override suspend fun onOpen(db: androidx.sqlite.SQLiteConnection) {
+                db.prepare("PRAGMA foreign_keys = ON").use { it.step() }
+            }
+        }
+
+    // Exposed so the UI can warn the user when the database file was quarantined due to
+    // physical corruption and prompt a restore from backup. Never silently starts blank.
+    private val _databaseQuarantined = MutableStateFlow(false)
+    val databaseQuarantined: StateFlow<Boolean> = _databaseQuarantined
+
+    private val _quarantinedFilePath = MutableStateFlow<String?>(null)
+    val quarantinedFilePath: StateFlow<String?> = _quarantinedFilePath
+
+    private val _quarantinedTimestamp = MutableStateFlow<Long?>(null)
+    val quarantinedTimestamp: StateFlow<Long?> = _quarantinedTimestamp
+
+    /**
+     * Clears the quarantine flags after the user has acknowledged the warning (e.g., after
+     * restoring from backup or dismissing the notice).
+     */
+    val acknowledgeQuarantine: () -> Unit = {
+        _databaseQuarantined.value = false
+        _quarantinedFilePath.value = null
+        _quarantinedTimestamp.value = null
     }
+    private val databaseLock = Any()
+    private var databaseInstance: AppMetadataDatabase? = null
 
-    private val database: AppMetadataDatabase get() = databaseOverride ?: databaseDelegate
-
-    internal fun database(): AppMetadataDatabase = database
+    internal fun database(): AppMetadataDatabase {
+        databaseOverride?.let { return it }
+        return synchronized(databaseLock) {
+            databaseInstance ?: run {
+                val buildDb: () -> AppMetadataDatabase = {
+                    Room
+                        .databaseBuilder(YukiApp.app, AppMetadataDatabase::class.java, "app_metadata.db")
+                        .addMigrations(
+                            MIGRATION_1_2,
+                            MIGRATION_2_3,
+                            MIGRATION_3_4,
+                            MIGRATION_4_5,
+                            MIGRATION_5_6,
+                            MIGRATION_6_7,
+                            MIGRATION_7_8,
+                            MIGRATION_8_9,
+                        ).setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
+                        .addCallback(foreignKeyCallback)
+                        .build()
+                }
+                val db = buildDb()
+                // Force open and run a lightweight integrity check so physical corruption is
+                // detected at startup rather than surfacing as a crash mid-query.
+                val integrity = DatabaseIntegrity.check(db)
+                val result =
+                    if (integrity is IntegrityResult.Corrupt) {
+                        val quarantined = DatabaseIntegrity.quarantine(db, "app_metadata.db")
+                        if (quarantined != null) {
+                            _quarantinedFilePath.value = quarantined.first
+                            _quarantinedTimestamp.value = quarantined.second
+                        }
+                        _databaseQuarantined.value = true
+                        integrity.cause?.let { android.util.Log.e("AppMetaCache", "Database corrupt; quarantined", it) }
+                            ?: android.util.Log.e("AppMetaCache", "Database corrupt (quick_check failed); quarantined")
+                        buildDb()
+                    } else {
+                        db
+                    }
+                databaseInstance = result
+                result
+            }
+        }
+    }
 
     internal fun useDatabaseForTest(database: AppMetadataDatabase?) {
         databaseOverride = database
+        synchronized(databaseLock) { databaseInstance = null }
     }
 
-    private val scope = YukiApp.app.applicationScope
-    private val revisionState = MutableStateFlow(0L)
+    internal val scope = YukiApp.app.applicationScope
+    internal val revisionState = MutableStateFlow(0L)
     val revision: StateFlow<Long> = revisionState
 
     private val cacheReadyDeferred = CompletableDeferred<Unit>()
@@ -109,20 +177,9 @@ object AppMetaCache {
             ?: packageName
     }
 
-    fun cachedApplications(): List<ApplicationInfo> = installedApplications.values.toList()
-
-    private suspend fun loadDatabaseIntoCache() {
-        runCatching {
-            database.appMetadataDao().loadAll().forEach { entity ->
-                cache[entity.packageName] = entity.toEntry()
-            }
-            revisionState.value++
-        }
-    }
-
     fun warmUp(): Job =
         scope.launch {
-            loadDatabaseIntoCache()
+            AppMetaStore.loadDatabaseIntoCache()
             cacheReadyDeferred.complete(Unit)
             prefetch(Packages.getInstalledApplications()).join()
         }
@@ -150,7 +207,7 @@ object AppMetaCache {
                 }
             }
             if (removed.isNotEmpty()) revisionState.value++
-            persist()
+            AppMetaStore.persist()
             AppIconCache.prefetch(YukiApp.app, applicationInfo)
         }
 
@@ -170,7 +227,7 @@ object AppMetaCache {
     }
 
     suspend fun getInstalledApplicationsCacheFirst(forceRefresh: Boolean = false): List<ApplicationInfo> {
-        cachedApplications().takeIf { it.isNotEmpty() && !forceRefresh }?.let { return it }
+        AppMetaStore.cachedApplications().takeIf { it.isNotEmpty() && !forceRefresh }?.let { return it }
         val refreshed = withContext(Dispatchers.IO) { Packages.getInstalledApplications() }
         // State is re-derived asynchronously; callers render UNKNOWN until the revision bumps.
         prefetch(refreshed)
@@ -183,77 +240,10 @@ object AppMetaCache {
                 .map { packageName ->
                     async { labelLoadPermits.withPermit { loadIfStale(packageName) } }
                 }.awaitAll()
-            persist()
+            AppMetaStore.persist()
         }
 
-    fun clearAndRebuild(): Job =
-        scope.launch {
-            cache.clear()
-            packageLocks.clear()
-            database.appMetadataDao().deleteAll()
-            revisionState.value++
-            val applicationInfo = Packages.getInstalledApplications()
-            val installedPackages = applicationInfo.mapTo(HashSet()) { it.packageName }
-            applicationInfo
-                .map { info ->
-                    async { labelLoadPermits.withPermit { loadIfStale(info.packageName, info) } }
-                }.awaitAll()
-            val toRemove = packageLocks.keys.filterNot { it in installedPackages }
-            toRemove.forEach { packageLocks.remove(it) }
-            persist()
-            AppIconCache.prefetch(YukiApp.app, applicationInfo)
-        }
-
-    /**
-     * Re-derives the cached and persisted state of [packageNames] from PackageManager.
-     *
-     * Runs on [scope] because the binder queries must not block the caller, and writes the delta to
-     * Room so the corrected state survives a process death.
-     */
-    fun invalidateState(packageNames: Collection<String>) {
-        scope.launch {
-            val changed =
-                withContext(Dispatchers.IO) {
-                    packageNames.mapNotNull { packageName ->
-                        val info = Packages.getApplicationInfoOrNull(packageName)
-                        cache.computeIfPresent(packageName) { _, entry ->
-                            entry.withFreshState(info)
-                        }
-                    }
-                }
-            if (changed.isNotEmpty()) runCatching { database.appMetadataDao().upsertAll(changed.map { it.toEntity() }) }
-            revisionState.value++
-        }
-    }
-
-    /**
-     * Targeted refresh for a single package after a package-change event (add/remove/enable/
-     * disable/suspend/hide). Updates the installed-apps map and metadata cache, then bumps the
-     * revision so the list re-filters. Unlike [invalidateState] this also re-derives the state
-     * (including UNINSTALLED) and keeps [installedApplications] in sync.
-     */
-    fun invalidatePackage(packageName: String): Job =
-        scope.launch {
-            withContext(Dispatchers.IO) {
-                val info = Packages.getApplicationInfoOrNull(packageName)
-                if (info == null) {
-                    installedApplications.remove(packageName)
-                } else {
-                    installedApplications[packageName] = info
-                }
-                labelLoadPermits.withPermit { loadIfStale(packageName, info) }
-                // The icon memory LRU is keyed only by package/user/size, so a reinstall would
-                // keep serving the "missing APK" icon; the disk key already carries the signature.
-                AppIconCache.invalidate(packageName)
-                // Persist the single re-derived row: a process death must not resurrect the stale
-                // Room entry for a package that was uninstalled or changed while we were stopped.
-                cache[packageName]?.let { entry ->
-                    runCatching { database.appMetadataDao().upsertAll(listOf(entry.toEntity())) }
-                }
-            }
-        }
-
-    private suspend fun loadIfStale(
+    internal suspend fun loadIfStale(
         packageName: String,
         knownInfo: ApplicationInfo? = null,
     ) {
@@ -281,7 +271,7 @@ object AppMetaCache {
                 if (info == null) {
                     current?.copy(installed = false, state = YukiAppInfo.State.NOT_FOUND)
                 } else {
-                    Entry(
+                    AppMetaCache.Entry(
                         packageName = packageName,
                         name = info.loadLabel(YukiApp.app.packageManager).toString(),
                         isSystemApp = info.flags and ApplicationInfo.FLAG_SYSTEM != 0,
@@ -289,8 +279,8 @@ object AppMetaCache {
                         lastUpdateTime = packageInfo?.lastUpdateTime ?: 0L,
                         flags = info.flags,
                         enabled = info.enabled,
-                        installed = installedFrom(info),
-                        state = stateFrom(info),
+                        installed = AppMetaState.installedFrom(info),
+                        state = AppMetaState.stateFrom(info),
                         sourceSignature = sourceSignature,
                     )
                 }
@@ -299,123 +289,44 @@ object AppMetaCache {
         }
     }
 
-    internal fun installedFrom(info: ApplicationInfo?): Boolean {
-        // Mirrors Packages.isInstalled: a broken record keeps FLAG_INSTALLED but its APK is gone.
-        return info != null &&
-            info.flags and ApplicationInfo.FLAG_INSTALLED != 0 &&
-            (info.sourceDir == null || File(info.sourceDir).exists())
-    }
-
-    /**
-     * Re-derives every flag-derived field of an entry, including `enabled`.
-     *
-     * `state` alone cannot detect an enable/disable toggle: it does not change sourceDir, APK mtime
-     * or lastUpdateTime, so the source signature still matches and a copy that only refreshes
-     * state/installed would leave `enabled` stale forever.
-     */
-    internal fun Entry.withFreshState(info: ApplicationInfo?): Entry =
-        copy(
-            installed = installedFrom(info),
-            state = stateFrom(info),
-            enabled = info?.enabled ?: false,
-        )
-
-    internal fun stateFrom(info: ApplicationInfo?): YukiAppInfo.State {
-        if (info == null) return YukiAppInfo.State.NOT_FOUND
-        return when {
-            !installedFrom(info) -> YukiAppInfo.State.UNINSTALLED
-            isSuspended(info) -> YukiAppInfo.State.SUSPENDED
-            isHidden(info) -> YukiAppInfo.State.HIDDEN
-            isStopped(info) -> YukiAppInfo.State.STOPPED
-            isDisabled(info) -> YukiAppInfo.State.DISABLED
-            else -> YukiAppInfo.State.ENABLED
-        }
-    }
-
-    // Packages.isApp* re-query PackageManager for each flag; derive the same checks from a single
-    // already-fetched ApplicationInfo so one lookup serves the whole state.
-    private fun isSuspended(info: ApplicationInfo): Boolean = Target.N && info.flags and ApplicationInfo.FLAG_SUSPENDED == ApplicationInfo.FLAG_SUSPENDED
-
-    // privateFlags is @hide and absent on some ApplicationInfo instances (test doubles, future
-    // platforms); a missing field means the hidden bit cannot be read, so treat it as not hidden.
-    private fun isHidden(info: ApplicationInfo): Boolean =
-        runCatching {
-            (ApplicationInfo::class.java.getField("privateFlags").get(info) as Int) and 1 == 1
-        }.getOrDefault(false)
-
-    private fun isStopped(info: ApplicationInfo): Boolean = info.flags and ApplicationInfo.FLAG_STOPPED == ApplicationInfo.FLAG_STOPPED
-
-    private fun isDisabled(info: ApplicationInfo): Boolean = info.enabled.not()
-
-    private suspend fun persist() {
-        runCatching {
-            database.appMetadataDao().upsertAll(cache.values.map { it.toEntity() })
-        }
-    }
-
-    private fun AppMetadataEntity.toEntry() =
-        Entry(
-            packageName = packageName,
-            name = name,
-            isSystemApp = systemApp,
-            firstInstallTime = firstInstallTime,
-            lastUpdateTime = lastUpdateTime,
-            flags = flags,
-            enabled = enabled,
-            installed = installed,
-            state = YukiAppInfo.State.values()[frozen.coerceIn(0, YukiAppInfo.State.values().size - 1)],
-            sourceSignature = sourceSignature,
-        )
-
-    private fun Entry.toEntity() =
-        AppMetadataEntity(
-            packageName = packageName,
-            name = name,
-            systemApp = isSystemApp,
-            firstInstallTime = firstInstallTime,
-            lastUpdateTime = lastUpdateTime,
-            flags = flags,
-            enabled = enabled,
-            installed = installed,
-            frozen = state.ordinal,
-            sourceSignature = sourceSignature,
-        )
-
     private val MIGRATION_1_2 =
-        object : Migration(1, 2) {
+        object : Migration(DB_VERSION_1, DB_VERSION_2) {
             override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL("ALTER TABLE app_metadata ADD COLUMN installed INTEGER NOT NULL DEFAULT 0")
             }
         }
 
     private val MIGRATION_2_3 =
-        object : Migration(2, 3) {
+        object : Migration(DB_VERSION_2, DB_VERSION_3) {
             override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL(
                     "CREATE TABLE IF NOT EXISTS actions (id TEXT NOT NULL, launchPackage TEXT NOT NULL, PRIMARY KEY(id))",
                 )
                 connection.execSQL(
-                    "CREATE TABLE IF NOT EXISTS action_dependencies (actionId TEXT NOT NULL, packageName TEXT NOT NULL, ordering INTEGER NOT NULL, PRIMARY KEY(actionId, packageName), FOREIGN KEY(actionId) REFERENCES actions(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+                    "CREATE TABLE IF NOT EXISTS action_dependencies (" +
+                        "actionId TEXT NOT NULL, packageName TEXT NOT NULL, ordering INTEGER NOT NULL, " +
+                        "PRIMARY KEY(actionId, packageName), " +
+                        "FOREIGN KEY(actionId) REFERENCES actions(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
                 )
             }
         }
 
     private val MIGRATION_3_4 =
-        object : Migration(3, 4) {
+        object : Migration(DB_VERSION_3, DB_VERSION_4) {
             override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL("DROP INDEX IF EXISTS index_action_dependencies_actionId")
             }
         }
 
     private val MIGRATION_4_5 =
-        object : Migration(4, 5) {
+        object : Migration(DB_VERSION_4, DB_VERSION_5) {
             override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL("ALTER TABLE app_metadata ADD COLUMN frozen INTEGER NOT NULL DEFAULT 0")
             }
         }
 
     private val MIGRATION_5_6 =
-        object : Migration(5, 6) {
+        object : Migration(DB_VERSION_5, DB_VERSION_6) {
             override suspend fun migrate(connection: SQLiteConnection) {
                 connection.execSQL(
                     "CREATE TABLE app_metadata_new (" +
@@ -490,6 +401,81 @@ object AppMetaCache {
                 )
                 connection.execSQL("DROP TABLE checked_apps")
                 connection.execSQL("ALTER TABLE checked_apps_new RENAME TO checked_apps")
+            }
+        }
+
+    private const val CREATE_THEME_SETTINGS_SQL =
+        "CREATE TABLE IF NOT EXISTS theme_settings (" +
+            "id INTEGER NOT NULL, " +
+            "themeSchemeIndex INTEGER NOT NULL, " +
+            "themePaletteIndex INTEGER NOT NULL, " +
+            "themeSeedColor INTEGER NOT NULL, " +
+            "themeSpecVersion INTEGER NOT NULL, " +
+            "themeDynamic INTEGER NOT NULL, " +
+            "themeContrastLevel INTEGER NOT NULL, " +
+            "themeAnimationSpeed INTEGER NOT NULL, " +
+            "PRIMARY KEY(id))"
+
+    private const val CREATE_FILTER_SETTINGS_SQL =
+        "CREATE TABLE IF NOT EXISTS filter_settings (" +
+            "id INTEGER NOT NULL, " +
+            "filterUserApps INTEGER NOT NULL, " +
+            "filterSystemApps INTEGER NOT NULL, " +
+            "filterEnabledApps INTEGER NOT NULL, " +
+            "filterDisabledApps INTEGER NOT NULL, " +
+            "filterSuspendedApps INTEGER NOT NULL, " +
+            "filterHiddenApps INTEGER NOT NULL, " +
+            "filterStoppedApps INTEGER NOT NULL, " +
+            "filterUninstalledApps INTEGER NOT NULL, " +
+            "PRIMARY KEY(id))"
+
+    private const val CREATE_APPEARANCE_SETTINGS_SQL =
+        "CREATE TABLE IF NOT EXISTS appearance_settings (" +
+            "id INTEGER NOT NULL, " +
+            "appTheme TEXT NOT NULL, " +
+            "iconPack TEXT NOT NULL, " +
+            "grayscaleIcon INTEGER NOT NULL, " +
+            "hideSectionHeaders INTEGER NOT NULL, " +
+            "compactIcon INTEGER NOT NULL, " +
+            "synthesizeAdaptiveIcons INTEGER NOT NULL, " +
+            "homeFontSize REAL NOT NULL, " +
+            "workingMode TEXT NOT NULL, " +
+            "biometricLogin INTEGER NOT NULL, " +
+            "tileAction TEXT NOT NULL, " +
+            "dynamicShortcutAction TEXT NOT NULL, " +
+            "autoFreezeAfterLock INTEGER NOT NULL, " +
+            "autoFreezeDelay REAL NOT NULL, " +
+            "skipWhileCharging INTEGER NOT NULL, " +
+            "skipForegroundApp INTEGER NOT NULL, " +
+            "skipNotifyingApp INTEGER NOT NULL, " +
+            "settingsMigratedFromSp INTEGER NOT NULL, " +
+            "fuzzySearch INTEGER NOT NULL, " +
+            "nineKeySearch INTEGER NOT NULL, " +
+            "font TEXT NOT NULL, " +
+            "PRIMARY KEY(id))"
+
+    private const val CREATE_SORT_PROFILE_SQL =
+        "CREATE TABLE IF NOT EXISTS sort_profile (" +
+            "id INTEGER NOT NULL, " +
+            "sortBy TEXT NOT NULL, " +
+            "PRIMARY KEY(id))"
+
+    private const val CREATE_SORT_DIRECTION_SQL =
+        "CREATE TABLE IF NOT EXISTS sort_direction (" +
+            "profileId INTEGER NOT NULL, " +
+            "field TEXT NOT NULL, " +
+            "ascending INTEGER NOT NULL, " +
+            "PRIMARY KEY(profileId, field), " +
+            "FOREIGN KEY(profileId) REFERENCES sort_profile(id) ON UPDATE NO ACTION ON DELETE CASCADE)"
+
+    internal val MIGRATION_8_9 =
+        object : Migration(DB_VERSION_8, DB_VERSION_9) {
+            override suspend fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(CREATE_THEME_SETTINGS_SQL)
+                connection.execSQL(CREATE_FILTER_SETTINGS_SQL)
+                connection.execSQL(CREATE_APPEARANCE_SETTINGS_SQL)
+                connection.execSQL(CREATE_SORT_PROFILE_SQL)
+                connection.execSQL(CREATE_SORT_DIRECTION_SQL)
             }
         }
 }

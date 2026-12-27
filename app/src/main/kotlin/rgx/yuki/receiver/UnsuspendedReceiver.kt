@@ -21,7 +21,7 @@ class UnsuspendedReceiver : BroadcastReceiver() {
                     )
                 }
                 app.setAutoFreezeService()
-            }
+            }.onFailure { }
         }
     }
 

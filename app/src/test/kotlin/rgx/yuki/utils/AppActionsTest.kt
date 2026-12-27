@@ -24,6 +24,8 @@ class AppActionsTest {
     fun setUp() {
         val mockApp = mockk<YukiApp>(relaxed = true)
         every { mockApp.packageManager } returns mockk(relaxed = true)
+        every { mockApp.getString(any(), any()) } returns "msg"
+        every { mockApp.getString(any()) } returns "msg"
         YukiApp.setAppForTest(mockApp)
 
         mockkObject(YukiSettings)
@@ -41,6 +43,9 @@ class AppActionsTest {
         runTest {
             every { YukiAppManager.isAppFrozen("missing") } returns false
             every { Packages.getApplicationInfoOrNull("missing") } returns null
+            every { Packages.getApplicationInfoOrNull("missing", any()) } returns null
+            every { Packages.getApplicationInfoOrNull(any()) } returns null
+            every { Packages.getApplicationInfoOrNull(any(), any()) } returns null
 
             val result = AppActions.ensureUnfrozen("missing")
 

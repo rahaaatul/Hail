@@ -10,17 +10,24 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -28,67 +35,43 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.zhanghai.compose.preference.ListPreference
-import me.zhanghai.compose.preference.ListPreferenceType
-import me.zhanghai.compose.preference.ProvidePreferenceTheme
-import me.zhanghai.compose.preference.SliderPreference
-import me.zhanghai.compose.preference.SwitchPreference
 import rgx.yuki.R
 import rgx.yuki.YukiApp.Companion.app
 import rgx.yuki.YukiData
 import rgx.yuki.YukiSettings
+import rgx.yuki.ui.RowTokens
 import rgx.yuki.ui.components.YukiBarLarge
-import rgx.yuki.ui.components.isCompactWidth
 import rgx.yuki.ui.icons.Apps
 import rgx.yuki.ui.icons.ArrowBack
 import rgx.yuki.ui.icons.DarkMode
-import rgx.yuki.ui.icons.DashboardCustomize
 import rgx.yuki.ui.icons.FilterBAndW
 import rgx.yuki.ui.icons.Layers
+import rgx.yuki.ui.icons.PageHeader
 import rgx.yuki.ui.icons.Palette
 import rgx.yuki.ui.icons.TextFields
 import rgx.yuki.ui.navigation.Navigator
+import rgx.yuki.ui.navigation.ThemeKey
 import rgx.yuki.ui.theme.AppTheme
+import rgx.yuki.ui.theme.rememberAppDarkTheme
 import rgx.yuki.utils.AppIconCache
 import rgx.yuki.utils.Packages
 import rgx.yuki.utils.SettingsData
 import rgx.yuki.utils.Target
 
-private data class AppearancePrefs(
-    val appTheme: MutableState<String>,
-    val iconPackValues: List<String>,
-    val iconPackNames: Map<String, String>,
-    val iconPack: MutableState<String>,
-    val grayscaleIcon: MutableState<Boolean>,
-    val hideSectionHeaders: MutableState<Boolean>,
-    val compactIcon: MutableState<Boolean>,
-    val synthesizeAdaptiveIcons: MutableState<Boolean>,
-    val homeFontSize: MutableState<Float>,
-)
-
 @Composable
-fun AppearanceRoute(
-    navigator: Navigator? = null,
-    onBack: (() -> Unit)? = null,
-) {
-    val context = LocalContext.current
+fun AppearanceRoute(navigator: Navigator? = null) {
     val scope = rememberCoroutineScope()
     val settingsState = YukiSettings.settingsData.collectAsStateWithLifecycle()
 
-    val appThemeState =
-        rememberSettingState(settingsState, SettingsData::appTheme) { value ->
-            YukiSettings.appTheme = value
-            app.setAppTheme(value)
-        }
     val (iconPackValuesState, iconPackNamesState) = rememberIconPackState(scope)
     val iconPackState =
         rememberSettingState(settingsState, SettingsData::iconPack) { value ->
@@ -99,11 +82,10 @@ fun AppearanceRoute(
     val hideSectionHeadersState = rememberSettingState(settingsState, SettingsData::hideSectionHeaders) { YukiSettings.hideSectionHeaders = it }
     val compactIconState = rememberSettingState(settingsState, SettingsData::compactIcon) { YukiSettings.compactIcon = it }
     val synthesizeAdaptiveIconsState = rememberSettingState(settingsState, SettingsData::synthesizeAdaptiveIcons) { YukiSettings.synthesizeAdaptiveIcons = it }
-    val homeFontSizeState = rememberSettingState(settingsState, SettingsData::homeFontSize) { YukiSettings.homeFontSize = it }
+    val animationSpeedState = rememberSettingState(settingsState, SettingsData::themeAnimationSpeed) { YukiSettings.themeAnimationSpeed = it }
 
     val prefs =
         AppearancePrefs(
-            appTheme = appThemeState,
             iconPackValues = iconPackValuesState.value,
             iconPackNames = iconPackNamesState.value,
             iconPack = iconPackState,
@@ -111,23 +93,20 @@ fun AppearanceRoute(
             hideSectionHeaders = hideSectionHeadersState,
             compactIcon = compactIconState,
             synthesizeAdaptiveIcons = synthesizeAdaptiveIconsState,
-            homeFontSize = homeFontSizeState,
+            animationSpeed = animationSpeedState,
         )
 
     AppTheme {
-        ProvidePreferenceTheme {
-            AppearanceScreen(navigator = navigator, onBack = onBack, prefs = prefs)
-        }
+        AppearanceScreen(navigator = navigator, prefs = prefs)
     }
 }
 
 @Composable
 private fun AppearanceScreen(
     navigator: Navigator?,
-    onBack: (() -> Unit)? = null,
     prefs: AppearancePrefs,
 ) {
-    val context = LocalContext.current
+    val darkTheme = rememberAppDarkTheme()
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
             snapAnimationSpec =
@@ -145,8 +124,8 @@ private fun AppearanceScreen(
             YukiBarLarge(
                 title = { Text(text = stringResource(R.string.title_appearance)) },
                 navigationIcon = {
-                    if (isCompactWidth()) {
-                        IconButton(onClick = { navigator?.let { it.goBack() } ?: onBack?.invoke() }) {
+                    if (navigator != null) {
+                        IconButton(onClick = { navigator.goBack() }) {
                             Icon(
                                 imageVector = ArrowBack,
                                 contentDescription = stringResource(R.string.action_back),
@@ -163,91 +142,101 @@ private fun AppearanceScreen(
             ),
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            ProvidePreferenceTheme {
-                androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    appearanceThemePreferences(context = context, prefs = prefs)
-                    appearanceIconPreferences(prefs = prefs)
-                }
-            }
+            AppearanceList(prefs = prefs, darkTheme = darkTheme, navigator = navigator)
         }
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.appearanceThemePreferences(
-    context: Context,
+@Composable
+private fun AppearanceListContent(
     prefs: AppearancePrefs,
+    darkTheme: Boolean,
+    navigator: Navigator?,
+    showIconPackDialog: MutableState<Boolean>,
 ) {
-    item(key = R.string.app_theme, contentType = "ListPreference") {
-        val entries = context.resources.getStringArray(R.array.app_theme_entries)
-        ListPreference(
-            value = prefs.appTheme.value,
-            onValueChange = { prefs.appTheme.value = it },
-            values = YukiData.APP_THEME_VALUES,
-            title = { Text(text = stringResource(R.string.app_theme)) },
-            icon = { Icon(imageVector = DarkMode, contentDescription = null) },
-            summary = { Text(text = entries.getOrElse(YukiData.APP_THEME_VALUES.indexOf(prefs.appTheme.value)) { prefs.appTheme.value }) },
-            type = ListPreferenceType.DROPDOWN_MENU,
-            valueToText = { AnnotatedString(it) },
+    val iconPackNames = prefs.iconPackNames
+    androidx.compose.foundation.lazy.LazyColumn(modifier = Modifier.fillMaxSize()) {
+        appearanceThemePreferences(
+            prefs = prefs,
+            darkTheme = darkTheme,
+            navigator = navigator,
         )
-    }
-    item(key = R.string.home_font_size, contentType = "SliderPreference") {
-        SliderPreference(
-            state = prefs.homeFontSize,
-            title = { Text(text = stringResource(R.string.home_font_size)) },
-            valueRange = 11f..16f,
-            valueSteps = 4,
-            icon = { Icon(imageVector = TextFields, contentDescription = null) },
-            valueText = { Text(text = "%.0f".format(prefs.homeFontSize.value)) },
+        item(key = "gap1", contentType = "Spacer") {
+            Spacer(modifier = Modifier.height(RowTokens.BetweenGroupsGap))
+        }
+        appearanceIconPreferences(
+            prefs = prefs,
+            darkTheme = darkTheme,
+            iconPackNames = iconPackNames,
+            showIconPackDialog = showIconPackDialog,
         )
+        item(key = "gap2", contentType = "Spacer") {
+            Spacer(modifier = Modifier.height(RowTokens.BetweenGroupsGap))
+        }
+        item(key = R.string.hide_section_headers, contentType = "SettingsRow") {
+            SettingsRow(
+                row =
+                    SettingsRowModel(id = "hide_section_headers", title = R.string.hide_section_headers, icon = PageHeader, iconColor = SettingsTileColor.PINK),
+                darkTheme = darkTheme,
+                shapeState = SettingsShapeState.ALL,
+                onClick = { prefs.hideSectionHeaders.value = !prefs.hideSectionHeaders.value },
+                trailing = {
+                    Switch(
+                        checked = prefs.hideSectionHeaders.value,
+                        onCheckedChange = { prefs.hideSectionHeaders.value = it },
+                    )
+                },
+            )
+        }
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.appearanceIconPreferences(prefs: AppearancePrefs) {
-    item { HorizontalDivider() }
-    item(key = R.string.icon_pack, contentType = "ListPreference") {
-        val names = prefs.iconPackNames
-        ListPreference(
-            value = prefs.iconPack.value,
-            onValueChange = { prefs.iconPack.value = it },
-            values = prefs.iconPackValues,
+@Composable
+private fun AppearanceList(
+    prefs: AppearancePrefs,
+    darkTheme: Boolean,
+    navigator: Navigator? = null,
+) {
+    val showIconPackDialog = remember { mutableStateOf(false) }
+    val iconPackNames = prefs.iconPackNames
+
+    AppearanceListContent(
+        prefs = prefs,
+        darkTheme = darkTheme,
+        navigator = navigator,
+        showIconPackDialog = showIconPackDialog,
+    )
+    AppearanceIconPackDialog(prefs = prefs, showIconPackDialog = showIconPackDialog)
+}
+
+@Composable
+private fun AppearanceIconPackDialog(
+    prefs: AppearancePrefs,
+    showIconPackDialog: MutableState<Boolean>,
+) {
+    if (showIconPackDialog.value) {
+        AlertDialog(
+            onDismissRequest = { showIconPackDialog.value = false },
             title = { Text(text = stringResource(R.string.icon_pack)) },
-            icon = { Icon(imageVector = Palette, contentDescription = null) },
-            summary = { Text(text = names[prefs.iconPack.value] ?: prefs.iconPack.value) },
-            type = ListPreferenceType.DROPDOWN_MENU,
-            valueToText = { AnnotatedString(names[it] ?: it) },
-        )
-    }
-    item(key = R.string.compact_icon, contentType = "SwitchPreference") {
-        SwitchPreference(
-            value = prefs.compactIcon.value,
-            onValueChange = { prefs.compactIcon.value = it },
-            title = { Text(text = stringResource(R.string.compact_icon)) },
-            icon = { Icon(imageVector = Apps, contentDescription = null) },
-        )
-    }
-    item(key = R.string.synthesize_adaptive_icons, contentType = "SwitchPreference") {
-        SwitchPreference(
-            value = prefs.synthesizeAdaptiveIcons.value,
-            onValueChange = { prefs.synthesizeAdaptiveIcons.value = it },
-            title = { Text(text = stringResource(R.string.synthesize_adaptive_icons)) },
-            icon = { Icon(imageVector = Layers, contentDescription = null) },
-        )
-    }
-    item(key = R.string.grayscale_icon, contentType = "SwitchPreference") {
-        SwitchPreference(
-            value = prefs.grayscaleIcon.value,
-            onValueChange = { prefs.grayscaleIcon.value = it },
-            title = { Text(text = stringResource(R.string.grayscale_icon)) },
-            icon = { Icon(imageVector = FilterBAndW, contentDescription = null) },
-        )
-    }
-    item { HorizontalDivider() }
-    item(key = R.string.hide_section_headers, contentType = "SwitchPreference") {
-        SwitchPreference(
-            value = prefs.hideSectionHeaders.value,
-            onValueChange = { prefs.hideSectionHeaders.value = it },
-            title = { Text(text = stringResource(R.string.hide_section_headers)) },
-            icon = { Icon(imageVector = DashboardCustomize, contentDescription = null) },
+            text = {
+                Column {
+                    prefs.iconPackValues.forEach { value ->
+                        TextButton(
+                            onClick = {
+                                prefs.iconPack.value = value
+                                showIconPackDialog.value = false
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(text = prefs.iconPackNames[value] ?: value)
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showIconPackDialog.value = false }) { Text(text = stringResource(android.R.string.cancel)) }
+            },
         )
     }
 }

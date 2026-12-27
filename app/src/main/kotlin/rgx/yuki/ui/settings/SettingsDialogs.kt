@@ -22,7 +22,7 @@ import rgx.yuki.YukiApi
 import rgx.yuki.YukiAppManager
 import rgx.yuki.YukiData
 import rgx.yuki.utils.AppIconCache
-import rgx.yuki.utils.AppMetaCache
+import rgx.yuki.utils.AppMetaStore
 import rgx.yuki.utils.DevicePolicy
 import rgx.yuki.utils.Shortcuts
 import rgx.yuki.utils.UI
@@ -55,7 +55,7 @@ internal fun SettingsDialogs(
             onDismiss = { state.showRebuildCacheDialog = false },
             onConfirm = {
                 AppIconCache.clear()
-                AppMetaCache.clearAndRebuild()
+                AppMetaStore.clearAndRebuild()
                 state.showRebuildCacheDialog = false
             },
         )

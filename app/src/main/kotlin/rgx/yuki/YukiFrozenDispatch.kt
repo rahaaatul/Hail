@@ -5,7 +5,7 @@ import rgx.yuki.utils.DevicePolicy
 import rgx.yuki.utils.DhizukuPolicy
 import rgx.yuki.utils.IslandPolicy
 import rgx.yuki.utils.Packages
-import rgx.yuki.utils.ShellPolicy
+import rgx.yuki.utils.ShellOperations
 import rgx.yuki.utils.ShizukuPolicy
 
 /**
@@ -84,9 +84,9 @@ internal object YukiFrozenDispatch {
     ): Boolean =
         when (workingMode) {
             YukiData.MODE_SU_STOP -> !frozen || YukiAppManager.forceStopApp(packageName)
-            YukiData.MODE_SU_DISABLE -> ShellPolicy.setAppDisabled(packageName, frozen)
-            YukiData.MODE_SU_HIDE -> ShellPolicy.setAppHidden(packageName, frozen)
-            YukiData.MODE_SU_SUSPEND -> ShellPolicy.setAppSuspended(packageName, frozen)
+            YukiData.MODE_SU_DISABLE -> ShellOperations.setAppDisabled(packageName, frozen)
+            YukiData.MODE_SU_HIDE -> ShellOperations.setAppHidden(packageName, frozen)
+            YukiData.MODE_SU_SUSPEND -> ShellOperations.setAppSuspended(packageName, frozen)
             else -> false
         }
 
